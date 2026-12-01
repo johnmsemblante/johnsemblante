@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Mandatory graphics quality
+
+For every graphics enhancement, require HD detail, high quality, the most realistic achievable materials/proportions/lighting, and optimization. Use real scene geometry and physically based finishes, crisp appropriately sized textures, shared/batched assets and device-appropriate rendering. Inspect the actual scene at desktop/mobile sizes and in close-up for the affected object. Regenerate the scene fallback images after visual changes and record asset sizes/rendering cost. Do not equate a larger file or higher polygon count with better quality, or promise photographic realism beyond the implementation.
+
 ## Keep the owner-facing handbook current
 
 For every change that affects a feature, editor, integration, configuration, publishing/deployment workflow, or operational behavior, update the relevant guides in `src/content/admin-documentation.ts` and the corresponding technical notes in `docs/` in the same change. Add a guide for a new workflow. Update only the affected guides' `updated` dates after verifying their instructions against the implementation. Ordinary content-only edits need a guide update only when usage or maintenance changes.

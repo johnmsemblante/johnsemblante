@@ -2,7 +2,8 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { AssetBuilder, disposeObject } from "./assets";
-import { characterConfig } from "./character-config";
+import { characterConfig, previewCharacterConfig } from "./character-config";
+import { buildNeckHeadphones, characterSurfaceMaps } from "./character-details";
 
 export type CharacterState = "idle" | "welcome" | "introduce" | "work" | "typing" | "reading" | "point" | "gaming" | "contact";
 
@@ -45,16 +46,17 @@ export class CharacterAnimationController {
 // with rigid weights per segment and named clips, not a portrait billboard.
 export function buildPreviewCharacter() {
   const root = new T.Group(); root.userData.section = "about";
-  const skin = new T.MeshStandardMaterial({ color: "#b67c5c", roughness: .63 });
-  const dark = new T.MeshStandardMaterial({ color: "#11121c", roughness: .9 });
-  const hair = new T.MeshStandardMaterial({ color: "#160f15", roughness: .52 });
+  const maps = characterSurfaceMaps();
+  const skin = new T.MeshPhysicalMaterial({ color: "#c48d6e", roughness: .66, roughnessMap: maps.skin, bumpMap: maps.skin, bumpScale: .0012, clearcoat: .06, clearcoatRoughness: .7 });
+  const dark = new T.MeshStandardMaterial({ color: "#17191c", roughness: .96, bumpMap: maps.fabric, bumpScale: .0025 });
+  const hair = new T.MeshStandardMaterial({ color: "#111212", roughness: .72 });
   const earShade = new T.MeshStandardMaterial({ color: "#9c594b", roughness: .75 });
-  const curls = new T.MeshStandardMaterial({ color: "#291c24", roughness: .49 });
+  const curls = new T.MeshStandardMaterial({ color: "#252321", roughness: .56 });
   const wristband = new T.MeshStandardMaterial({ color: "#23263b", metalness: .27, roughness: .42 });
-  const seams = new T.MeshStandardMaterial({ color: "#323346", roughness: .82 });
-  const white = new T.MeshStandardMaterial({ color: "#eee0d2", roughness: .6 });
-  const eye = new T.MeshStandardMaterial({ color: "#251c1b", roughness: .3 });
-  const lips = new T.MeshStandardMaterial({ color: "#88544d", roughness: .8 });
+  const seams = new T.MeshStandardMaterial({ color: "#292b2e", roughness: .9, bumpMap: maps.fabric, bumpScale: .002 });
+  const white = new T.MeshPhysicalMaterial({ color: "#d5c7bd", roughness: .28, clearcoat: .4 });
+  const eye = new T.MeshPhysicalMaterial({ color: "#30231c", roughness: .2, clearcoat: .8 });
+  const lips = new T.MeshStandardMaterial({ color: "#986c60", roughness: .72 });
   const accent = new T.MeshStandardMaterial({ color: "#9683c8", metalness: .5, roughness: .3 });
   const bones: T.Bone[] = [];
   function bone(name: string, position: [number, number, number], parent?: T.Bone) {
@@ -71,13 +73,16 @@ export function buildPreviewCharacter() {
   const materialParts = new Map<T.Material, T.BufferGeometry[]>();
   function part(b: T.Bone, draw: (a: AssetBuilder) => void) {
     const a = new AssetBuilder({}); draw(a); const group = a.finish();
-    for (const mesh of group.children as T.Mesh[]) {
-      const g = mesh.geometry; g.applyMatrix4(b.matrixWorld);
+    group.updateMatrixWorld(true);
+    group.traverse(object => {
+      if (!(object instanceof T.Mesh)) return;
+      const mesh = object;
+      const g = mesh.geometry; g.applyMatrix4(mesh.matrixWorld); g.applyMatrix4(b.matrixWorld);
       const count = g.attributes.position.count, indices = new Uint16Array(count * 4), weights = new Float32Array(count * 4);
       for (let i = 0; i < count; i++) { indices[i * 4] = bones.indexOf(b); weights[i * 4] = 1; }
       g.setAttribute("skinIndex", new T.Uint16BufferAttribute(indices, 4)); g.setAttribute("skinWeight", new T.Float32BufferAttribute(weights, 4));
       const material = mesh.material as T.Material, batch = materialParts.get(material) ?? []; batch.push(g); materialParts.set(material, batch);
-    }
+    });
   }
   part(hips, a => { a.sphere(0, .15, 0, .64, .42, .47, dark); });
   part(chest, a => {
@@ -90,9 +95,7 @@ export function buildPreviewCharacter() {
     }
     a.tube([[-.23, .74, .38], [-.21, .4, .46], [-.22, .2, .45]], .018, seams, 8); a.tube([[.23, .74, .38], [.24, .4, .46], [.22, .2, .45]], .018, seams, 8);
     a.tube([[-.4, -.2, .35], [0, -.32, .45], [.4, -.2, .35]], .013, seams, 8);
-    // Headphones around the neck, with a curved band and upholstered ear cups.
-    a.tube([[-.46, .7, .04], [-.46, .4, .38], [0, .35, .49], [.46, .4, .38], [.46, .7, .04]], .055, accent, 22);
-    for (const side of [-1, 1]) { a.sphere(side * .5, .49, .29, .17, .27, .15, dark); a.sphere(side * .57, .5, .3, .09, .2, .12, accent); }
+    a.root.add(buildNeckHeadphones());
     a.cylinder(0, .93, .03, .23, .26, .32, skin);
   });
   part(head, a => {
@@ -176,15 +179,25 @@ export function buildPreviewCharacter() {
 
 export async function loadCharacter(options: { url: string | null; preview: boolean; signal: AbortSignal; reducedMotion: boolean }) {
   let asset: { root: T.Object3D; clips: T.AnimationClip[]; names: Record<string, string> } | null = null;
-  if (options.url) {
-    if (!options.url.startsWith("/models/") || !/\.glb$/i.test(options.url)) throw Error("Character must be a local /models/*.glb asset");
-    const response = await fetch(options.url, { signal: options.signal }); if (!response.ok) throw Error("Character asset unavailable");
+  if (options.signal.aborted) return null;
+  const url = options.url ?? (options.preview ? previewCharacterConfig.modelUrl : null);
+  if (url) {
+    if (!url.startsWith("/models/") || !/\.glb$/i.test(url)) throw Error("Character must be a local /models/*.glb asset");
+    const response = await fetch(url, { signal: options.signal }); if (!response.ok) throw Error("Character asset unavailable");
     const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), "/models/");
+    gltf.scene.updateMatrixWorld(true);
     const bounds = new T.Box3().setFromObject(gltf.scene), size = bounds.getSize(new T.Vector3());
     if (!Number.isFinite(size.y) || size.y <= 0) { disposeObject(gltf.scene); throw Error("Invalid character bounds"); }
-    gltf.scene.scale.setScalar(characterConfig.height / size.y); gltf.scene.rotation.y = characterConfig.rotation;
-    asset = { root: gltf.scene, clips: gltf.animations, names: characterConfig.clips };
-  } else if (options.preview) asset = buildPreviewCharacter();
+    if (!options.url) {
+      const scale = previewCharacterConfig.height / size.y;
+      gltf.scene.scale.setScalar(scale);
+      gltf.scene.position.set(previewCharacterConfig.position[0], previewCharacterConfig.floor - bounds.min.y * scale, previewCharacterConfig.position[2]);
+    } else {
+      gltf.scene.scale.setScalar(characterConfig.height / size.y); gltf.scene.rotation.y = characterConfig.rotation;
+    }
+    gltf.scene.traverse(object => { if (object instanceof T.Mesh) { object.castShadow = true; object.receiveShadow = true; } });
+    asset = { root: gltf.scene, clips: gltf.animations, names: options.url ? characterConfig.clips : previewCharacterConfig.clips };
+  }
   if (!asset) return null;
   if (options.signal.aborted) { disposeObject(asset.root); return null; }
   asset.root.userData.section = "about";

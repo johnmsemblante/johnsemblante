@@ -1,6 +1,8 @@
 # Digital HQ background and automatic startup
 
-Reviewed 27 November 2026. Development remains on `feature/digital-hq-interactive-portfolio`; no deployment is authorized.
+Historical checkpoint: the current homepage is the [portrait studio office](digital-hq-portrait-office.md). The seated avatar and window/city are retired from the active renderer; the latest visitor-facing arrangement supersedes the earlier directions below.
+
+Reviewed 28 November 2026. Development remains on `feature/digital-hq-interactive-portfolio`; only the separate owner-authorized test channel may be deployed under the [preview workflow](digital-hq-preview.md).
 
 ## Art direction for every enhancement
 
@@ -15,9 +17,10 @@ This enhancement replaces the previous flat procedural skyline/wall with a local
 - URL definition: `src/components/digital-hq/background-config.ts`. It contains only the URL so the HTML entry point does not import Three.js.
 - Curved, veined 3D hanging foliage, rear accent lighting and floor shadow receiver: `background.ts`, attached through `environment.ts`.
 - Shared warm/cool scene lighting: `lighting.ts`.
+- Live room surround, solid window frames and farther exterior panorama: `window-view.ts`; see [window parallax](digital-hq-window-parallax.md) for current allocations and placement.
 - Live Canvas uses a transparent clear color; the local plate is painted behind it by the visual container. The window/city is a scenic matte, while workspace objects, character and additional foliage remain WebGL geometry.
 
-Both the rendered loading previews and the live composition use the same plate and lighting. The obsolete modeled window, simple skyline, repeated oval vines and opaque tile floor were removed. The transparent shadow receiver grounds the platform on the illustrated room floor. On smaller screens the scene retains its dedicated framing and navigation grid; the intro stays above the visual area.
+Both the rendered fallback previews and live composition use the same plate and lighting. As of 30 November, a real opaque stone floor receives shadows and follows the camera perspective beneath the furniture; the old transparent-only shadow receiver and rear-left loading planter are removed. The floor and bases share `FLOOR_Y` at 0.35. Contact patches remain on Low without shadow maps, with one shared map per scene. A single right foreground loading planter hides when the detailed plants load. The separate rocket wall pier is also removed in favor of the unified curved gallery. The original background remains a fallback. The [window parallax revision](digital-hq-window-parallax.md) adds a textured room surround with real window frames and a clean exterior panorama at a farther world depth, so both react to the live camera. See [current floor grounding](digital-hq-floor-grounding.md) and [combined gallery](digital-hq-combined-gallery.md) for geometry, quality allocations, workflow and review evidence. Floor surfaces and decorative contacts do not intercept picking. Earlier captures and measurements below describe their checkpoint.
 
 ## Automatic live 3D
 

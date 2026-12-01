@@ -7,11 +7,11 @@ function load(file,mocks={}){
   const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   new Function('require','exports',js)(name=>mocks[name]??require(name),exports);return exports;
 }
-const {hqObjects,readMode,initialQuality}=load('src/components/digital-hq/objects.ts');
+const {hqObjects,readMode,initialQuality}=load('src/components/digital-hq/objects.ts',{'./render-config':load('src/components/digital-hq/render-config.ts'),'./scene-layout':load('src/components/digital-hq/scene-layout.ts')});
 test('home preference validates unsupported values and rendering defaults honor device and visitor constraints',()=>{
   assert.equal(readMode(null),'interactive');assert.equal(readMode('classic'),'classic');assert.equal(readMode('corrupt'),'interactive');
   const capable={width:1440,reducedMotion:false,saveData:false,slowConnection:false,cores:8};
-  assert.equal(initialQuality(capable),'high');
+  assert.equal(initialQuality(capable),'medium');
   for(const override of [{width:390},{saveData:true},{reducedMotion:true},{slowConnection:true}])assert.equal(initialQuality({...capable,...override}),'low');
   assert.equal(initialQuality({...capable,cores:2}),'low');assert.equal(initialQuality({...capable,width:1000}),'medium');
 });

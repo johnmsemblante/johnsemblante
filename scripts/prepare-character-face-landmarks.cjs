@@ -1,0 +1,14 @@
+// Offline authoring only. MediaPipe never ships in the portfolio's client bundle.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const args=process.argv.slice(2),arg=k=>args[args.indexOf(k)+1];
+if(!args.includes('--playwright'))throw Error('Supply --playwright <package path>');
+const {chromium}=require(path.resolve(arg('--playwright')));
+const vision=path.resolve('tmp/character-tools/node_modules/@mediapipe/tasks-vision');
+const files={
+ '/model.task':path.resolve('tmp/blender-character/face_landmarker.task'),
+ '/real.png':path.resolve('public/images/profile/john-resume.jpg'),
+ '/reference.png':path.resolve('docs/assets/digital-hq/john-face-reference-v2.png'),
+ '/calibration.png':path.resolve('tmp/blender-character/output/head-calibration.png'),
+};
+const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;let file=files[p];if(p.startsWith('/vision/')){file=path.resolve(vision,p.slice(8));if(!file.startsWith(vision+path.sep))return res.writeHead(403).end();}if(p==='/')return res.setHeader('Content-Type','text/html').end('<html><body>Local face authoring</body></html>');if(!file)return res.writeHead(404).end();try{res.setHeader('Content-Type',file.endsWith('.wasm')?'application/wasm':/\.(mjs|js)$/.test(file)?'text/javascript':file.endsWith('.task')?'application/octet-stream':'image/png');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
+(async()=>{await new Promise(r=>server.listen(3117,'127.0.0.1',r));const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});try{const page=await browser.newPage();page.on('console',m=>{if(m.type()==='error')console.error(m.text())});await page.goto('http://127.0.0.1:3117');const result=await page.evaluate(async()=>{const {FaceLandmarker,FilesetResolver}=await import('/vision/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks('/vision/wasm');const detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'/model.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1,minFaceDetectionConfidence:.2,minFacePresenceConfidence:.2});const result={};for(const name of ['real','reference','calibration']){const im=new Image();im.src='/'+name+'.png';await im.decode();const faces=detector.detect(im);if(!faces.faceLandmarks.length)throw Error('No face: '+name);result[name]={width:im.width,height:im.height,landmarks:faces.faceLandmarks[0]};}detector.close();return result;});fs.writeFileSync('docs/assets/digital-hq/john-face-landmarks-v2.json',JSON.stringify(result));console.log(Object.fromEntries(Object.entries(result).map(([k,v])=>[k,{width:v.width,height:v.height,landmarks:v.landmarks.length}])));}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

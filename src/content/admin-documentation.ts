@@ -9,22 +9,22 @@ export type DocumentationGuide = {
 const reviewed = "2026-11-13";
 export const documentationGuides: DocumentationGuide[] = [
   {
-    id: "digital-hq-test-preview", title: "Review the Digital HQ test page", category: "Publishing", updated: "2026-11-27",
+    id: "digital-hq-test-preview", title: "Review the Digital HQ test page", category: "Publishing", updated: "2026-11-30",
     summary: "Review the feature branch on a separate temporary Firebase Hosting preview without changing the live portfolio.",
     tags: ["Digital HQ", "test", "preview", "branch", "deployment", "handoff"],
     sources: ["docs/digital-hq-preview.md", "docs/handoffs/2026-11-27-digital-hq.md", "scripts/digital-hq-preview.cjs"],
     sections: [
-      { heading: "Open and review", steps: ["Use the latest test-page URL recorded in the repository handoff note. Open it in a fresh browser session to see Interactive start automatically. A remembered Classic choice in this browser is respected.", "Compare the room, foreground objects and lighting against the full supplied mockup. Test the eight destinations, Classic, Help and camera controls on desktop and phone.", "Record requested changes on feature/digital-hq-interactive-portfolio. The handoff note lists the current checks, unfinished character and next steps for another computer."] },
+      { heading: "Open and review", steps: ["Use the latest test-page URL recorded in the repository handoff note. Open it in a fresh browser session to see Interactive start automatically. A remembered Classic choice in this browser is respected.", "Compare the room, foreground objects and lighting against the full supplied mockup. Test the eight destinations, Classic, Help and camera controls on desktop and phone.", "Record requested changes on feature/digital-hq-interactive-portfolio. The handoff note lists the recorded deployment checks and next steps for another computer."] },
       { heading: "Update the test page", paragraphs: ["Ask the developer to refresh public content, run checks, commit the feature branch, build with the dedicated preview command and deploy to channel digital-hq. Feature pushes alone do not update this test page. The build receipt identifies the deployed source commit.", "The channel expires after 30 days unless renewed by another deployment. Its link is public, with indexing disabled; it is not a private staging database. It uses existing backend resources, so ordinary content changes or form submissions can affect real services. Do not enter test records through the preview."] },
-      { heading: "Limits and troubleshooting", paragraphs: ["The character is temporary and mobile startup remains an optimization task. Graphics fallback and Classic remain available. Preview hosting does not grant production-release approval.", "If the link expires, ask for a new test deployment. Firebase Auth domain settings are deliberately not changed by this workflow; sign-in and origin-restricted integrations may be unavailable on the temporary hostname. Use the established live admin address for content administration."] },
+      { heading: "Limits and troubleshooting", paragraphs: ["The latest local design is the portrait studio with an empty chair. An older hosted preview can still show the retired seated model until refreshed. Graphics fallback and Classic remain available. Preview hosting does not grant production-release approval.", "If the link expires, ask for a new test deployment. Firebase Auth domain settings are deliberately not changed by this workflow; sign-in and origin-restricted integrations may be unavailable on the temporary hostname. Use the established live admin address for content administration."] },
     ],
   },
   {
     "id": "interactive-workspace",
     "title": "Explore and maintain the Digital HQ preview",
     "category": "Content management",
-    "updated": "2026-11-27",
-    "summary": "Explore the new character-centered workspace, switch to Classic and maintain its public content.",
+    "updated": "2026-12-01",
+    "summary": "Open the live studio through its preloader and maintain the art print, slim shelves and curated workstation.",
     "tags": [
       "homepage",
       "Digital HQ",
@@ -33,51 +33,59 @@ export const documentationGuides: DocumentationGuide[] = [
       "Interactive",
       "preview",
       "mobile",
-      "WebGL"
+      "WebGL",
+      "camera",
+      "workstation",
+      "collectibles",
+      "V3"
     ],
     "sources": [
-      "docs/digital-hq.md",
-      "docs/digital-hq-background.md",
-      "docs/digital-hq-character.md",
-      "docs/production-classic.md",
+      "docs/digital-hq-studio-refinement.md",
+      "docs/digital-hq-centered-performance.md",
+      "docs/digital-hq-v3.md",
+      "docs/digital-hq-gestures.md",
       "src/components/digital-hq/home-experience.tsx",
-      "src/components/digital-hq/objects.ts"
+      "src/components/digital-hq/objects.ts",
+      "public/models/digital-hq/asset-credits.txt"
     ],
     "sections": [
       {
-        "heading": "Development branch only",
+        "heading": "Local centered workstation",
         "paragraphs": [
-          "Work continues on feature/digital-hq-interactive-portfolio. The abandoned office remains committed on feature/interactive-office. Production main stays Classic. Feature pushes and manual workflow runs on feature refs do not publish. The owner authorized only the separate digital-hq Firebase test channel on 27 November 2026. Use its dedicated preview workflow; do not deploy this branch to the live site. The branch was clean before it was created, so no new stash was needed."
+          "This revision is local on feature/digital-hq-interactive-portfolio. Production main remains Classic. Source edits and feature pushes do not refresh the separate hosted test channel. The V3 request does not authorize deployment."
         ]
       },
       {
-        "heading": "Explore Digital HQ",
+        "heading": "Explore the workstation",
         "steps": [
-          "Open Home. Interactive fills the screen with the original js. wordmark, introduction and eight object labels. Select My Works, Skills, Ventures, Blog, Tools, Games, Contact or About Me. The labels and Help guide work before 3D starts.",
-          "The live 3D workspace starts automatically. Move your mouse over the workspace to tilt the view. Use the camera buttons to rotate, zoom or reset. The logo resets the view. High, Medium and Low change rendering resolution and shadows. Normal page scrolling remains available.",
-          "Open a section and follow its real links to existing content. Phase 1 uses previews and the existing full pages; full interactive archives and embedded tools are later phases. Close with Escape, Close section, Back to Digital HQ or the backdrop. Destination pages keep their existing navigation; the logo returns home.",
-          "Use How to explore Digital HQ for the keyboard guide and all destinations. Tab and Enter work without canvas picking. The sound button enables short optional interface tones; it starts muted. Fullscreen depends on browser support."
+          "Open Home in Interactive. Opening the studio appears while the actual room prepares, then a short camera entrance reveals the live workstation directly. Classic stays available during preparation. Reduced motion uses a static indicator and no entrance movement. The centered chair, portrait, larger laptop and eight destinations remain.",
+          "Move a mouse gently around the room to look around. The view turns a few degrees and returns to neutral when the pointer leaves. Dragging, scrolling, pinch, arrows and plus/minus no longer manipulate the 3D camera. Normal browser zoom and scrolling remain available. Touch-size and reduced-motion views stay stable.",
+          "Select a label or physical object to follow its curved camera journey. A new choice replaces an unfinished journey. Tilt pauses during travel and content focus. Escape or Return to HQ cancels travel; Close section, Back to Digital HQ or Escape closes a drawer and returns to the overview.",
+          "Use Tab and Enter for destinations. Focus stays inside an open drawer and returns to its trigger. Home, Reset or the logo restores the overview. Phones/tablets keep a touch destination grid. Play Neon Dash and Open contact form use the existing working game and inquiry form."
         ]
       },
       {
-        "heading": "Choose a presentation",
+        "heading": "Personalized collection and library",
         "paragraphs": [
-          "Interactive is the initial presentation on this development branch. The Interactive / Classic control restores the complete original homepage at the same URL. The choice persists in this browser; blocked storage keeps it only for the current page session. Clear site data to reset it. Classic unmounts the scene and does not load its engine on a fresh visit.",
-          "The workspace shows a loading status until the first 3D frame is ready. The static scene is available when 3D fails or JavaScript is disabled. Phones receive a centered composition, a low rendering tier and a touch-friendly navigation grid. Reduced motion disables hover tilt, camera easing and decorative animation. If graphics fail, the preview, labels and content panels still work; Retry 3D attempts a new context."
+          "Ventures now represents Golden Travel & Tours with a miniature van/suitcase, Lapse Hub with a detailed photography camera, and The Lazy Barista with an espresso machine, cup and coffee bag. The rocket is removed. Click any venture object or the single Ventures label to open the existing collection and links. The camera is only on the Ventures shelf; it is removed from the main table. The table mug has no smoke effect.",
+          "The bookcase uses slim metal uprights and thin walnut shelves; the left floating shelves use concealed wall supports. The room frame displays your supplied transparent pencil sketch as an art print with a paper mount and subtle glazing. Classic and other page portraits are unchanged. The astronaut/controller remain decorative, with no extra destinations.",
+          "The arcade has original side artwork, a detailed control deck, speaker grilles and a glazed screen. The tube behind it is removed. The larger laptop sits on a fitted mat with books and coffee; the separate keyboard and mouse are removed. A workstation tower now represents My Works, and the right-side toolkit, folio, phone and plant form a compact group."
         ]
       },
       {
-        "heading": "Character status",
+        "heading": "Classic, quality and loading",
         "paragraphs": [
-          "A clearly labeled temporary rig appears only in development or an explicitly configured preview build. It is an articulated 3D figure, not an approved facial likeness. Ordinary production builds omit it and use a matching empty-chair preview until the approved model is supplied. The temporary figure is allowed on the explicit test preview only. Production release still requires separate approval and an approved model.",
-          "The character, furniture, camera, reference-based sunset room background and lighting are source-managed. The supplied Digital HQ mockup remains the reference for every enhancement. The model uses the mockup?s seated hand-at-chin pose in development and test previews. The desk has a curved wood surface and an illuminated edge, with modeled books, a camera, an RGB keyboard and a miniature city. The laptop faces the seated figure. From the default view, look for the monogram on its outer lid, the fluted desk base, the raised Ventures rocket and the illuminated About skyline. Check the static preview after changing these models. The existing portfolio portrait is the identity reference. A modeler must supply an optimized rigged GLB for the final character. No portrait upload, paid generation service or new admin editor is used."
+          "Interactive / Classic restores the original homepage at the same URL and remembers the browser preference. Classic unmounts the scene, and fresh Classic visits avoid its renderer. The original branding, sound, fullscreen, Help and canonical content remain. Sound starts muted.",
+          "Auto starts desktop/tablet at balanced Medium and phones, reduced motion, data-saving/slow connections or very low CPU availability at Low. It can lower quality after sustained slow camera frames. Low, Medium, High and Ultra retain the layout and destinations. High/Ultra use cached shadows and a small light halo; Low/Medium use economical props and contact shadows. Changing to High/Ultra can pause once while new assets and shaders prepare; use Auto or a lower tier on a slower device. All tiers stop drawing when settled. Scene pixels are capped independently of crisp HTML labels. Manual quality is respected. Quality does not guarantee a frame rate.",
+          "The initial loader has no made-up percentage or artificial wait. A ready live scene replaces it; a failed or unsupported renderer shows matching fallback art and all HTML destinations. JavaScript-disabled visitors retain a static scene and ordinary links. Use Retry 3D or Classic when needed. There is no room reflection capture or idle scene-animation timer. A public-content connection failure retains the built copy and its separate retry notice."
         ]
       },
       {
-        "heading": "Maintain and troubleshoot",
-        "paragraphs": [
-          "Edit public project records in Works, ventures in Ventures and articles in Blog. Panels reflect the last successful public build snapshot. Tools and games remain source-managed and separate from admin Ventures. Home name, headline and professional title continue to use Pages; the remaining original Hero fields control Classic.",
-          "Scene changes require new desktop and mobile previews. Ask the developer to regenerate them from the actual scene, review the four viewport sizes, then run the documented checks. A page-content connection failure keeps the last built copy and displays the existing retry notice. Use Classic if graphics are slow. No game saves, contact backend or authentication settings change."
+        "heading": "Maintain public content and models",
+        "steps": [
+          "Use Works, Blog and Ventures for published records. Their drawers reuse the existing public data. Home name/headline/title still use Pages; Classic retains its Hero fields. Tools and Games remain source-managed.",
+          "Ask the developer for visual changes. Review actual desktop/mobile and close-up captures, camera behavior, all destinations and quality presets. Refresh all eight fallback images and these guides together. There is no dashboard room or lighting editor.",
+          "Keep the Help asset-credit link and model credit file with the astronaut. It is a free attribution-required model adapted for the site; the other new collectibles are original geometry. Do not replace it with an unlicensed or paid asset. Use the established separate preview workflow only when deployment is requested."
         ]
       }
     ],
@@ -88,6 +96,8 @@ export const documentationGuides: DocumentationGuide[] = [
       }
     ]
   },
+
+
   {
     id: "visitor-chat", title: "Reply to visitor chats and offline messages", category: "Integrations", updated: "2026-11-24",
     summary: "Use the Messages inbox to reply live, review messages received while away and follow up by email.",

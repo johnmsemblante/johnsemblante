@@ -1,0 +1,399 @@
+{
+  "workspace": {
+    "anchors": {
+      "work": [
+        18.915400381847945,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        27.4736479915219,
+        34.78893805861299
+      ],
+      "blog": [
+        66.44459527973837,
+        31.18876280105213
+      ],
+      "tools": [
+        65.71785470890961,
+        44.87465591255016
+      ],
+      "arcade": [
+        88.39112898976113,
+        54.39993035371275
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 418,
+    "triangles": 621635,
+    "geometries": 132,
+    "textures": 55,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "worksCard": {
+      "triangles": 9446,
+      "meshes": 7,
+      "maps": [
+        [
+          768,
+          768
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 7356,
+      "meshes": 9,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          768
+        ]
+      ]
+    }
+  },
+  "workspace-mobile": {
+    "anchors": {
+      "work": [
+        17.295150031234353,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        25.39447308686792,
+        37.01950158490858
+      ],
+      "blog": [
+        68.11943271145596,
+        33.80694477200349
+      ],
+      "tools": [
+        66.86161082951794,
+        45.70444930649463
+      ],
+      "arcade": [
+        91.26504653466708,
+        53.694768971801274
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 418,
+    "triangles": 621635,
+    "geometries": 132,
+    "textures": 55,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "worksCard": {
+      "triangles": 9446,
+      "meshes": 7,
+      "maps": [
+        [
+          768,
+          768
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 7356,
+      "meshes": 9,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          768
+        ]
+      ]
+    }
+  },
+  "preview": {
+    "anchors": {
+      "work": [
+        18.915400381847945,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        27.4736479915219,
+        34.78893805861299
+      ],
+      "blog": [
+        66.44459527973837,
+        31.18876280105213
+      ],
+      "tools": [
+        65.71785470890961,
+        44.87465591255016
+      ],
+      "arcade": [
+        88.39112898976113,
+        54.39993035371275
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 463,
+    "triangles": 919256,
+    "geometries": 147,
+    "textures": 64,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "worksCard": {
+      "triangles": 9446,
+      "meshes": 7,
+      "maps": [
+        [
+          768,
+          768
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 7356,
+      "meshes": 9,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          768
+        ]
+      ]
+    }
+  },
+  "preview-mobile": {
+    "anchors": {
+      "work": [
+        17.295150031234353,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        25.39447308686792,
+        37.01950158490858
+      ],
+      "blog": [
+        68.11943271145596,
+        33.80694477200349
+      ],
+      "tools": [
+        66.86161082951794,
+        45.70444930649463
+      ],
+      "arcade": [
+        91.26504653466708,
+        53.694768971801274
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 463,
+    "triangles": 919256,
+    "geometries": 147,
+    "textures": 64,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "worksCard": {
+      "triangles": 9446,
+      "meshes": 7,
+      "maps": [
+        [
+          768,
+          768
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 7356,
+      "meshes": 9,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          768
+        ]
+      ]
+    }
+  },
+  "fallbacks": [
+    {
+      "file": "preview-mobile.avif",
+      "bytes": 33197
+    },
+    {
+      "file": "preview-mobile.webp",
+      "bytes": 66088
+    },
+    {
+      "file": "preview.avif",
+      "bytes": 101721
+    },
+    {
+      "file": "preview.webp",
+      "bytes": 198202
+    },
+    {
+      "file": "workspace-mobile.avif",
+      "bytes": 33104
+    },
+    {
+      "file": "workspace-mobile.webp",
+      "bytes": 65514
+    },
+    {
+      "file": "workspace.avif",
+      "bytes": 100687
+    },
+    {
+      "file": "workspace.webp",
+      "bytes": 196146
+    }
+  ],
+  "verification": {
+    "date": "2026-11-30",
+    "digitalHQTests": 22,
+    "documentationTests": 7,
+    "typecheck": "passed",
+    "preparedBuild": "passed: 62 static pages",
+    "browser": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "original wordmark, eight crawlable destinations, immersive shell and automatic renderer startup",
+        "all eight sections open by keyboard, contain focus, Escape closes and restores focus",
+        "accessible help navigation guide",
+        "mouse hover moves the camera without dragging and leaving recenters it",
+        "physical SD card raycasting opens its content panel",
+        "hidden-tab rendering pauses",
+        "Classic persistence, original homepage shell, one H1 and unloaded scene",
+        "repeat mode switching creates one canvas",
+        "context loss falls back to usable HTML navigation",
+        "unsupported WebGL and reduced motion retain functional content navigation",
+        "fresh internal route does not request Digital HQ renderer",
+        "switching to Classic cancels pending scene construction and shader warmup"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        },
+        {
+          "label": "works panel",
+          "violations": []
+        }
+      ]
+    },
+    "deployment": "local only"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "before": {
+    "real": {
+      "cheekWidthToFaceHeight": 0.8875719234546181
+    },
+    "reference": {
+      "cheekWidthToFaceHeight": 0.8880631491019675
+    },
+    "calibration": {
+      "cheekWidthToFaceHeight": 0.9072243044845931
+    }
+  },
+  "after": {
+    "real": {
+      "cheekWidthToFaceHeight": 0.8875719234546181
+    },
+    "reference": {
+      "cheekWidthToFaceHeight": 0.8880631491019675
+    },
+    "calibration": {
+      "cheekWidthToFaceHeight": 0.8903053766995892
+    }
+  }
+}

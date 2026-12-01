@@ -1,0 +1,274 @@
+{
+  "asset": {
+    "sourceBytes": 12308712,
+    "bytes": 3238548,
+    "meshes": 14,
+    "materials": 15,
+    "joints": 53,
+    "triangles": 99207,
+    "clips": [
+      {
+        "name": "SeatedIdle",
+        "channels": 2
+      }
+    ],
+    "images": [
+      {
+        "name": "Anatomical-hand-skin-v7",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "name": "Wavy-hair-fiber-normal-v5",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "name": "Wavy-hair-reference-grain-v5",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "name": "John-HD-head-portrait-v2",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "name": "eyelashes01",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "name": "John-photographic-eyes-v2",
+        "width": 414,
+        "height": 160
+      },
+      {
+        "name": "Tailored-cotton-normal-v7",
+        "width": 512,
+        "height": 512
+      },
+      {
+        "name": "Soft-temple-density-v4",
+        "width": 256,
+        "height": 512
+      }
+    ]
+  },
+  "scene": {
+    "workspace": {
+      "anchors": {
+        "work": [
+          19.896579525566576,
+          62.66584679784164
+        ],
+        "skills": [
+          34.76092919986549,
+          50.748246219962766
+        ],
+        "ventures": [
+          35.83046266433324,
+          35.586750304307984
+        ],
+        "blog": [
+          66.24614797486714,
+          40.92047816741559
+        ],
+        "tools": [
+          65.5814174120406,
+          51.756004809255174
+        ],
+        "arcade": [
+          88.39112898976113,
+          54.39993035371275
+        ],
+        "contact": [
+          77.6663975729572,
+          64.7931775749757
+        ],
+        "about": [
+          65.02214341228272,
+          79.29746588803812
+        ]
+      },
+      "drawCalls": 442,
+      "triangles": 594347,
+      "geometries": 141,
+      "textures": 60
+    },
+    "workspace-mobile": {
+      "anchors": {
+        "work": [
+          18.148484862768033,
+          60.469803053348734
+        ],
+        "skills": [
+          33.803261446263775,
+          50.62130328092511
+        ],
+        "ventures": [
+          34.431491431948345,
+          37.627904008021794
+        ],
+        "blog": [
+          67.9308907149742,
+          42.17103292461275
+        ],
+        "tools": [
+          66.73876922285375,
+          51.47377875271305
+        ],
+        "arcade": [
+          91.26504653466708,
+          53.694768971801274
+        ],
+        "contact": [
+          78.76859026390635,
+          62.01759234830296
+        ],
+        "about": [
+          65.53963021665339,
+          73.67711938273153
+        ]
+      },
+      "drawCalls": 442,
+      "triangles": 594347,
+      "geometries": 141,
+      "textures": 60
+    },
+    "preview": {
+      "anchors": {
+        "work": [
+          19.896579525566576,
+          62.66584679784164
+        ],
+        "skills": [
+          34.76092919986549,
+          50.748246219962766
+        ],
+        "ventures": [
+          35.83046266433324,
+          35.586750304307984
+        ],
+        "blog": [
+          66.24614797486714,
+          40.92047816741559
+        ],
+        "tools": [
+          65.5814174120406,
+          51.756004809255174
+        ],
+        "arcade": [
+          88.39112898976113,
+          54.39993035371275
+        ],
+        "contact": [
+          77.6663975729572,
+          64.7931775749757
+        ],
+        "about": [
+          65.02214341228272,
+          79.29746588803812
+        ]
+      },
+      "drawCalls": 487,
+      "triangles": 891968,
+      "geometries": 156,
+      "textures": 69
+    },
+    "preview-mobile": {
+      "anchors": {
+        "work": [
+          18.148484862768033,
+          60.469803053348734
+        ],
+        "skills": [
+          33.803261446263775,
+          50.62130328092511
+        ],
+        "ventures": [
+          34.431491431948345,
+          37.627904008021794
+        ],
+        "blog": [
+          67.9308907149742,
+          42.17103292461275
+        ],
+        "tools": [
+          66.73876922285375,
+          51.47377875271305
+        ],
+        "arcade": [
+          91.26504653466708,
+          53.694768971801274
+        ],
+        "contact": [
+          78.76859026390635,
+          62.01759234830296
+        ],
+        "about": [
+          65.53963021665339,
+          73.67711938273153
+        ]
+      },
+      "drawCalls": 487,
+      "triangles": 891968,
+      "geometries": 156,
+      "textures": 69
+    }
+  },
+  "body": {
+    "hands": {
+      "vertices": 3655,
+      "triangles": 7232,
+      "atlas": [
+        1024,
+        1024
+      ]
+    },
+    "headphones": {
+      "bandRearY": 0.056,
+      "bandRearZ": 0.999,
+      "shellSize": [
+        0.015,
+        0.049,
+        0.065
+      ]
+    },
+    "garment": "pose-fitted torso, sleeves, cuffs and collapsed hood",
+    "faceAndHair": "no geometry, UV or texture edits"
+  },
+  "preservation": {
+    "changed": [],
+    "textures": [
+      "Wavy-hair-fiber-normal-v5",
+      "Wavy-hair-reference-grain-v5",
+      "John-HD-head-portrait-v2",
+      "eyelashes01",
+      "John-photographic-eyes-v2",
+      "Soft-temple-density-v4"
+    ]
+  },
+  "verification": {
+    "digitalTests": 15,
+    "handbookTests": 7,
+    "browserChecks": 16,
+    "pageErrors": [],
+    "axeViolations": 0,
+    "productionPages": 62,
+    "runtime": {
+      "expectedHeight": 6.495814068439494,
+      "minY": 0.35,
+      "height": 6.495814068439495,
+      "moves": 0.009985242389311338,
+      "stable": 0,
+      "fallback": "idle",
+      "meshes": 15,
+      "weightError": 2.220446049250313e-16,
+      "releaseAbsent": true,
+      "modelFailureNavigation": true,
+      "assetCredits": true,
+      "errors": []
+    }
+  }
+}

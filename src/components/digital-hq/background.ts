@@ -2,7 +2,28 @@ import * as T from "three";
 import { AssetBuilder, canvasTexture } from "./assets";
 
 // A reference-derived architectural matte behind real, separately rendered objects.
-// Keeping the distant city in HTML avoids a large GPU texture or a second engine.
+// The HTML matte remains a fallback; window-view.ts supplies live depth layers.
+// Furniture, imported planters and the shadow receiver share one finished floor.
+export const FLOOR_Y = .35;
+
+export function floorContactShadow(x: number, z: number, width: number, depth: number, opacity = .35, sharedMap?: T.Texture) {
+  const map = sharedMap ?? canvasTexture(128, 128, c => {
+    const shade = c.createRadialGradient(64, 64, 6, 64, 64, 64);
+    shade.addColorStop(0, "#080710c4"); shade.addColorStop(.32, "#0807108c");
+    shade.addColorStop(.65, "#08071038"); shade.addColorStop(1, "#08071000");
+    c.fillStyle = shade; c.fillRect(0, 0, 128, 128);
+  });
+  const shadow = new T.Mesh(new T.PlaneGeometry(width, depth), new T.MeshBasicMaterial({
+    map, transparent: true, opacity, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  }));
+  shadow.name = "floor-contact-shadow";
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(x, FLOOR_Y + .015, z);
+  // These soft occlusion patches also ground furniture when Low omits shadow maps.
+  shadow.raycast = () => {};
+  return shadow;
+}
 
 export function leaf(length: number, width: number) {
   const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
@@ -20,35 +41,44 @@ export function leaf(length: number, width: number) {
   const geometry = new T.BufferGeometry(); geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3)); geometry.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2)); geometry.setIndex(indices); geometry.computeVertexNormals(); return geometry;
 }
 
-export function buildBackgroundDetails() {
-  const vein = canvasTexture(64, 128, c => {
-    const gradient = c.createLinearGradient(0, 0, 64, 0); gradient.addColorStop(0, "#38542a"); gradient.addColorStop(.5, "#769650"); gradient.addColorStop(1, "#31492a"); c.fillStyle = gradient; c.fillRect(0, 0, 64, 128);
-    c.strokeStyle = "#a2b36b70"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(32, 0); c.lineTo(32, 128); c.stroke();
-    c.strokeStyle = "#b8c78535"; c.lineWidth = .65;
-    for (let y = 15; y < 125; y += 15) for (const side of [-1, 1]) { c.beginPath(); c.moveTo(32, y); c.quadraticCurveTo(32 + side * 14, y - 6, 32 + side * 30, y - 20); c.stroke(); }
-  });
-  const green = new T.MeshStandardMaterial({ color: "#9da877", map: vein, roughness: .62, side: T.DoubleSide });
-  const olive = new T.MeshStandardMaterial({ color: "#c7ba6a", map: vein, roughness: .65, side: T.DoubleSide });
-  const stem = new T.MeshStandardMaterial({ color: "#3e4929", roughness: .85 });
-  const light = new T.MeshStandardMaterial({ color: "#ffae5f", emissive: "#ff871e", emissiveIntensity: 2.1 });
-  const dark = new T.MeshStandardMaterial({ color: "#201e2e", metalness: .45, roughness: .4 });
-  const a = new AssetBuilder({});
-  let seed = 3181; const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  // Only corner clusters hang in front of the matte; the window stays unobstructed.
-  for (const [startX, startY, z, count] of [[-9.3, 10.7, -3, 9], [8.9, 11.7, -4.8, 7], [-1, 12.2, -5.7, 4]]) {
-    for (let strand = 0; strand < count; strand++) {
-      const x = startX + (random() - .5) * 2.2, y = startY + random() * .6, drop = .65 + random() * 1.75;
-      a.tube([[x, y + .8, z], [x + .1, y, z + .1], [x + .25, y - drop, z + .22]], .018, stem, 8);
-      for (let j = 0; j < 6; j++) {
-        const side = j % 2 ? 1 : -1, along = j / 6;
-        a.add(leaf(.37 + random() * .22, .13 + random() * .055), j % 3 ? green : olive, [x + .18 * along, y + .22 - along * drop, z + .17 * along], [.25 + random() * .45, side * (.1 + random() * .8), Math.PI + side * (.35 + random() * .8)]);
+export function buildBackgroundDetails(economical = false) {
+  const root = new T.Group(); root.name = "studio-floor";
+  // A real surface keeps perspective, reflected light and contacts attached to
+  // the furniture while the distant architectural matte stays in HTML.
+  const colorSize = economical ? 512 : 1024, reliefSize = economical ? 256 : 512;
+  function stone(size: number, relief: boolean) {
+    return canvasTexture(size, size, c => {
+      const tile = size / 4;
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+        const variation = (row * 7 + col * 11) % 7;
+        c.fillStyle = relief ? "#bbbbbb" : `rgb(${43 + variation},${38 + variation},${48 + variation})`;
+        c.fillRect(col * tile, row * tile, tile, tile);
       }
-    }
+      let seed = 65431;
+      for (let i = 0; i < size * 20; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        c.fillStyle = i % 2 ? "#ffffff07" : "#0000000c";
+        c.fillRect(seed % size, (seed >>> 12) % size, 1, 1);
+      }
+      c.strokeStyle = relief ? "#454545" : "#18151e"; c.lineWidth = Math.max(1, size / 512);
+      for (let i = 0; i <= 4; i++) {
+        c.beginPath(); c.moveTo(i * tile, 0); c.lineTo(i * tile, size); c.stroke();
+        c.beginPath(); c.moveTo(0, i * tile); c.lineTo(size, i * tile); c.stroke();
+      }
+    });
   }
-  // A physical rear light reveal reinforces the warm architectural baseboard.
-  a.box(-7.8, .5, -6.2, 9.5, .11, .14, dark, .025);
-  a.box(-7.8, .53, -6.1, 9.2, .03, .04, light, .01);
-  const root = a.finish();
-  const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.ShadowMaterial({ opacity: .22 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.34; floor.receiveShadow = true; root.add(floor);
+  const floorColor = stone(colorSize, false), floorRelief = stone(reliefSize, true);
+  floorRelief.colorSpace = T.NoColorSpace;
+  for (const map of [floorColor, floorRelief]) {
+    map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(72 / 8.8, 44 / 8.8); map.anisotropy = 4;
+  }
+  const floor = new T.Mesh(new T.PlaneGeometry(72, 44), new T.MeshStandardMaterial({
+    map: floorColor, roughnessMap: floorRelief, bumpMap: floorRelief, bumpScale: .012,
+    color: "#c2b2a2", roughness: .64, metalness: .14, envMapIntensity: .60,
+  }));
+  floor.name = "room-floor-shadow-receiver";
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR_Y, 16); floor.receiveShadow = true;
+  floor.raycast = () => {};
+  root.add(floor);
   return root;
 }

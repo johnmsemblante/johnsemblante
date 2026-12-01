@@ -1,0 +1,1633 @@
+{
+  "reviewed": "2026-11-30",
+  "scope": "Model-facing handheld camera; increased storage/monitor separation; world-space room/window and farther exterior panorama.",
+  "workspace": {
+    "anchors": {
+      "work": [
+        29.440107339175015,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        41.3288914765517,
+        29.543648840733994
+      ],
+      "blog": [
+        32.738737682139174,
+        20.519657465627294
+      ],
+      "tools": [
+        70.04945330161438,
+        43.58385139574026
+      ],
+      "arcade": [
+        89.3037644577325,
+        45.27141118515339
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 431,
+    "triangles": 644300,
+    "geometries": 152,
+    "textures": 49,
+    "windowView": {
+      "triangles": 184,
+      "meshes": 4,
+      "maps": [
+        [
+          1920,
+          1081
+        ],
+        [
+          1672,
+          941
+        ]
+      ]
+    },
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36272,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    },
+    "floorContacts": [
+      {
+        "name": "blog-floor-contact",
+        "position": [
+          -5.505935335159302,
+          0.353,
+          -3.241999942064285
+        ]
+      },
+      {
+        "name": "blog-base-contact",
+        "position": [
+          -5.15,
+          0.353,
+          -3.3
+        ]
+      },
+      {
+        "name": "arcade-floor-contact",
+        "position": [
+          8.261126593999753,
+          0.353,
+          -2.0188651975246716
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.698278818250436,
+          0.353,
+          -3.0504087688330603
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          7.567750313225646,
+          0.353,
+          -2.7309399294661936
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          9.17035738919092,
+          0.353,
+          -1.3798286830967343
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.039828884166129,
+          0.353,
+          -1.0603598437298674
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      }
+    ],
+    "floorPlants": [
+      {
+        "position": [
+          -7.7,
+          0.35,
+          3.15
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            -7.494290899044255,
+            0.8761144589027186,
+            3.3918135000160023
+          ],
+          "width": 1.7614531932948134,
+          "depth": 1.7661670061748973
+        }
+      },
+      {
+        "position": [
+          7.5,
+          0.35,
+          2.9
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            7.659789517519785,
+            0.8356441159102017,
+            2.654342617984887
+          ],
+          "width": 1.8433295956541444,
+          "depth": 1.8412041330658615
+        }
+      }
+    ],
+    "aboutTarget": "desk"
+  },
+  "workspace-mobile": {
+    "anchors": {
+      "work": [
+        28.368445689950278,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        40.458655518878196,
+        32.41456341143315
+      ],
+      "blog": [
+        31.022462329452978,
+        24.67847455709618
+      ],
+      "tools": [
+        71.43737359300334,
+        44.64038633199493
+      ],
+      "arcade": [
+        92.48987388493322,
+        46.00632357579645
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 431,
+    "triangles": 644300,
+    "geometries": 152,
+    "textures": 49,
+    "windowView": {
+      "triangles": 184,
+      "meshes": 4,
+      "maps": [
+        [
+          1920,
+          1081
+        ],
+        [
+          1672,
+          941
+        ]
+      ]
+    },
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36272,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    },
+    "floorContacts": [
+      {
+        "name": "blog-floor-contact",
+        "position": [
+          -5.505935335159302,
+          0.353,
+          -3.241999942064285
+        ]
+      },
+      {
+        "name": "blog-base-contact",
+        "position": [
+          -5.15,
+          0.353,
+          -3.3
+        ]
+      },
+      {
+        "name": "arcade-floor-contact",
+        "position": [
+          8.261126593999753,
+          0.353,
+          -2.0188651975246716
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.698278818250436,
+          0.353,
+          -3.0504087688330603
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          7.567750313225646,
+          0.353,
+          -2.7309399294661936
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          9.17035738919092,
+          0.353,
+          -1.3798286830967343
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.039828884166129,
+          0.353,
+          -1.0603598437298674
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      }
+    ],
+    "floorPlants": [
+      {
+        "position": [
+          -7.7,
+          0.35,
+          3.15
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            -7.494290899044255,
+            0.8761144589027186,
+            3.3918135000160023
+          ],
+          "width": 1.7614531932948134,
+          "depth": 1.7661670061748973
+        }
+      },
+      {
+        "position": [
+          7.5,
+          0.35,
+          2.9
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            7.659789517519785,
+            0.8356441159102017,
+            2.654342617984887
+          ],
+          "width": 1.8433295956541444,
+          "depth": 1.8412041330658615
+        }
+      }
+    ],
+    "aboutTarget": "desk"
+  },
+  "preview": {
+    "anchors": {
+      "work": [
+        29.440107339175015,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        41.3288914765517,
+        29.543648840733994
+      ],
+      "blog": [
+        32.738737682139174,
+        20.519657465627294
+      ],
+      "tools": [
+        70.04945330161438,
+        43.58385139574026
+      ],
+      "arcade": [
+        89.3037644577325,
+        45.27141118515339
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 476,
+    "triangles": 941921,
+    "geometries": 167,
+    "textures": 58,
+    "windowView": {
+      "triangles": 184,
+      "meshes": 4,
+      "maps": [
+        [
+          1920,
+          1081
+        ],
+        [
+          1672,
+          941
+        ]
+      ]
+    },
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36272,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    },
+    "floorContacts": [
+      {
+        "name": "blog-floor-contact",
+        "position": [
+          -5.505935335159302,
+          0.353,
+          -3.241999942064285
+        ]
+      },
+      {
+        "name": "blog-base-contact",
+        "position": [
+          -5.15,
+          0.353,
+          -3.3
+        ]
+      },
+      {
+        "name": "arcade-floor-contact",
+        "position": [
+          8.261126593999753,
+          0.353,
+          -2.0188651975246716
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.698278818250436,
+          0.353,
+          -3.0504087688330603
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          7.567750313225646,
+          0.353,
+          -2.7309399294661936
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          9.17035738919092,
+          0.353,
+          -1.3798286830967343
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.039828884166129,
+          0.353,
+          -1.0603598437298674
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      }
+    ],
+    "floorPlants": [
+      {
+        "position": [
+          -7.7,
+          0.35,
+          3.15
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            -7.494290899044255,
+            0.8761144589027186,
+            3.3918135000160023
+          ],
+          "width": 1.7614531932948134,
+          "depth": 1.7661670061748973
+        }
+      },
+      {
+        "position": [
+          7.5,
+          0.35,
+          2.9
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            7.659789517519785,
+            0.8356441159102017,
+            2.654342617984887
+          ],
+          "width": 1.8433295956541444,
+          "depth": 1.8412041330658615
+        }
+      }
+    ],
+    "aboutTarget": "desk"
+  },
+  "preview-mobile": {
+    "anchors": {
+      "work": [
+        28.368445689950278,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        40.458655518878196,
+        32.41456341143315
+      ],
+      "blog": [
+        31.022462329452978,
+        24.67847455709618
+      ],
+      "tools": [
+        71.43737359300334,
+        44.64038633199493
+      ],
+      "arcade": [
+        92.48987388493322,
+        46.00632357579645
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 476,
+    "triangles": 941921,
+    "geometries": 167,
+    "textures": 58,
+    "windowView": {
+      "triangles": 184,
+      "meshes": 4,
+      "maps": [
+        [
+          1920,
+          1081
+        ],
+        [
+          1672,
+          941
+        ]
+      ]
+    },
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36272,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    },
+    "floorContacts": [
+      {
+        "name": "blog-floor-contact",
+        "position": [
+          -5.505935335159302,
+          0.353,
+          -3.241999942064285
+        ]
+      },
+      {
+        "name": "blog-base-contact",
+        "position": [
+          -5.15,
+          0.353,
+          -3.3
+        ]
+      },
+      {
+        "name": "arcade-floor-contact",
+        "position": [
+          8.261126593999753,
+          0.353,
+          -2.0188651975246716
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.698278818250436,
+          0.353,
+          -3.0504087688330603
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          7.567750313225646,
+          0.353,
+          -2.7309399294661936
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          9.17035738919092,
+          0.353,
+          -1.3798286830967343
+        ]
+      },
+      {
+        "name": "arcade-base-contact",
+        "position": [
+          8.039828884166129,
+          0.353,
+          -1.0603598437298674
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          -7.494290899044255,
+          0.353,
+          3.3918135000160023
+        ]
+      },
+      {
+        "name": "plant-floor-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      },
+      {
+        "name": "plant-base-contact",
+        "position": [
+          7.659789517519785,
+          0.353,
+          2.654342617984887
+        ]
+      }
+    ],
+    "floorPlants": [
+      {
+        "position": [
+          -7.7,
+          0.35,
+          3.15
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            -7.494290899044255,
+            0.8761144589027186,
+            3.3918135000160023
+          ],
+          "width": 1.7614531932948134,
+          "depth": 1.7661670061748973
+        }
+      },
+      {
+        "position": [
+          7.5,
+          0.35,
+          2.9
+        ],
+        "support": {
+          "bottom": 0.35,
+          "center": [
+            7.659789517519785,
+            0.8356441159102017,
+            2.654342617984887
+          ],
+          "width": 1.8433295956541444,
+          "depth": 1.8412041330658615
+        }
+      }
+    ],
+    "aboutTarget": "desk"
+  },
+  "captures": {
+    "desktop": {
+      "file": "docs/review/digital-hq-window-desktop.webp",
+      "bytes": 229866,
+      "width": 1920,
+      "height": 1080
+    },
+    "mobile": {
+      "file": "docs/review/digital-hq-window-mobile.webp",
+      "bytes": 49906,
+      "width": 390,
+      "height": 844
+    },
+    "neutral": {
+      "file": "docs/review/digital-hq-window-neutral.webp",
+      "bytes": 181696,
+      "width": 1920,
+      "height": 1080
+    },
+    "left": {
+      "file": "docs/review/digital-hq-window-left.webp",
+      "bytes": 175982,
+      "width": 1920,
+      "height": 1080
+    },
+    "right": {
+      "file": "docs/review/digital-hq-window-right.webp",
+      "bytes": 179086,
+      "width": 1920,
+      "height": 1080
+    },
+    "camera": {
+      "file": "docs/review/digital-hq-window-camera.webp",
+      "bytes": 160864,
+      "width": 1920,
+      "height": 1080
+    },
+    "storage": {
+      "file": "docs/review/digital-hq-window-storage.webp",
+      "bytes": 189428,
+      "width": 1920,
+      "height": 1080
+    },
+    "before-orbit": {
+      "file": "docs/review/digital-hq-window-before-orbit.webp",
+      "bytes": 164278,
+      "width": 1440,
+      "height": 900
+    },
+    "after-orbit": {
+      "file": "docs/review/digital-hq-window-after-orbit.webp",
+      "bytes": 164782,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "files": [
+    {
+      "file": "public/images/digital-hq/city-exterior-v1-low.webp",
+      "bytes": 124046,
+      "width": 960,
+      "height": 540
+    },
+    {
+      "file": "public/images/digital-hq/city-exterior-v1.webp",
+      "bytes": 325252,
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "file": "public/images/digital-hq/preview-mobile.avif",
+      "bytes": 31093,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview-mobile.webp",
+      "bytes": 60092,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview.avif",
+      "bytes": 98916,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/preview.webp",
+      "bytes": 190154,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.avif",
+      "bytes": 30868,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.webp",
+      "bytes": 59402,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace.avif",
+      "bytes": 97701,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace.webp",
+      "bytes": 187856,
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "generation": {
+    "method": "built-in image_gen edit",
+    "reference": "public/images/digital-hq/city-room-v1.webp",
+    "source": "docs/assets/digital-hq/city-exterior-v1-source.png",
+    "sourceBytes": 2477317,
+    "prompt": "docs/assets/digital-hq/city-exterior-v1-prompt.txt"
+  },
+  "costNotes": {
+    "previous": {
+      "calls": 468,
+      "triangles": 941553,
+      "geometries": 163,
+      "textures": 56
+    },
+    "fixture": "High/shadow actual scene with development character; triangle counts include passes, not measured phone FPS.",
+    "windowDepths": {
+      "room": 24,
+      "exterior": 48
+    },
+    "estimatedWindowMapRGBA8FullMipBytes": {
+      "high": 19460651,
+      "low": 5534720
+    },
+    "additionalRuntimeDownload": {
+      "highBytes": 325252,
+      "lowBytes": 124046
+    },
+    "roomMap": "Existing 1920x1081 room WebP reuses browser cache; downsampled to 960x541 for Low GPU allocation."
+  },
+  "verification": {
+    "digitalHQTests": 37,
+    "documentationTests": 7,
+    "typecheck": "passed via production build",
+    "preparedBuild": "passed, 62 static pages",
+    "browser": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "original wordmark, eight crawlable destinations, immersive shell and automatic renderer startup",
+        "all eight sections open by keyboard, contain focus, Escape closes and restores focus",
+        "accessible help navigation guide",
+        "mouse hover moves the camera without dragging and leaving recenters it",
+        "outside-window view moves during orbit and resets with the room",
+        "physical storage tower raycasting opens its Works panel",
+        "hidden-tab rendering pauses",
+        "Classic persistence, original homepage shell, one H1 and unloaded scene",
+        "repeat mode switching creates one canvas",
+        "context loss falls back to usable HTML navigation",
+        "unsupported WebGL and reduced motion retain functional content navigation",
+        "fresh internal route does not request Digital HQ renderer",
+        "switching to Classic cancels pending scene construction and shader warmup"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        },
+        {
+          "label": "works panel",
+          "violations": []
+        }
+      ]
+    },
+    "settledAssets": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        }
+      ]
+    },
+    "deployment": "none"
+  }
+}

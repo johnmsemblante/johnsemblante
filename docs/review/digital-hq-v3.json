@@ -1,0 +1,2563 @@
+{
+  "reviewed": "2026-12-01",
+  "timezone": "Asia/Manila",
+  "branch": "feature/digital-hq-interactive-portfolio",
+  "deployment": "local only; none performed",
+  "dependenciesAdded": [],
+  "camera": {
+    "manualZoom": false,
+    "manualRotation": false,
+    "manualPan": false,
+    "yawDegrees": 4.5,
+    "pitchDegrees": 2.2,
+    "rollDegrees": 0,
+    "overviewFovDegrees": 48,
+    "neutralSettlesWithinMs": 700,
+    "cinematicDurationSeconds": 1.55,
+    "minimumTiltViewportWidth": 1100,
+    "reducedMotionTilt": false
+  },
+  "renderFixtures": {
+    "workspace": {
+      "anchors": {
+        "work": [
+          18.14131031584515,
+          76.16055423959789
+        ],
+        "skills": [
+          33.42962269360915,
+          65.52461488589111
+        ],
+        "ventures": [
+          30.80071528892441,
+          34.45103637573483
+        ],
+        "blog": [
+          73.7788079514737,
+          33.41512108086225
+        ],
+        "tools": [
+          77.12523258818803,
+          66.0102933369253
+        ],
+        "arcade": [
+          90.58492692473017,
+          58.57179962189916
+        ],
+        "contact": [
+          85.54013928335226,
+          85.72365212733534
+        ],
+        "about": [
+          56.63473103825169,
+          48.994015023666016
+        ]
+      },
+      "drawCalls": 473,
+      "triangles": 764626,
+      "geometries": 167,
+      "textures": 64,
+      "chair": {
+        "triangles": 8228,
+        "meshes": 5,
+        "maps": [
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "desk": {
+        "triangles": 24816,
+        "meshes": 5,
+        "maps": [
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "laptop": {
+        "triangles": 21234,
+        "meshes": 12,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1440,
+            900
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            64,
+            256
+          ]
+        ]
+      },
+      "officeRoom": {
+        "triangles": 30166,
+        "meshes": 17,
+        "maps": [
+          [
+            960,
+            1248
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ],
+          [
+            128,
+            256
+          ]
+        ]
+      },
+      "portrait": {
+        "triangles": 2702,
+        "meshes": 4,
+        "maps": [
+          [
+            960,
+            1248
+          ]
+        ]
+      },
+      "rug": {
+        "triangles": 384,
+        "meshes": 1,
+        "maps": [
+          [
+            1024,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "monitorRig": {
+        "triangles": 8324,
+        "meshes": 6,
+        "maps": [
+          [
+            2520,
+            1080
+          ]
+        ]
+      },
+      "memoryCard": {
+        "triangles": 7578,
+        "meshes": 5,
+        "maps": [
+          [
+            512,
+            512
+          ]
+        ]
+      },
+      "books": {
+        "triangles": 3678,
+        "meshes": 6,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            384
+          ]
+        ]
+      },
+      "phone": {
+        "triangles": 10260,
+        "meshes": 7,
+        "maps": [
+          [
+            640,
+            1380
+          ]
+        ]
+      },
+      "arcade": {
+        "triangles": 9640,
+        "meshes": 10,
+        "maps": [
+          [
+            768,
+            768
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "camera": {
+        "triangles": 4349,
+        "meshes": 4,
+        "maps": [
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ]
+        ]
+      },
+      "lamp": {
+        "triangles": 5912,
+        "meshes": 5,
+        "maps": []
+      },
+      "keyboard": {
+        "triangles": 9022,
+        "meshes": 5,
+        "maps": [
+          [
+            1024,
+            384
+          ]
+        ]
+      },
+      "mouse": {
+        "triangles": 3748,
+        "meshes": 3,
+        "maps": []
+      },
+      "ventureGallery": {
+        "triangles": 24660,
+        "meshes": 20,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            192
+          ]
+        ]
+      },
+      "bookcase": {
+        "triangles": 28480,
+        "meshes": 18,
+        "maps": [
+          [
+            128,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "tools": {
+        "triangles": 17780,
+        "meshes": 6,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            256
+          ]
+        ]
+      },
+      "floorContacts": [
+        {
+          "name": "blog-floor-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.261249989271164
+          ]
+        },
+        {
+          "name": "blog-base-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.25
+          ]
+        },
+        {
+          "name": "arcade-floor-contact",
+          "position": [
+            9.22531866055839,
+            0.365,
+            -2.3351890359974377
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.220915286821164,
+            0.365,
+            -3.45634343285762
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            8.31123459776277,
+            0.365,
+            -2.7129484611539865
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            10.319428796250435,
+            0.365,
+            -2.1121097963191695
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.409748107192042,
+            0.365,
+            -1.368714824615536
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            -7.494290899044255,
+            0.365,
+            3.3918135000160023
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            -7.494290899044255,
+            0.365,
+            3.3918135000160023
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            7.659789517519785,
+            0.365,
+            2.654342617984887
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            7.659789517519785,
+            0.365,
+            2.654342617984887
+          ]
+        }
+      ],
+      "floorPlants": [
+        {
+          "position": [
+            -7.7,
+            0.35,
+            3.15
+          ],
+          "support": {
+            "bottom": 0.35,
+            "center": [
+              -7.494290899044255,
+              0.8761144589027186,
+              3.3918135000160023
+            ],
+            "width": 1.7614531932948134,
+            "depth": 1.7661670061748973
+          }
+        },
+        {
+          "position": [
+            7.5,
+            0.35,
+            2.9
+          ],
+          "support": {
+            "bottom": 0.35,
+            "center": [
+              7.659789517519785,
+              0.8356441159102017,
+              2.654342617984887
+            ],
+            "width": 1.8433295956541444,
+            "depth": 1.8412041330658615
+          }
+        }
+      ],
+      "aboutTarget": "portrait-about"
+    },
+    "workspace-mobile": {
+      "anchors": {
+        "work": [
+          23.71370614551795,
+          64.14326539205408
+        ],
+        "skills": [
+          34.576932559585906,
+          58.50312603760446
+        ],
+        "ventures": [
+          31.224196261816168,
+          38.72119681035459
+        ],
+        "blog": [
+          68.32562530188557,
+          38.08726564393572
+        ],
+        "tools": [
+          68.51700743400669,
+          58.85867319153347
+        ],
+        "arcade": [
+          81.1734278034945,
+          54.72652029511023
+        ],
+        "contact": [
+          72.63752970171872,
+          69.0898209899506
+        ],
+        "about": [
+          53.96021456975125,
+          48.59279288120034
+        ]
+      },
+      "drawCalls": 328,
+      "triangles": 484302,
+      "geometries": 165,
+      "textures": 56,
+      "chair": {
+        "triangles": 8228,
+        "meshes": 5,
+        "maps": [
+          [
+            128,
+            128
+          ]
+        ]
+      },
+      "desk": {
+        "triangles": 24816,
+        "meshes": 5,
+        "maps": [
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "laptop": {
+        "triangles": 21234,
+        "meshes": 12,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            720,
+            450
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            64,
+            256
+          ]
+        ]
+      },
+      "officeRoom": {
+        "triangles": 30166,
+        "meshes": 17,
+        "maps": [
+          [
+            480,
+            624
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ],
+          [
+            128,
+            256
+          ]
+        ]
+      },
+      "portrait": {
+        "triangles": 2702,
+        "meshes": 4,
+        "maps": [
+          [
+            480,
+            624
+          ]
+        ]
+      },
+      "rug": {
+        "triangles": 384,
+        "meshes": 1,
+        "maps": [
+          [
+            512,
+            256
+          ],
+          [
+            128,
+            128
+          ]
+        ]
+      },
+      "monitorRig": {
+        "triangles": 8324,
+        "meshes": 6,
+        "maps": [
+          [
+            1260,
+            540
+          ]
+        ]
+      },
+      "memoryCard": {
+        "triangles": 7578,
+        "meshes": 5,
+        "maps": [
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "books": {
+        "triangles": 3678,
+        "meshes": 6,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "phone": {
+        "triangles": 10260,
+        "meshes": 7,
+        "maps": [
+          [
+            320,
+            690
+          ]
+        ]
+      },
+      "arcade": {
+        "triangles": 9640,
+        "meshes": 10,
+        "maps": [
+          [
+            768,
+            768
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "camera": {
+        "triangles": 1831,
+        "meshes": 4,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "lamp": {
+        "triangles": 5912,
+        "meshes": 5,
+        "maps": []
+      },
+      "keyboard": {
+        "triangles": 9022,
+        "meshes": 5,
+        "maps": [
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "mouse": {
+        "triangles": 3748,
+        "meshes": 3,
+        "maps": []
+      },
+      "ventureGallery": {
+        "triangles": 24660,
+        "meshes": 20,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            96
+          ]
+        ]
+      },
+      "bookcase": {
+        "triangles": 28480,
+        "meshes": 18,
+        "maps": [
+          [
+            128,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "tools": {
+        "triangles": 17780,
+        "meshes": 6,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            128
+          ]
+        ]
+      },
+      "floorContacts": [
+        {
+          "name": "blog-floor-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.261249989271164
+          ]
+        },
+        {
+          "name": "blog-base-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.25
+          ]
+        },
+        {
+          "name": "arcade-floor-contact",
+          "position": [
+            9.22531866055839,
+            0.365,
+            -2.3351890359974377
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.220915286821164,
+            0.365,
+            -3.45634343285762
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            8.31123459776277,
+            0.365,
+            -2.7129484611539865
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            10.319428796250435,
+            0.365,
+            -2.1121097963191695
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.409748107192042,
+            0.365,
+            -1.368714824615536
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            -7.490605944164489,
+            0.365,
+            3.3793875286799544
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            -7.490605944164489,
+            0.365,
+            3.3793875286799544
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            7.647825660130106,
+            0.365,
+            2.6543535358099666
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            7.647825660130106,
+            0.365,
+            2.6543535358099666
+          ]
+        }
+      ],
+      "floorPlants": [
+        {
+          "position": [
+            -7.7,
+            0.35,
+            3.15
+          ],
+          "support": {
+            "bottom": 0.3500000000000001,
+            "center": [
+              -7.490605944164489,
+              0.876187676529826,
+              3.3793875286799544
+            ],
+            "width": 1.7621343311929527,
+            "depth": 1.7685610581413886
+          }
+        },
+        {
+          "position": [
+            7.5,
+            0.35,
+            2.9
+          ],
+          "support": {
+            "bottom": 0.3499999999999999,
+            "center": [
+              7.647825660130106,
+              0.8357117014121469,
+              2.6543535358099666
+            ],
+            "width": 1.8453217622499096,
+            "depth": 1.8424239451236242
+          }
+        }
+      ],
+      "aboutTarget": "portrait-about"
+    },
+    "preview": {
+      "anchors": {
+        "work": [
+          18.14131031584515,
+          76.16055423959789
+        ],
+        "skills": [
+          33.42962269360915,
+          65.52461488589111
+        ],
+        "ventures": [
+          30.80071528892441,
+          34.45103637573483
+        ],
+        "blog": [
+          73.7788079514737,
+          33.41512108086225
+        ],
+        "tools": [
+          77.12523258818803,
+          66.0102933369253
+        ],
+        "arcade": [
+          90.58492692473017,
+          58.57179962189916
+        ],
+        "contact": [
+          85.54013928335226,
+          85.72365212733534
+        ],
+        "about": [
+          56.63473103825169,
+          48.994015023666016
+        ]
+      },
+      "drawCalls": 473,
+      "triangles": 764626,
+      "geometries": 167,
+      "textures": 64,
+      "chair": {
+        "triangles": 8228,
+        "meshes": 5,
+        "maps": [
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "desk": {
+        "triangles": 24816,
+        "meshes": 5,
+        "maps": [
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "laptop": {
+        "triangles": 21234,
+        "meshes": 12,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1440,
+            900
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            64,
+            256
+          ]
+        ]
+      },
+      "officeRoom": {
+        "triangles": 30166,
+        "meshes": 17,
+        "maps": [
+          [
+            960,
+            1248
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ],
+          [
+            128,
+            256
+          ]
+        ]
+      },
+      "portrait": {
+        "triangles": 2702,
+        "meshes": 4,
+        "maps": [
+          [
+            960,
+            1248
+          ]
+        ]
+      },
+      "rug": {
+        "triangles": 384,
+        "meshes": 1,
+        "maps": [
+          [
+            1024,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "monitorRig": {
+        "triangles": 8324,
+        "meshes": 6,
+        "maps": [
+          [
+            2520,
+            1080
+          ]
+        ]
+      },
+      "memoryCard": {
+        "triangles": 7578,
+        "meshes": 5,
+        "maps": [
+          [
+            512,
+            512
+          ]
+        ]
+      },
+      "books": {
+        "triangles": 3678,
+        "meshes": 6,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            384
+          ]
+        ]
+      },
+      "phone": {
+        "triangles": 10260,
+        "meshes": 7,
+        "maps": [
+          [
+            640,
+            1380
+          ]
+        ]
+      },
+      "arcade": {
+        "triangles": 9640,
+        "meshes": 10,
+        "maps": [
+          [
+            768,
+            768
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "camera": {
+        "triangles": 4349,
+        "meshes": 4,
+        "maps": [
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ]
+        ]
+      },
+      "lamp": {
+        "triangles": 5912,
+        "meshes": 5,
+        "maps": []
+      },
+      "keyboard": {
+        "triangles": 9022,
+        "meshes": 5,
+        "maps": [
+          [
+            1024,
+            384
+          ]
+        ]
+      },
+      "mouse": {
+        "triangles": 3748,
+        "meshes": 3,
+        "maps": []
+      },
+      "ventureGallery": {
+        "triangles": 24660,
+        "meshes": 20,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            192
+          ]
+        ]
+      },
+      "bookcase": {
+        "triangles": 28480,
+        "meshes": 18,
+        "maps": [
+          [
+            128,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "tools": {
+        "triangles": 17780,
+        "meshes": 6,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            1024,
+            256
+          ]
+        ]
+      },
+      "floorContacts": [
+        {
+          "name": "blog-floor-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.261249989271164
+          ]
+        },
+        {
+          "name": "blog-base-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.25
+          ]
+        },
+        {
+          "name": "arcade-floor-contact",
+          "position": [
+            9.22531866055839,
+            0.365,
+            -2.3351890359974377
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.220915286821164,
+            0.365,
+            -3.45634343285762
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            8.31123459776277,
+            0.365,
+            -2.7129484611539865
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            10.319428796250435,
+            0.365,
+            -2.1121097963191695
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.409748107192042,
+            0.365,
+            -1.368714824615536
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            -7.494290899044255,
+            0.365,
+            3.3918135000160023
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            -7.494290899044255,
+            0.365,
+            3.3918135000160023
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            7.659789517519785,
+            0.365,
+            2.654342617984887
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            7.659789517519785,
+            0.365,
+            2.654342617984887
+          ]
+        }
+      ],
+      "floorPlants": [
+        {
+          "position": [
+            -7.7,
+            0.35,
+            3.15
+          ],
+          "support": {
+            "bottom": 0.35,
+            "center": [
+              -7.494290899044255,
+              0.8761144589027186,
+              3.3918135000160023
+            ],
+            "width": 1.7614531932948134,
+            "depth": 1.7661670061748973
+          }
+        },
+        {
+          "position": [
+            7.5,
+            0.35,
+            2.9
+          ],
+          "support": {
+            "bottom": 0.35,
+            "center": [
+              7.659789517519785,
+              0.8356441159102017,
+              2.654342617984887
+            ],
+            "width": 1.8433295956541444,
+            "depth": 1.8412041330658615
+          }
+        }
+      ],
+      "aboutTarget": "portrait-about"
+    },
+    "preview-mobile": {
+      "anchors": {
+        "work": [
+          23.71370614551795,
+          64.14326539205408
+        ],
+        "skills": [
+          34.576932559585906,
+          58.50312603760446
+        ],
+        "ventures": [
+          31.224196261816168,
+          38.72119681035459
+        ],
+        "blog": [
+          68.32562530188557,
+          38.08726564393572
+        ],
+        "tools": [
+          68.51700743400669,
+          58.85867319153347
+        ],
+        "arcade": [
+          81.1734278034945,
+          54.72652029511023
+        ],
+        "contact": [
+          72.63752970171872,
+          69.0898209899506
+        ],
+        "about": [
+          53.96021456975125,
+          48.59279288120034
+        ]
+      },
+      "drawCalls": 328,
+      "triangles": 484302,
+      "geometries": 165,
+      "textures": 56,
+      "chair": {
+        "triangles": 8228,
+        "meshes": 5,
+        "maps": [
+          [
+            128,
+            128
+          ]
+        ]
+      },
+      "desk": {
+        "triangles": 24816,
+        "meshes": 5,
+        "maps": [
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "laptop": {
+        "triangles": 21234,
+        "meshes": 12,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            720,
+            450
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            64,
+            256
+          ]
+        ]
+      },
+      "officeRoom": {
+        "triangles": 30166,
+        "meshes": 17,
+        "maps": [
+          [
+            480,
+            624
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ],
+          [
+            128,
+            256
+          ]
+        ]
+      },
+      "portrait": {
+        "triangles": 2702,
+        "meshes": 4,
+        "maps": [
+          [
+            480,
+            624
+          ]
+        ]
+      },
+      "rug": {
+        "triangles": 384,
+        "meshes": 1,
+        "maps": [
+          [
+            512,
+            256
+          ],
+          [
+            128,
+            128
+          ]
+        ]
+      },
+      "monitorRig": {
+        "triangles": 8324,
+        "meshes": 6,
+        "maps": [
+          [
+            1260,
+            540
+          ]
+        ]
+      },
+      "memoryCard": {
+        "triangles": 7578,
+        "meshes": 5,
+        "maps": [
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "books": {
+        "triangles": 3678,
+        "meshes": 6,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "phone": {
+        "triangles": 10260,
+        "meshes": 7,
+        "maps": [
+          [
+            320,
+            690
+          ]
+        ]
+      },
+      "arcade": {
+        "triangles": 9640,
+        "meshes": 10,
+        "maps": [
+          [
+            768,
+            768
+          ],
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "camera": {
+        "triangles": 1831,
+        "meshes": 4,
+        "maps": [
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      },
+      "lamp": {
+        "triangles": 5912,
+        "meshes": 5,
+        "maps": []
+      },
+      "keyboard": {
+        "triangles": 9022,
+        "meshes": 5,
+        "maps": [
+          [
+            512,
+            192
+          ]
+        ]
+      },
+      "mouse": {
+        "triangles": 3748,
+        "meshes": 3,
+        "maps": []
+      },
+      "ventureGallery": {
+        "triangles": 24660,
+        "meshes": 20,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            96
+          ]
+        ]
+      },
+      "bookcase": {
+        "triangles": 28480,
+        "meshes": 18,
+        "maps": [
+          [
+            128,
+            256
+          ],
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1536,
+            768
+          ],
+          [
+            768,
+            384
+          ]
+        ]
+      },
+      "tools": {
+        "triangles": 17780,
+        "meshes": 6,
+        "maps": [
+          [
+            128,
+            128
+          ],
+          [
+            512,
+            128
+          ]
+        ]
+      },
+      "floorContacts": [
+        {
+          "name": "blog-floor-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.261249989271164
+          ]
+        },
+        {
+          "name": "blog-base-contact",
+          "position": [
+            5.3,
+            0.365,
+            -4.25
+          ]
+        },
+        {
+          "name": "arcade-floor-contact",
+          "position": [
+            9.22531866055839,
+            0.365,
+            -2.3351890359974377
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.220915286821164,
+            0.365,
+            -3.45634343285762
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            8.31123459776277,
+            0.365,
+            -2.7129484611539865
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            10.319428796250435,
+            0.365,
+            -2.1121097963191695
+          ]
+        },
+        {
+          "name": "arcade-base-contact",
+          "position": [
+            9.409748107192042,
+            0.365,
+            -1.368714824615536
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            -7.490605944164489,
+            0.365,
+            3.3793875286799544
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            -7.490605944164489,
+            0.365,
+            3.3793875286799544
+          ]
+        },
+        {
+          "name": "plant-floor-contact",
+          "position": [
+            7.647825660130106,
+            0.365,
+            2.6543535358099666
+          ]
+        },
+        {
+          "name": "plant-base-contact",
+          "position": [
+            7.647825660130106,
+            0.365,
+            2.6543535358099666
+          ]
+        }
+      ],
+      "floorPlants": [
+        {
+          "position": [
+            -7.7,
+            0.35,
+            3.15
+          ],
+          "support": {
+            "bottom": 0.3500000000000001,
+            "center": [
+              -7.490605944164489,
+              0.876187676529826,
+              3.3793875286799544
+            ],
+            "width": 1.7621343311929527,
+            "depth": 1.7685610581413886
+          }
+        },
+        {
+          "position": [
+            7.5,
+            0.35,
+            2.9
+          ],
+          "support": {
+            "bottom": 0.3499999999999999,
+            "center": [
+              7.647825660130106,
+              0.8357117014121469,
+              2.6543535358099666
+            ],
+            "width": 1.8453217622499096,
+            "depth": 1.8424239451236242
+          }
+        }
+      ],
+      "aboutTarget": "portrait-about"
+    }
+  },
+  "rendererComparison": {
+    "workspace": {
+      "before": {
+        "drawCalls": 453,
+        "triangles": 659427,
+        "geometries": 164,
+        "textures": 56
+      },
+      "after": {
+        "drawCalls": 473,
+        "triangles": 764626,
+        "geometries": 167,
+        "textures": 64
+      },
+      "drawCallChangePercent": 4.415011037527594,
+      "triangleChangePercent": 15.95309260918949
+    },
+    "workspace-mobile": {
+      "before": {
+        "drawCalls": 314,
+        "triangles": 421720,
+        "geometries": 162,
+        "textures": 51
+      },
+      "after": {
+        "drawCalls": 328,
+        "triangles": 484302,
+        "geometries": 165,
+        "textures": 56
+      },
+      "drawCallChangePercent": 4.458598726114649,
+      "triangleChangePercent": 14.839704069050551
+    }
+  },
+  "reflection": {
+    "cubeFaceSize": 128,
+    "type": "half-float",
+    "capture": "one-time after mounted scene readiness on High/Ultra",
+    "startupFaces": 6,
+    "perFrameFaces": 0,
+    "limitations": "Approximate local environment; cold driver work is not a field FPS benchmark."
+  },
+  "fallbacks": [
+    {
+      "file": "public/images/digital-hq/preview-mobile.avif",
+      "bytes": 27127,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview-mobile.webp",
+      "bytes": 50122,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview.avif",
+      "bytes": 92508,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/preview.webp",
+      "bytes": 180780,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.avif",
+      "bytes": 27127,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.webp",
+      "bytes": 50122,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace.avif",
+      "bytes": 92508,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace.webp",
+      "bytes": 180780,
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "assets": {
+    "astronaut": {
+      "sourceBytes": 2869044,
+      "sourceSha256": "313d48882e2ba7bb25a340dbfd3d6f9bbc7f012372d54f518dc52e4299e3a24e",
+      "variants": [
+        {
+          "file": "public/models/digital-hq/astronaut.glb",
+          "bytes": 219204,
+          "textureSize": 1024,
+          "triangles": 1604
+        },
+        {
+          "file": "public/models/digital-hq/astronaut-low.glb",
+          "bytes": 187712,
+          "textureSize": 512,
+          "triangles": 1604
+        }
+      ]
+    },
+    "source": "https://github.com/google/model-viewer/blob/master/packages/shared-assets/models/Astronaut.glb",
+    "attribution": "https://github.com/google/model-viewer/blob/master/packages/modelviewer.dev/ATTRIBUTIONS.md",
+    "creator": "Poly",
+    "license": "CC BY 2.0",
+    "credits": "public/models/digital-hq/asset-credits.txt",
+    "carriedForwardProvenance": "Existing camera, plants and environment retained; original provenance was not newly established in V3."
+  },
+  "validation": {
+    "nodeTests": {
+      "passed": 63,
+      "feature": 44,
+      "handbookDashboardSeoPreview": 19
+    },
+    "typecheck": "passed",
+    "productionBuild": {
+      "passed": true,
+      "pages": 62,
+      "id": "mrvtYIXD1bKAUl2XRRBfP"
+    },
+    "seo": {
+      "publicPages": 43,
+      "errors": 0,
+      "editorialWarnings": 1,
+      "warning": "Existing blog title is 73 characters."
+    },
+    "lint": "No repository lint script configured.",
+    "browser": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "original wordmark, eight crawlable destinations, immersive shell and automatic renderer startup",
+        "all eight sections open by keyboard, contain focus, Escape closes and restores focus",
+        "accessible help navigation guide",
+        "rapid destination interruption and Escape cancel the journey before content",
+        "mouse hover moves the camera without dragging and leaving recenters it",
+        "bounded head tilt moves the actual room view and Home restores neutral",
+        "physical storage tower raycasting opens its Works panel",
+        "framed portrait opens About without loading an avatar",
+        "hidden-tab rendering pauses",
+        "Classic persistence, original homepage shell, one H1 and unloaded scene",
+        "repeat mode switching creates one canvas",
+        "context loss falls back to usable HTML navigation",
+        "unsupported WebGL and reduced motion retain functional content navigation",
+        "fresh internal route does not request Digital HQ renderer",
+        "switching to Classic cancels pending scene construction and shader warmup"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        },
+        {
+          "label": "works panel",
+          "violations": []
+        }
+      ],
+      "resources": [
+        {
+          "url": "/_next/static/css/e1d690af0db9bd2e.css",
+          "bytes": 99128,
+          "type": "link"
+        },
+        {
+          "url": "/_next/static/css/8b05f41828260407.css",
+          "bytes": 1222,
+          "type": "link"
+        },
+        {
+          "url": "/_next/static/css/73b57b41fa30b5a4.css",
+          "bytes": 2868,
+          "type": "link"
+        },
+        {
+          "url": "/_next/static/css/96f0cbaafd867247.css",
+          "bytes": 15219,
+          "type": "link"
+        },
+        {
+          "url": "/_next/static/chunks/webpack-bd814abf1db107df.js",
+          "bytes": 4240,
+          "type": "link"
+        },
+        {
+          "url": "/_next/static/chunks/4bd1b696-e199e788e58acf79.js",
+          "bytes": 203722,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/3794-4471ba88dc13de05.js",
+          "bytes": 243105,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/main-app-f8fab197e132e0dd.js",
+          "bytes": 516,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/app/layout-d6f2c9d57d47cf23.js",
+          "bytes": 2999,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/e8c78e5f-9494f6bf1c7118b0.js",
+          "bytes": 257781,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/014c9144-42d8bdac98b7f922.js",
+          "bytes": 87435,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/0e142730-056986ec61c018a5.js",
+          "bytes": 147400,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/bd904a5c-9bd4e9c1bb00749f.js",
+          "bytes": 385860,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/8500-107859ed31978aa3.js",
+          "bytes": 7643,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/9304-fbf97a2e4eac9565.js",
+          "bytes": 26634,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/8801-a288c6bf1c5b3964.js",
+          "bytes": 90611,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/8973-4be9990ae93eab13.js",
+          "bytes": 11819,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/7779-05ca44f13ea827b1.js",
+          "bytes": 25143,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/app/(portfolio)/layout-926f73c1c9da3e6a.js",
+          "bytes": 388,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/723-54fccf1cdb7b1899.js",
+          "bytes": 20445,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/8159-2e4bd2c529ea7d2d.js",
+          "bytes": 7099,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/5308-6ed0858f92069a4f.js",
+          "bytes": 18130,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/3055-7e4523f7ace8efb2.js",
+          "bytes": 39490,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/app/(portfolio)/page-2b8cc99812ce7184.js",
+          "bytes": 42546,
+          "type": "script"
+        },
+        {
+          "url": "/images/digital-hq/preview.avif",
+          "bytes": 92508,
+          "type": "img"
+        },
+        {
+          "url": "/_next/static/media/904be59b21bd51cb-s.p.woff2",
+          "bytes": 35508,
+          "type": "css"
+        },
+        {
+          "url": "/icon.png",
+          "bytes": 2087,
+          "type": "other"
+        },
+        {
+          "url": "/_next/static/chunks/4089.838cdd78db40c9bb.js",
+          "bytes": 2199,
+          "type": "script"
+        },
+        {
+          "url": "/",
+          "bytes": 0,
+          "type": "fetch"
+        },
+        {
+          "url": "/_next/static/chunks/e5134ad9.afec3477babdd63c.js",
+          "bytes": 247221,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/b536a0f1.cd1d680a4282bcdc.js",
+          "bytes": 368084,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/e49654ac.35f8dd1d5204b45b.js",
+          "bytes": 164420,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/8156.727a761d95513583.js",
+          "bytes": 98443,
+          "type": "script"
+        },
+        {
+          "url": "/_next/static/chunks/4957.5afc9633bd40e752.js",
+          "bytes": 84415,
+          "type": "script"
+        },
+        {
+          "url": "/__next._tree.txt",
+          "bytes": 380,
+          "type": "fetch"
+        },
+        {
+          "url": "/__next._index.txt",
+          "bytes": 7442,
+          "type": "fetch"
+        },
+        {
+          "url": "/__next.!KHBvcnRmb2xpbyk.__PAGE__.txt",
+          "bytes": 26031,
+          "type": "fetch"
+        },
+        {
+          "url": "/images/work-previews/neon-dash.webp",
+          "bytes": 19082,
+          "type": "img"
+        },
+        {
+          "url": "/images/digital-hq/materials/walnut-desk-color.webp",
+          "bytes": 122368,
+          "type": "img"
+        },
+        {
+          "url": "/images/digital-hq/materials/walnut-desk-relief.webp",
+          "bytes": 2122,
+          "type": "img"
+        },
+        {
+          "url": "/images/digital-hq/office-portrait-v1.webp",
+          "bytes": 170220,
+          "type": "img"
+        },
+        {
+          "url": "/models/digital-hq/studio.hdr",
+          "bytes": 131121,
+          "type": "fetch"
+        },
+        {
+          "url": "/models/digital-hq/camera.glb",
+          "bytes": 337940,
+          "type": "fetch"
+        },
+        {
+          "url": "/models/digital-hq/plant.glb",
+          "bytes": 277576,
+          "type": "fetch"
+        },
+        {
+          "url": "/models/digital-hq/astronaut.glb",
+          "bytes": 219204,
+          "type": "fetch"
+        },
+        {
+          "url": "/images/projects/edeemonnen.jpg",
+          "bytes": 96502,
+          "type": "img"
+        },
+        {
+          "url": "/images/projects/sharoon.jpg",
+          "bytes": 93112,
+          "type": "img"
+        },
+        {
+          "url": "/images/projects/impacthygiene.jpg",
+          "bytes": 156936,
+          "type": "img"
+        },
+        {
+          "url": "/ventures/lapse-hub/logo.jpg",
+          "bytes": 11514,
+          "type": "img"
+        },
+        {
+          "url": "/ventures/golden-travel-and-tours/logo.webp",
+          "bytes": 44914,
+          "type": "img"
+        },
+        {
+          "url": "/ventures/lazy-barista/logo.webp",
+          "bytes": 337602,
+          "type": "img"
+        },
+        {
+          "url": "/tools/qr-code-generator/icon.svg",
+          "bytes": 486,
+          "type": "img"
+        },
+        {
+          "url": "/tools/image-compressor/icon.svg",
+          "bytes": 489,
+          "type": "img"
+        },
+        {
+          "url": "/tools/pdf-editor/icon.svg",
+          "bytes": 479,
+          "type": "img"
+        },
+        {
+          "url": "/tools/business-startup-calculator/icon.svg",
+          "bytes": 461,
+          "type": "img"
+        },
+        {
+          "url": "/games/neon-dash/icon.svg",
+          "bytes": 330,
+          "type": "img"
+        },
+        {
+          "url": "/images/profile/john-about-gray-blazer.webp",
+          "bytes": 234176,
+          "type": "img"
+        }
+      ],
+      "journeys": [
+        {
+          "id": "work",
+          "arrivalMs": 4127
+        },
+        {
+          "id": "skills",
+          "arrivalMs": 2158
+        },
+        {
+          "id": "ventures",
+          "arrivalMs": 2040
+        },
+        {
+          "id": "blog",
+          "arrivalMs": 1957
+        },
+        {
+          "id": "tools",
+          "arrivalMs": 1973
+        },
+        {
+          "id": "arcade",
+          "arrivalMs": 1980
+        },
+        {
+          "id": "contact",
+          "arrivalMs": 1964
+        },
+        {
+          "id": "about",
+          "arrivalMs": 2056
+        }
+      ]
+    },
+    "controls": {
+      "checks": [
+        "wheel, trackpad and Ctrl+wheel do not zoom the camera or prevent browser zoom",
+        "mouse drag does not pan, rotate or zoom",
+        "arrow and +/- keys do not manipulate the camera",
+        "focused camera is stable while its content drawer scrolls normally",
+        "cinematic return restores the canonical stable camera",
+        "quality presets retain the same camera and functional canvas",
+        "bounded mouse tilt rotates only the camera with stable horizon, FOV and projected labels",
+        "pointer exit restores neutral within 700ms",
+        "tilt hands off to Ventures travel and returns without a competing controller",
+        "mouse tracking resumes after cinematic return",
+        "touch-size viewport keeps a stable camera and accessible destinations"
+      ],
+      "errors": [],
+      "samples": [
+        {
+          "x": 60,
+          "y": 400,
+          "angleDegrees": 4.131041015415412,
+          "positionDrift": 4.1025556968968016e-7
+        },
+        {
+          "x": 1380,
+          "y": 400,
+          "angleDegrees": 4.127850346948104,
+          "positionDrift": 2.7177923799901046e-7
+        },
+        {
+          "x": 720,
+          "y": 170,
+          "angleDegrees": 1.368372643783113,
+          "positionDrift": 8.910139724727999e-7
+        },
+        {
+          "x": 720,
+          "y": 780,
+          "angleDegrees": 1.6117151746896696,
+          "positionDrift": 1.69732419038184e-7
+        },
+        {
+          "x": 70,
+          "y": 740,
+          "angleDegrees": 4.3010672192006,
+          "positionDrift": 1.93537874797642e-7
+        },
+        {
+          "x": 1370,
+          "y": 740,
+          "angleDegrees": 4.298995405881638,
+          "positionDrift": 3.379829502403387e-7
+        }
+      ]
+    },
+    "limits": [
+      "No live backend form submission or game record was created.",
+      "No physical-device sustained FPS or field Web Vitals measured.",
+      "Restricted local network caused existing Firestore connection warnings and built-content retry banner.",
+      "Preflight connection failures and earlier cold-start watchdog failures are excluded from final successful receipts."
+    ],
+    "startupFix": "Readiness synchronously clears the loading watchdog; optional probe runs after mounting, honors cancellation and restores/disposes after capture failure.",
+    "quality": {
+      "checks": [
+        "Ultra, High, Medium, Low and Auto keep one live canvas and stable camera view/FOV"
+      ],
+      "errors": []
+    },
+    "sequence": "The 19-check integration run covered the startup fix. Final documentation and failed-probe cleanup were then built; 11 controls checks and the all-preset smoke ran against that final build. The failure-cleanup regression passed with the 44 feature tests."
+  },
+  "reviewAssets": [
+    {
+      "file": "docs/review/digital-hq-v3-1440.webp",
+      "bytes": 155078,
+      "width": 1440,
+      "height": 900,
+      "kind": "actual exported app"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-1920.webp",
+      "bytes": 215344,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual exported app"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-390.webp",
+      "bytes": 40080,
+      "width": 390,
+      "height": 844,
+      "kind": "actual exported app"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-768.webp",
+      "bytes": 75454,
+      "width": 768,
+      "height": 1024,
+      "kind": "actual exported app"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-astronaut-close.webp",
+      "bytes": 173918,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-before.webp",
+      "bytes": 202500,
+      "width": 1920,
+      "height": 1080,
+      "kind": "before app"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-chair-close.webp",
+      "bytes": 233192,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-controller-close.webp",
+      "bytes": 130548,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-desk-close.webp",
+      "bytes": 270880,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-about.webp",
+      "bytes": 153638,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-arcade.webp",
+      "bytes": 130566,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-blog.webp",
+      "bytes": 167826,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-contact.webp",
+      "bytes": 179854,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-skills.webp",
+      "bytes": 180684,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-tools.webp",
+      "bytes": 180638,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-ventures.webp",
+      "bytes": 116596,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-focus-work.webp",
+      "bytes": 125046,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-library-close.webp",
+      "bytes": 188360,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-monitor-front.webp",
+      "bytes": 111492,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-office-left.webp",
+      "bytes": 132716,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-office-overview.webp",
+      "bytes": 213972,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-office-right.webp",
+      "bytes": 162172,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-phone-front.webp",
+      "bytes": 74752,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-portrait-close.webp",
+      "bytes": 100130,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-screen.webp",
+      "bytes": 102502,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-tools-front.webp",
+      "bytes": 77292,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-ventures-close.webp",
+      "bytes": 111482,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    },
+    {
+      "file": "docs/review/digital-hq-v3-works-front.webp",
+      "bytes": 77864,
+      "width": 1920,
+      "height": 1080,
+      "kind": "actual scene inspection"
+    }
+  ],
+  "remainingVisualLimits": [
+    "Authored van and espresso models remain less detailed than licensed manufactured hero assets.",
+    "Poly astronaut retains stylized faceted proportions.",
+    "Foliage and indirect reflections remain approximations.",
+    "Original portrait remains unchanged."
+  ]
+}

@@ -1,0 +1,42 @@
+Digital HQ preview character — asset credits and provenance
+Reviewed 29 November 2026
+
+Hooded jacket and its normal texture:
+"elvs_hooded_sweat_jacket1" / "ladieshoodiedown1" by Elvaerwyn.
+License: CC-BY, as declared in the official pack index and original MHCLO
+header ("license CC_by"; the upstream metadata does not specify a version).
+Source: https://static.makehumancommunity.org/assets/assetpacks/shirts02.html
+Pack: https://files.makehumancommunity.org/asset_packs/shirts02/shirts02_ccby.zip
+Changes: fitted to the custom adult body, resized hood, black fabric finish,
+reduced topology, relaxed seated folds, normal strength adjustment, skinning
+and seated pose. V7 replaces the visible jacket with project-authored seated
+garment surfaces and a tiling knit normal, retaining the earlier asset in the
+authoring setup for fit/masking. Attribution remains with the model and captures.
+
+Human base mesh, modeling targets and game_engine rig:
+MakeHuman Community / MPFB. Bundled graphical assets are CC0 1.0 Universal.
+MPFB source revision: d9648f3257a0b9712281d466245f30d656250154 (2.0.18).
+https://github.com/makehumancommunity/mpfb2/blob/d9648f3257a0b9712281d466245f30d656250154/LICENSE.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Skin atlas, low-poly eyes with brown-eye texture, eyelashes, casual suit and
+shoes: official MakeHuman system assets, explicitly released as CC0 in 2020.
+Credits named in the originals: MakeHuman Team, Data Collection AB,
+Joel Palmius and Jonas Hauquier.
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+Owner portrait: existing john-resume.jpg supplied for this portfolio's likeness.
+It is not a CC0 asset and is not included in the upstream asset licenses.
+The V2 head is fitted with landmarks from that real portrait. A new 1086 x 1448
+reference generated with the built-in image tool supplies reconstructed texture
+detail to the dedicated 2K head atlas and photographic eye surfaces. The original
+photo controls projected proportions; this does not recover exact unseen depth.
+Hair, chin strands, headset, watch, shirt layer, detailing, pose and idle: custom
+project authoring scripts. V7 also tailors the visible garment and refines the
+hands, nails and trouser contours. This is a likeness draft, not a photographic scan.
+Optional local face fitting uses Google's MediaPipe Tasks Vision 1.2.3 authoring
+SDK (Apache-2.0); the SDK and model are not distributed in the visitor bundle.
+
+Blender and MPFB are free offline authoring tools. Their program code is not
+bundled into the application. No Fal service, API key or generation endpoint
+is used by this workflow or by visitors loading the model.

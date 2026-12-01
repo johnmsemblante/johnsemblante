@@ -1,0 +1,17 @@
+Digital HQ V3 asset credits - reviewed 30 November 2026
+
+Astronaut by Poly, licensed under Creative Commons Attribution 2.0 Generic.
+License: https://creativecommons.org/licenses/by/2.0/
+Original source: https://poly.google.com/view/dLHpzNdygsg
+Maintained source: https://github.com/google/model-viewer/blob/master/packages/shared-assets/models/Astronaut.glb
+License declaration: https://github.com/google/model-viewer/blob/master/packages/modelviewer.dev/ATTRIBUTIONS.md
+Adaptations: resized embedded textures to 1024/512, converted PNG to WebP,
+normalized miniature scale, smoothed runtime normals, added a reflective visor
+and positioned the model as a decorative shelf collectible.
+No endorsement by Poly or Google is implied.
+
+Travel van, suitcase, espresso machine, cups, book atlases, display plinths,
+neon fixture, furniture, controller and architectural refinements are original
+procedural work authored for this portfolio. No paid asset or API was used.
+The existing local camera, plant and reflection assets are reused; they were already present before V3. This revision does not assert a new
+source or license for those carried-forward files.

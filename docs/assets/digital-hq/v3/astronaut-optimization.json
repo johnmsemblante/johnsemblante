@@ -1,0 +1,18 @@
+{
+  "sourceBytes": 2869044,
+  "sourceSha256": "313d48882e2ba7bb25a340dbfd3d6f9bbc7f012372d54f518dc52e4299e3a24e",
+  "variants": [
+    {
+      "file": "public/models/digital-hq/astronaut.glb",
+      "bytes": 219204,
+      "textureSize": 1024,
+      "triangles": 1604
+    },
+    {
+      "file": "public/models/digital-hq/astronaut-low.glb",
+      "bytes": 187712,
+      "textureSize": 512,
+      "triangles": 1604
+    }
+  ]
+}

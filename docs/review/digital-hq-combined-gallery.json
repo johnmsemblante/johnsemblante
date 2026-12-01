@@ -1,0 +1,1036 @@
+{
+  "reviewed": "2026-11-30",
+  "scope": "Combined left curved gallery with mounted planter; shifted arcade; fitted precision-tool case. Local revision, no deployment.",
+  "workspace": {
+    "anchors": {
+      "work": [
+        29.440107339175015,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        41.3288914765517,
+        29.543648840733994
+      ],
+      "blog": [
+        32.738737682139174,
+        20.519657465627294
+      ],
+      "tools": [
+        70.04945330161438,
+        43.58385139574026
+      ],
+      "arcade": [
+        89.3037644577325,
+        45.27141118515339
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 428,
+    "triangles": 675268,
+    "geometries": 144,
+    "textures": 49,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36572,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    }
+  },
+  "workspace-mobile": {
+    "anchors": {
+      "work": [
+        28.368445689950278,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        40.458655518878196,
+        32.41456341143315
+      ],
+      "blog": [
+        31.022462329452978,
+        24.67847455709618
+      ],
+      "tools": [
+        71.43737359300334,
+        44.64038633199493
+      ],
+      "arcade": [
+        92.48987388493322,
+        46.00632357579645
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 428,
+    "triangles": 675268,
+    "geometries": 144,
+    "textures": 49,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36572,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    }
+  },
+  "preview": {
+    "anchors": {
+      "work": [
+        29.440107339175015,
+        58.19203862387088
+      ],
+      "skills": [
+        35.45943603056166,
+        43.04448045501418
+      ],
+      "ventures": [
+        41.3288914765517,
+        29.543648840733994
+      ],
+      "blog": [
+        32.738737682139174,
+        20.519657465627294
+      ],
+      "tools": [
+        70.04945330161438,
+        43.58385139574026
+      ],
+      "arcade": [
+        89.3037644577325,
+        45.27141118515339
+      ],
+      "contact": [
+        77.6663975729572,
+        64.7931775749757
+      ],
+      "about": [
+        65.02214341228272,
+        79.29746588803812
+      ]
+    },
+    "drawCalls": 473,
+    "triangles": 972889,
+    "geometries": 159,
+    "textures": 58,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36572,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    }
+  },
+  "preview-mobile": {
+    "anchors": {
+      "work": [
+        28.368445689950278,
+        56.73362466420252
+      ],
+      "skills": [
+        34.5035500700199,
+        44.2087732231139
+      ],
+      "ventures": [
+        40.458655518878196,
+        32.41456341143315
+      ],
+      "blog": [
+        31.022462329452978,
+        24.67847455709618
+      ],
+      "tools": [
+        71.43737359300334,
+        44.64038633199493
+      ],
+      "arcade": [
+        92.48987388493322,
+        46.00632357579645
+      ],
+      "contact": [
+        78.76859026390635,
+        62.01759234830296
+      ],
+      "about": [
+        65.53963021665339,
+        73.67711938273153
+      ]
+    },
+    "drawCalls": 473,
+    "triangles": 972889,
+    "geometries": 159,
+    "textures": 58,
+    "monitorRig": {
+      "triangles": 8324,
+      "meshes": 6,
+      "maps": [
+        [
+          2520,
+          1080
+        ]
+      ]
+    },
+    "storageTower": {
+      "triangles": 8946,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          512,
+          96
+        ]
+      ]
+    },
+    "books": {
+      "triangles": 3678,
+      "meshes": 6,
+      "maps": [
+        [
+          256,
+          256
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "phone": {
+      "triangles": 10260,
+      "meshes": 7,
+      "maps": [
+        [
+          640,
+          1380
+        ]
+      ]
+    },
+    "arcade": {
+      "triangles": 8896,
+      "meshes": 8,
+      "maps": [
+        [
+          768,
+          480
+        ],
+        [
+          512,
+          192
+        ]
+      ]
+    },
+    "camera": {
+      "triangles": 4349,
+      "meshes": 4,
+      "maps": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "lamp": {
+      "triangles": 5912,
+      "meshes": 5,
+      "maps": []
+    },
+    "keyboard": {
+      "triangles": 9022,
+      "meshes": 5,
+      "maps": [
+        [
+          1024,
+          384
+        ]
+      ]
+    },
+    "mouse": {
+      "triangles": 3748,
+      "meshes": 3,
+      "maps": []
+    },
+    "ventureGallery": {
+      "triangles": 7288,
+      "meshes": 15,
+      "maps": []
+    },
+    "bookcase": {
+      "triangles": 36572,
+      "meshes": 21,
+      "maps": [
+        [
+          1536,
+          768
+        ],
+        [
+          768,
+          384
+        ],
+        [
+          1024,
+          512
+        ]
+      ]
+    },
+    "sidePlanter": {
+      "triangles": 6908,
+      "meshes": 6,
+      "maps": []
+    },
+    "tools": {
+      "triangles": 17780,
+      "meshes": 6,
+      "maps": [
+        [
+          128,
+          128
+        ],
+        [
+          1024,
+          256
+        ]
+      ]
+    }
+  },
+  "captures": {
+    "desktop": {
+      "file": "docs/review/digital-hq-gallery-desktop.webp",
+      "bytes": 232680,
+      "width": 1920,
+      "height": 1080
+    },
+    "mobile": {
+      "file": "docs/review/digital-hq-gallery-mobile.webp",
+      "bytes": 52116,
+      "width": 390,
+      "height": 844
+    },
+    "combined-front": {
+      "file": "docs/review/digital-hq-gallery-combined-front.webp",
+      "bytes": 183542,
+      "width": 1920,
+      "height": 1080
+    },
+    "combined-side": {
+      "file": "docs/review/digital-hq-gallery-combined-side.webp",
+      "bytes": 192060,
+      "width": 1920,
+      "height": 1080
+    },
+    "gallery-planter": {
+      "file": "docs/review/digital-hq-gallery-gallery-planter.webp",
+      "bytes": 151778,
+      "width": 1920,
+      "height": 1080
+    },
+    "tools-front": {
+      "file": "docs/review/digital-hq-gallery-tools-front.webp",
+      "bytes": 177928,
+      "width": 1920,
+      "height": 1080
+    },
+    "tools-top": {
+      "file": "docs/review/digital-hq-gallery-tools-top.webp",
+      "bytes": 160716,
+      "width": 1920,
+      "height": 1080
+    },
+    "clearance-wide": {
+      "file": "docs/review/digital-hq-gallery-clearance-wide.webp",
+      "bytes": 199378,
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "fallbackFiles": [
+    {
+      "file": "public/images/digital-hq/preview-mobile.avif",
+      "bytes": 32396,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview-mobile.webp",
+      "bytes": 64960,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/preview.avif",
+      "bytes": 101528,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/preview.webp",
+      "bytes": 196970,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.avif",
+      "bytes": 32108,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace-mobile.webp",
+      "bytes": 64442,
+      "width": 800,
+      "height": 576
+    },
+    {
+      "file": "public/images/digital-hq/workspace.avif",
+      "bytes": 100562,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "public/images/digital-hq/workspace.webp",
+      "bytes": 195122,
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "verification": {
+    "digitalHQTests": 32,
+    "documentationTests": 7,
+    "typecheck": "passed",
+    "preparedBuild": "passed, 62 static pages",
+    "browser": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "original wordmark, eight crawlable destinations, immersive shell and automatic renderer startup",
+        "all eight sections open by keyboard, contain focus, Escape closes and restores focus",
+        "accessible help navigation guide",
+        "mouse hover moves the camera without dragging and leaving recenters it",
+        "physical storage tower raycasting opens its Works panel",
+        "hidden-tab rendering pauses",
+        "Classic persistence, original homepage shell, one H1 and unloaded scene",
+        "repeat mode switching creates one canvas",
+        "context loss falls back to usable HTML navigation",
+        "unsupported WebGL and reduced motion retain functional content navigation",
+        "fresh internal route does not request Digital HQ renderer",
+        "switching to Classic cancels pending scene construction and shader warmup"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        },
+        {
+          "label": "works panel",
+          "violations": []
+        }
+      ]
+    },
+    "finalLabelLayout": {
+      "checks": [
+        "1920x1080: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "1440x900: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "768x1024: automatic 3D, responsive layout, one H1, no overflow or overlapping labels",
+        "390x844: automatic 3D, responsive layout, one H1, no overflow or overlapping labels"
+      ],
+      "errors": [],
+      "accessibility": [
+        {
+          "label": "1920",
+          "violations": []
+        },
+        {
+          "label": "1440",
+          "violations": []
+        },
+        {
+          "label": "768",
+          "violations": []
+        },
+        {
+          "label": "390",
+          "violations": []
+        }
+      ]
+    }
+  },
+  "costNotes": {
+    "fixture": "High quality, shadow-enabled actual scene including development character; triangles include renderer passes, not phone frame-rate measurements.",
+    "previous": {
+      "calls": 491,
+      "triangles": 939793,
+      "geometries": 165,
+      "textures": 56
+    },
+    "newDownloads": 0,
+    "toolsAdditionalTextureBytesEstimated": {
+      "highRGBA8WithMips": 1485483,
+      "lowRGBA8WithMips": 436907
+    },
+    "wood": "Existing 1536x768 color / 768x384 relief textures shared with desk.",
+    "caseIncludesPlanter": true
+  }
+}

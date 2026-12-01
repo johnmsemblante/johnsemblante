@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test:digital-hq": "node --test tests/digital-hq.test.cjs tests/digital-hq-character.test.cjs",
+    "test:digital-hq": "node --test tests/digital-hq.test.cjs tests/digital-hq-character.test.cjs tests/digital-hq-laptop.test.cjs tests/digital-hq-desk.test.cjs tests/digital-hq-supports.test.cjs tests/digital-hq-cinematic.test.cjs",
     "portrait:import": "node scripts/import-portrait-model.cjs",
     "test:portrait": "node --test tests/portrait.test.cjs tests/portrait-import.test.cjs",
     "predev": "node scripts/prepare-pdf-assets.cjs",

@@ -1,0 +1,6 @@
+Built-in image_gen edit, 30 November 2026.
+Identity input: public/images/profile/john-home-black-smile.webp
+Wardrobe input: docs/assets/digital-hq/john-seated-identity-source.png
+Saved source: docs/assets/digital-hq/office-portrait-v1-source.png
+
+Create a high-definition editorial wall portrait. FIRST image is the real identity reference: preserve this Filipino man's facial features, round face, dark eyes, natural curly hair and small central chin goatee accurately, without beautifying. SECOND image is only wardrobe reference: black zip hoodie, black T-shirt and black over-ear headphones around neck. Vertical 4:5 head-and-upper-chest composition, no hands, relaxed slight three-quarter turn and direct calm gaze. Rich charcoal seamless studio background, warm natural upper-left key light and subtle amber rim, realistic photographic skin and fabric texture. Comfortable dark headroom. Output only the portrait artwork for a 3D office frame: no frame, room, text, logos or UI.

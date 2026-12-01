@@ -1,0 +1,11 @@
+Mode: built-in image_gen.imagegen; no Fal or CLI/API fallback.
+Saved image: john-face-reference-v2.png, native 1086 x 1448.
+Reference 1: public/images/profile/john-resume.jpg, authoritative real owner portrait.
+Reference 2: john-seated-identity-source.png, supporting identity/style reference.
+
+Use case: identity-preserve. Asset type: high-resolution frontal face reference and diffuse texture source for a real Blender anatomical head. Input 1 is the AUTHORITATIVE real photograph of John; input 2 is supporting identity/style reference only. Create a very high-quality photographic straight-on close-up of exactly this SAME adult man, preserving his actual broad rounded cheek/jaw proportions, natural nose width and shape, brown almond-shaped eyes, eyebrows, lips, medium warm skin tone, dark naturally irregular curly black hair and small sparse central curly chin beard. Do not beautify, narrow his face, change his age, add a moustache, make eyes bigger, or change his identity. Composition: perfectly level head facing directly forward, both ears visible, eyes looking straight ahead, neutral relaxed mouth, no hand, no headphones, head and upper neck only with full hair visible and plenty of detail in the face. The face should fill most of a portrait 3:4 image, photographed with an 85mm lens at eye level. Even neutral soft diffuse lighting from left and right, weak soft shadows, natural neutral color and accurate skin texture with pores and subtle fine facial hair; no glossy skin, dramatic rim light or beauty smoothing. Plain neutral mid-gray background. Black T-shirt only at lower edge. No text, no watermark, no props. Prioritize a faithful identity and realistic adult anatomy. Intended to supply an HD facial texture and measurements for fitting the rotatable 3D model, not a stylized avatar.
+
+The generated reference reconstructs detail. It is not a higher-resolution original
+photograph or a verified scan. Geometry fitting uses landmarks from the real
+portrait; the generated reference supplies texture detail through corresponding
+landmarks. Both the native image and this prompt are retained for review.

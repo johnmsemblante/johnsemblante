@@ -1,4 +1,4 @@
-﻿import type { DocumentationGuide } from "./admin-documentation";
+import type { DocumentationGuide } from "./admin-documentation";
 
 const updated = "2026-11-19";
 
@@ -7,8 +7,8 @@ export const technicalGuides: DocumentationGuide[] = [
     "id": "interactive-workspace-renderer",
     "title": "How Digital HQ renders and loads",
     "category": "Interface",
-    "updated": "2026-11-27",
-    "summary": "Review React Three Fiber scene ownership, source-managed navigation, character loading and fallback cleanup.",
+    "updated": "2026-12-01",
+    "summary": "Maintain the live-scene opening, framed art, slim shelving and curated desktop with bounded rendering costs.",
     "tags": [
       "Three.js",
       "React Three Fiber",
@@ -20,42 +20,75 @@ export const technicalGuides: DocumentationGuide[] = [
     ],
     "sections": [
       {
-        "heading": "Release boundary",
+        "heading": "HTML and release boundary",
         "paragraphs": [
-          "feature/digital-hq-interactive-portfolio replaces the old office presentation locally. feature/interactive-office preserves the previous implementation. Production main and the existing Firebase workflow are unchanged. Only the owner-authorized digital-hq test channel may receive the dedicated preview build. The preview script checks branch/source commit, enables the temporary character explicitly and derives a Hosting-only noindex configuration. Live publication remains prohibited. See docs/digital-hq-preview.md."
+          "V3 is local on the existing feature branch and is not deployed. HomeExperience preserves one semantic H1, eight HTML anchors, the original Classic slot, metadata/JSON-LD/canonicals and all existing routes. Remembered Classic and unrelated routes skip the dynamically imported renderer. Public data adapters, game, tools, inquiry services, analytics and the admin gate remain unchanged.",
+          "Contextual drawers open after camera arrival, contain focus, close with Escape and restore the trigger after it becomes visible. Fallback posters/HTML links work without WebGL. Browser zoom and drawer scrolling remain native.",
+          "HomeExperience shows an indeterminate CSS loader during normal preparation, with no scene-poster flash. Readiness reveals the real canvas. Loading labels are hidden from focus; Classic remains available. The 25-second watchdog and fallback remain. Noscript CSS restores the poster and eight canonical anchors without a permanent loader."
         ]
       },
       {
-        "heading": "HTML first and one URL",
+        "heading": "One camera owner",
         "paragraphs": [
-          "HomeExperience renders either the original Classic slot or the Digital HQ presentation, with one H1. The mode store retains portfolio-home-mode and catches unavailable local storage. PortfolioFrame hides the conventional shell only for the interactive root route. SiteWordmark is the same original logo component in both modes. Metadata, JSON-LD and canonical routes are shared.",
-          "Eight real anchors arrive in the initial HTML. The real-scene AVIF/WebP preview is reserved for a renderer failure or a no-JavaScript visit. After hydration and remembered-mode resolution, Interactive automatically imports the Canvas without an entry button. Classic and unrelated routes do not request the Three.js/Fiber chunks. Phase 1 panels adapt public snapshot data and link to existing full pages. No game engine or duplicated tool/form logic is embedded."
+          "CinematicCamera now owns both updateIdle head tracking and the existing curved journey lifecycle. render-config.ts shares the centered 48-degree desktop overview, separate compact view and 4.5/2.2-degree yaw/pitch bounds. Pointer coordinates come from the actual scene rectangle. Idle changes orientation at a fixed position with exponential damping and Y-up/no roll. Touch-size viewports and reduced motion suppress pointer movement. A one-time 0.9-second entrance is owned by the same controller; it settles exactly, honors reduced motion and hands its actual pose to a selection.",
+          "Selecting an object captures the current actual pose and suspends head tracking. Arc-length sampled cubic Bezier travel, independent look/FOV interpolation, interruption and the overhead return remain. Tilt resumes smoothly after the canonical return. The lifecycle is idle, transitioning, focused, content and returning. Travel uses elapsed frame time with a 250ms pause guard, so lower frame rates do not double the intended 1.55-second duration.",
+          "gestures.ts retains only scoped Home/reset and drag-click suppression. Orbit/zoom APIs, wheel interception, pointer capture and arrow/plus/minus camera shortcuts are removed. There is no second controls library or CSS scene rotation."
         ]
       },
       {
-        "heading": "Scene and animation lifetime",
+        "heading": "Continuous desk and reflection",
         "paragraphs": [
-          "objects.ts defines identities, physical models, transforms, projected anchors, camera views, hover and selection intents, character states, source names and canonical destinations. environment.ts builds original bevelled procedural assets, batches geometry per material/object and generates small seeded canvas textures. The hero tracks unpressed mouse movement and eases the camera offset back to center on exit. Camera buttons handle manual rotation and zoom. lighting.ts is shared with the preview renderer. background-config.ts supplies the local architectural matte URL to the HTML composition and renderer capture; background.ts builds curved foliage and the shadow receiver. Construction yields between scene groups and detailed rows, checks cancellation, and prewarms shaders with compileAsync before revealing the Canvas. The room/city plate sits behind the transparent canvas. The desktop uses a satin clearcoat and subtle wood grain relief. Its metallic apron and warm edge share the beveled outline. The open laptop has a seat-facing screen and uses two local WebP maps from the owner-supplied laptop sheet. Missing maps leave the laptop geometry available. The fallback renderer shares the live geometry, textures, camera and studio reflection map. The lighting module builds the map locally and disposes it with the scene.",
-          "canvas.ts owns a demand-driven React Three Fiber Canvas, bounded perspective camera interpolation, raycast object selection, projected HTML labels and quality tiers. Visible startup has a 25-second timeout with a Retry 3D fallback. The timeout pauses while hidden. Hidden/offscreen scenes stop. Low quality and reduced motion settle on demand; a visible animated rig keeps frames running at higher tiers. One shadow-casting key light is used. Disposal releases model buffers, materials, textures, skeletons, animation bindings and the canvas context.",
-          "character.ts loads local GLB assets and creates one AnimationMixer per model. Named supported clips crossfade and return to idle; unknown actions use idle. The temporary skinned preview supports seated idle, a wave and introduction. Development/explicit preview gating prevents silently shipping it. See the character asset contract before configuring a production GLB."
+          "desk.ts uses four tangent-continuous cubic segments to form a 21-unit crescent with one broad concave inner curve. The tabletop, backing and LED ribbons derive from the same curve; 110 instanced flutes use arc-length positions, tangents and normals with subtle instance colors. The natural walnut maps are shared; UVs, rolled edges, metal trim, physical thickness, clearcoat and supported device footprints remain.",
+          "All quality tiers now use the shared indoor reflection environment and physically based desk finish. The prior six-face room probe is no longer called or bundled by the renderer. Readiness still clears the loading watchdog synchronously. The lighter High/Ultra HDR halo uses five color samples, without the prior sampled depth texture; geometric contacts and a cached shadow provide grounding."
         ]
       },
       {
-        "heading": "Maintain and verify",
-        "steps": [
-          "Edit source configuration without creating admin collections. Regenerate previews using scripts/render-digital-hq-preview.cjs with an installed Playwright package. Match preview coordinates to the generated scene metadata. Preserve both production and development preview variants.",
-          "Run test:digital-hq, relevant existing tests, handbook/dashboard tests, TypeScript and build:prepared. Use scripts/check-digital-hq-browser.cjs on the export for four-size screenshots, keyboard focus, mode persistence, context loss and route isolation. Compare metadata and local Lighthouse metrics with the baseline; do not describe lab scores as field Web Vitals."
+        "heading": "Personalized ventures and bookshelf",
+        "paragraphs": [
+          "venture-collection.ts replaces runtime rocket construction with original profiled/extruded van/suitcase and espresso/cup/coffee-bag models plus nameplate atlases. They keep the single existing Ventures destination. studio-props.ts installs one camera only on the Lapse Hub shelf, with a supported fallback and independent quality-group cleanup.",
+          "Slim walnut slabs, concealed mounts and a dark metal frame replace thick shelf trim/back panels. Rear braces and feet are geometric. The left mounts meet the actual wall. Cabinet/venture depth, lighting and focused paths move together. The owner-provided john-doodle-sketch-640.avif is rendered unchanged over a physical paper mount with restrained glazing; no face image was generated.",
+          "The controller is a smooth LED diffuser/core on a shaped backing with controls and mounting hardware. Hanging foliage now has varied leaves attached by petioles to curved stems. Existing floor plants and contact shadows remain. Static pieces batch by material, and sprite maps/materials now participate in disposal.",
+          "arcade.ts supplies original die-cut side artwork, a correctly proportioned marquee, real screen bezel/glazing, domed controls, grille speakers and coin hardware; the former wall-sconce tubes are removed. workstation-tower.ts replaces the live SD-card asset with a supported build workstation and recessed static fans behind an alpha-cut grille. desktop-surface.ts defines the actual mat/folio surfaces. The laptop scales to 0.70; book/coffee/laptop heights follow DESK_MAT_TOP_Y, while wood-supported objects follow DESK_TOP_Y. External keyboard/mouse construction is removed."
+        ]
+      },
+      {
+        "heading": "Astronaut source and licensing",
+        "paragraphs": [
+          "The local collectible uses Astronaut by Poly under CC BY 2.0, verified against the official google/model-viewer attribution record. Credit, original/maintained source URLs, license link and adaptation notices are in public/models/digital-hq/asset-credits.txt, linked from Help and embedded in the GLB copyright. No endorsement is claimed.",
+          "prepare-hq-v3-astronaut.cjs converts embedded PNG to WebP with 1024/512 texture variants while retaining the 1,604-triangle source. The original is 2,869,044 bytes; visitor files are 219,204 / 187,712 bytes. Runtime smoothing and a small reflective visor improve presentation. Initial decorative props are prewarmed behind the loader before first presentation. This creates no seated avatar or animation mixer. No package or paid service was added."
+        ]
+      },
+      {
+        "heading": "Quality, validation and asset lifecycle",
+        "paragraphs": [
+          "The chair, artwork, laptop and overview stay centered. Revised shelf/cabinet and desktop positions update focus paths, lights, physical supports and labels. The continuous room wall and ceiling remain. New physical pieces batch by finish and retain bounded geometry, texture and pixel allocations. No steam or perpetual fan/game animation is introduced.",
+          "Run test:digital-hq, handbook/dashboard and SEO tests, typecheck, build:prepared and audit:seo. The repository has no lint script. Browser checks cover loading and JavaScript-disabled fallback, four viewports, all destinations, focus/escape, picking, Classic, context loss, renderer isolation and cancellation. Use the scene capture tool for current object close-ups and eight refreshed posters.",
+          "render-policy.ts starts desktop/tablet Auto at Medium, with Low for phone/motion/network/low-CPU constraints; CPU cores do not imply GPU speed. It caps scene pixels by tier and can lower Auto when eight of twelve motion frames exceed 25ms. The static world computes transforms once; directional shadows refresh only after initial setup, prop reload or resolution changes. picking.ts provides eight invisible section boxes instead of detailed-mesh ray tests. Hotspot/intro sizes and host bounds are measured together on resize/font/scroll; frame projection uses composited CSS translations with intro clearance. The eight plaques no longer blur the live canvas backdrop. Hover finishes change only when selection changes. The profiler records actual local WebGL/CDP work; compare the current revision in docs/review/digital-hq-studio-refinement.md and its JSON. The earlier centered-performance review remains historical evidence; neither measures physical-device FPS or field Web Vitals."
         ]
       }
     ],
     "sources": [
-      "docs/digital-hq.md",
-      "docs/digital-hq-background.md",
-      "docs/digital-hq-character.md",
-      "docs/production-classic.md",
-      "src/components/digital-hq/canvas.tsx",
-      "src/components/digital-hq/character.ts",
-      "scripts/render-digital-hq-preview.cjs"
+      "docs/digital-hq-studio-refinement.md",
+      "src/components/digital-hq/arcade.ts",
+      "src/components/digital-hq/workstation-tower.ts",
+      "src/components/digital-hq/desktop-surface.ts",
+      "scripts/check-digital-hq-loading.cjs",
+      "docs/digital-hq-centered-performance.md",
+      "src/components/digital-hq/render-policy.ts",
+      "src/components/digital-hq/picking.ts",
+      "scripts/profile-digital-hq.cjs",
+      "docs/digital-hq-v3.md",
+      "docs/digital-hq-gestures.md",
+      "src/components/digital-hq/cinematic-camera.ts",
+      "src/components/digital-hq/render-config.ts",
+      "src/components/digital-hq/desk.ts",
+      "src/components/digital-hq/desk-reflection.ts",
+      "src/components/digital-hq/venture-collection.ts",
+      "src/components/digital-hq/library-details.ts",
+      "src/components/digital-hq/studio-props.ts",
+      "scripts/prepare-hq-v3-astronaut.cjs",
+      "scripts/check-digital-hq-gestures.cjs",
+      "public/models/digital-hq/asset-credits.txt"
     ]
   },
   {
