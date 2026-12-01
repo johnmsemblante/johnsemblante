@@ -6,10 +6,14 @@ import { box, clearBoxCache, material, mesh, signTexture, surface } from "./geom
 function finishes() {
   const wood = material("#bc8a55", .64);
   wood.map = surface("wood");
+  wood.bumpMap = wood.map;
+  wood.bumpScale = .035;
   const masonry = material("#ddd0b5", .86);
   masonry.map = surface("stone");
-  const glass = new T.MeshPhysicalMaterial({ color: "#8bb6b8", metalness: .42, roughness: .19, clearcoat: .72, transparent: true, opacity: .47, depthWrite: false, side: T.DoubleSide });
-  return { wood, masonry, glass, plaster: material("#edebdd"), steel: material("#333f40", .43, .44), paving: material("#b6b4a2"), brass: material("#c2955c", .46, .42), darkWood: material("#655043"), warm: new T.MeshBasicMaterial({ color: "#ffe3a8" }), cloth: material("#e2a981"), screen: new T.MeshBasicMaterial({ color: "#79dcdd" }), ivory: material("#e6dec7"), green: material("#608657") };
+  masonry.bumpMap = masonry.map;
+  masonry.bumpScale = .047;
+  const glass = new T.MeshPhysicalMaterial({ color: "#9cbfcd", metalness: .36, roughness: .14, clearcoat: .72, transparent: true, opacity: .36, depthWrite: false, side: T.DoubleSide });
+  return { wood, masonry, glass, plaster: material("#edebdd"), steel: material("#333f40", .43, .44), paving: material("#b6b4a2"), brass: material("#c2955c", .46, .42), darkWood: material("#655043"), warm: new T.MeshBasicMaterial({ color: "#ffdb91", toneMapped: false }), amberFloor: new T.MeshStandardMaterial({ color: "#be8c56", roughness: .62, emissive: "#b36b31", emissiveIntensity: .44 }), cloth: material("#e2a981"), screen: new T.MeshBasicMaterial({ color: "#79dcdd" }), ivory: material("#e6dec7"), green: material("#608657") };
 }
 type Finishes = ReturnType<typeof finishes>;
 
@@ -83,7 +87,7 @@ function landscapeLot(group: T.Group, f: Finishes, width: number, depth: number,
   }
 }
 function facade(group: T.Group, f: Finishes, width: number, depth: number, height: number, skin: T.Material, front: number, rearWindows = false) {
-  box(group, f.wood, width, .12, depth, 0, .19, 0);
+  box(group, f.amberFloor, width, .12, depth, 0, .19, 0);
   if (!rearWindows) box(group, skin, width, height, .18, 0, height / 2 + .2, -front * (depth / 2 - .08));
   for (const side of [-1, 1]) {
     box(group, skin, .18, height, depth * .25, side * (width / 2 - .08), height / 2 + .2, -front * depth * .37);
@@ -93,7 +97,7 @@ function facade(group: T.Group, f: Finishes, width: number, depth: number, heigh
   box(group, f.warm, width - .55, .055, .12, 0, height + .1, front * (depth / 2 - .19), .015);
 }
 function headquarters(group: T.Group, f: Finishes) {
-  for (const [radius, y, height, finish] of [[4.22, .17, .26, f.masonry], [3.87, .36, .14, f.wood], [4, 2.77, .30, f.plaster], [3.74, 2.98, .14, f.wood], [2.71, 3.11, .15, f.plaster]] as const) {
+  for (const [radius, y, height, finish] of [[4.22, .17, .26, f.masonry], [3.87, .36, .14, f.amberFloor], [4, 2.77, .30, f.plaster], [3.74, 2.98, .14, f.wood], [2.71, 3.11, .15, f.plaster]] as const) {
     mesh(group, new T.CylinderGeometry(radius, radius, height, 72), finish, 0, y, 0);
   }
   const skylight = material("#71949a", .22, .65);
@@ -112,13 +116,13 @@ function headquarters(group: T.Group, f: Finishes) {
   for (const x of [-1.7, 0, 1.7]) station(group, f, x, -.65, true);
   box(group, f.ivory, 1.45, .16, .64, 0, .15, 4.08);
   box(group, f.steel, 1.71, .32, .145, 0, 2.36, 3.82);
-  box(group, f.steel, .58, .55, .095, -1.18, 2.36, 3.64).rotation.y = -.28;
+
   for (const x of [-.6, .6]) box(group, f.brass, .055, .67, .085, x, 1.43, 3.77);
   sign(group, "DIGITAL HQ", 1.67, 0, 2.36, 3.906);
   const logo = new T.TextureLoader().load("/icon.svg");
   logo.colorSpace = T.SRGBColorSpace;
-  const plate = mesh(group, new T.PlaneGeometry(.48, .48), new T.MeshBasicMaterial({ map: logo, transparent: true, toneMapped: false }), -1.18, 2.36, 3.698);
-  plate.rotation.y = -.28;
+  const plate = mesh(group, new T.PlaneGeometry(1.22, 1.22), new T.MeshBasicMaterial({ map: logo, transparent: true, toneMapped: false }), 0, 3.18, 3.96);
+  box(group, f.steel, 1.34, 1.34, .15, 0, 3.18, 3.87, .12);
   for (const side of [-1, 1]) {
     mesh(group, new T.CylinderGeometry(.52, .43, .33, 16), f.masonry, side * 2.7, .23, 3.01);
     mesh(group, new T.IcosahedronGeometry(.49, 2), f.green, side * 2.7, .58, 3.01);
@@ -134,7 +138,8 @@ function work(group: T.Group, f: Finishes) {
   box(group, f.steel, 2.55, .074, 1.96, -1.37, 3.38, -.62, .035);
   for (let i = 0; i < 6; i++) box(group, f.glass, .31, .05, 1.71, -2.4 + i * .41, 3.424, -.62);
   for (const x of [-1.85, 0, 1.85]) station(group, f, x, -.6);
-  box(group, f.screen, 4.4, .045, .042, 0, 2.54, 2.49);
+  box(group, f.screen, 4.4, .055, .05, 0, 2.54, 2.49);
+  for (const x of [-2.92, 2.92]) box(group, f.screen, .043, 1.65, .05, x, 1.34, 2.365, .009);
   sign(group, "DEVELOPMENT STUDIO", 4.3, 0, 2.7, 2.492);
 }
 function residence(group: T.Group, f: Finishes) {

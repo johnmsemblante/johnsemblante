@@ -17,12 +17,12 @@ import "./island.css";
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
 const anchors = {
-  home: [[49.5, 59.5], [49.3, 56.9]],
-  work: [[32.1, 41.6], [24.6, 43.9]],
-  about: [[50.2, 29.6], [50.3, 35.2]],
-  ventures: [[68.1, 44.9], [75.7, 46.3]],
-  blog: [[30.7, 73.5], [22.5, 67.1]],
-  contact: [[66.4, 77.3], [73.4, 69.9]],
+  home: [[49.68, 59.22], [49.64, 52.74]],
+  work: [[24.40, 45.04], [23.62, 48.51]],
+  about: [[49.66, 34.13], [49.70, 45.28]],
+  ventures: [[75.52, 46.12], [76.33, 48.86]],
+  blog: [[23.34, 71.81], [22.45, 56.47]],
+  contact: [[74.24, 73.35], [74.93, 56.96]],
 };
 
 class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -85,8 +85,8 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
     if (!link) return;
     // Keep a reachable set of choices during flight. Restore building anchors in overview.
     if (selectedRef.current || returning.current) return;
-    link.style.setProperty("--live-x", `${Math.max(11, Math.min(89, x)).toFixed(2)}%`);
-    link.style.setProperty("--live-y", `${Math.max(8, Math.min(91, y)).toFixed(2)}%`);
+    link.style.setProperty("--live-x", `${Math.max(innerWidth < 700 ? 15 : 8, Math.min(innerWidth < 700 ? 85 : 92, x)).toFixed(2)}%`);
+    link.style.setProperty("--live-y", `${Math.max(innerWidth < 700 ? 22 : 13, Math.min(innerWidth < 700 ? 79 : 87, y)).toFixed(2)}%`);
   }, []);
 
   const reset = useCallback(() => {
@@ -134,7 +134,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   const cards = destination?.id === "ventures" ? [...content.ventures.cards,
     { title: "Online tools", description: content.tools.description, href: "/tools/" }, ...content.arcade.cards
   ] : destination?.id === "about" ? [...content.about.cards, ...content.skills.cards] : panel?.cards ?? [];
-  const staticView = scene !== "ready";
+
 
   return <section className="island" aria-labelledby="home-hero-title" data-scene={scene} data-selected={selected ?? ""}>
     <header className="island-header">
@@ -151,10 +151,10 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
       <p className="island-guide" id="island-guide">Choose a building to explore.</p>
     </div>
     <div className="island-stage" role="group" aria-label="Island map" aria-describedby="island-guide">
-      {staticView && <picture className="island-poster">
+      <picture className="island-poster">
         <source media="(max-width: 699px)" srcSet={`${poster}-mobile.webp`} />
         <img src={`${poster}.webp`} alt="" fetchPriority="high" />
-      </picture>}
+      </picture>
       {mounted && scene !== "poster" && <GraphicsBoundary key={attempt} onError={fallback}>
         <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} quality={quality} paused={arrived || paused} />
       </GraphicsBoundary>}
@@ -169,13 +169,14 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
           } as CSSProperties}
           onFocus={() => api.current?.highlight(item.id)} onBlur={() => api.current?.highlight(null)}
           onPointerEnter={() => api.current?.highlight(item.id)} onPointerLeave={() => api.current?.highlight(null)}>
-          <HQIcon name={item.icon} size={17} /><span>{item.label}</span>
+          <HQIcon name={item.icon} size={17} /><span>{item.label}{item.id === "home" && <small>My Digital HQ</small>}</span>
         </a>)}
       </nav>
     </div>
     <footer className="island-controls">
+      <small className="island-copyright">&copy; {new Date().getUTCFullYear()} John Semblante</small>
       <p aria-live="polite">{selected && !arrived ? `Traveling to ${destination?.label}…` : scene === "poster" ? "Static map · all destinations available" : scene === "loading" ? "Loading 3D island…" : ""}</p>
-      <noscript><style>{".island-controls,.island-header .hq-mode{display:none}"}</style></noscript>
+      <noscript><style>{".island-controls > div,.island-controls > p,.island-header .hq-mode{display:none}"}</style></noscript>
       <div>
         {scene === "poster" && <button type="button" onClick={() => { setAttempt(value => value + 1); setScene("loading"); }}>Retry 3D</button>}
         {scene === "ready" && <>

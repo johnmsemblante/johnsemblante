@@ -1,8 +1,8 @@
 import * as T from "three";
 import type { Destination } from "./destinations";
 
-const overviewPosition = new T.Vector3(2.6, 43, 38);
-const overviewTarget = new T.Vector3(0, -.25, .15);
+const overviewPosition = new T.Vector3(1.7, 34, 48);
+const overviewTarget = new T.Vector3(0, .38, .08);
 
 export class IslandCamera {
   readonly camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 220);
@@ -18,7 +18,7 @@ export class IslandCamera {
 
   fit(width: number, height: number) {
     const ratio = width / height;
-    this.fitted = Math.max(33.8, 49.2 / ratio) / 2;
+    this.fitted = Math.max(30.8, 47.8 / ratio) / 2;
     this.camera.left = -this.fitted * ratio;
     this.camera.right = this.fitted * ratio;
     this.camera.top = this.fitted;

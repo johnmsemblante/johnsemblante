@@ -38,6 +38,12 @@ async function screenshot(locator, file) {
       await page.addStyleTag({ content: "nextjs-portal,.portfolio-cursor-ring{display:none!important}" });
       await page.getByRole("button", { name: "Pause animation" }).click();
       await page.mouse.move(0, 0);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector(".island-renderer")).opacity === "1");
+      const stage = await page.locator(".island-stage").boundingBox();
+      assert.deepEqual([stage.x, stage.y, stage.width, stage.height], [0, 0, device.width, device.height]);
+      assert.match(await page.locator(".island-copyright").innerText(), /^\u00a9 \d{4} John Semblante$/);
+      const toggle = await page.getByRole("group", { name: "Homepage presentation" }).boundingBox();
+      assert(toggle.x > device.width / 2 && toggle.y < 50);
       const canvas = page.locator(".island-renderer canvas");
       const labels = page.locator(".island-label");
       assert.deepEqual(await labels.evaluateAll(nodes => nodes.map(node => node.dataset.destination)), destinations);
@@ -54,7 +60,11 @@ async function screenshot(locator, file) {
       assert(performance.draws > 0 && performance.triangles > 0);
       metrics[device.name] = { readyMs, ...performance, anchors: Object.fromEntries(layout.map(({ id, left, top }) => [id, [left, top]])) };
       await screenshot(page.locator(".island"), `${output}/interactive-world-${device.name}.webp`);
-      if (update) await screenshot(canvas, `${posters}/island${device.name === "mobile" ? "-mobile" : ""}.webp`);
+      if (update) {
+        const chrome = await page.addStyleTag({ content: ".island-header,.island-controls,.island-labels {visibility:hidden!important}" });
+        await screenshot(canvas, `${posters}/island${device.name === "mobile" ? "-mobile" : ""}.webp`);
+        await chrome.evaluate(node => node.remove());
+      }
       if (!captureOnly) {
         for (const id of device.name === "mobile" ? ["contact"] : destinations) {
           const link = page.locator(`.island-label[data-destination="${id}"]`);
@@ -86,7 +96,7 @@ async function screenshot(locator, file) {
             assert.equal(await page.getByRole("dialog").getByRole("link", { name: /Neon Dash/ }).getAttribute("href"), "/games/neon-dash/");
           }
           if (device.name === "desktop") {
-            const style = await page.addStyleTag({ content: ".island-dialog[open], .island-dialog::backdrop, .island-labels {opacity:0!important}" });
+            const style = await page.addStyleTag({ content: ".island-dialog[open], .island-dialog::backdrop, .island-labels, .island-header, .island-controls {opacity:0!important}" });
             await screenshot(canvas, `${output}/interactive-world-${id}.webp`);
             await style.evaluate(node => node.remove());
           }

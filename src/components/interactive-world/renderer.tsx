@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createHorizon } from "./horizon";
 import { IslandCamera } from "./camera";
 import { createBuildings } from "./buildings";
 import { destinations, type DestinationId } from "./destinations";
@@ -66,6 +67,7 @@ export default function IslandRenderer(props: Props) {
     const { hitboxes, buildings } = createBuildings(root);
     landscape(root, paths);
     const waterTime = createWater(root);
+    createHorizon(root);
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     const pmrem = new T.PMREMGenerator(renderer);
@@ -74,9 +76,9 @@ export default function IslandRenderer(props: Props) {
     studio.dispose();
     pmrem.dispose();
     scene.environment = reflection.texture;
-    scene.environmentIntensity = .37;
-    const sun = new T.DirectionalLight("#fff2e0", 2.1);
-    sun.position.set(-22, 42, 15);
+    scene.environmentIntensity = .44;
+    const sun = new T.DirectionalLight("#ffe4c0", 2.65);
+    sun.position.set(-29, 30, 18);
     sun.castShadow = true;
 
     Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 23, bottom: -23, near: 1, far: 90 });
@@ -86,7 +88,7 @@ export default function IslandRenderer(props: Props) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.type = T.PCFShadowMap;
-    scene.add(sun, new T.HemisphereLight("#d3eaff", "#a28a65", 1.27));
+    scene.add(sun, new T.HemisphereLight("#b8d6ff", "#96765d", .96));
 
     const anchor = new T.Vector3();
     const ray = new T.Raycaster();
