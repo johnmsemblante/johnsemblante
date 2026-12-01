@@ -18,7 +18,8 @@ import { websiteSchema, jsonLd } from "@/lib/seo";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/content/site";
 import { HomeToolsShowcase } from "@/components/home-tools-showcase";
-import { HomeExperience } from "@/components/digital-hq/home-experience";
+import { WorldHome } from "@/components/interactive-world/home";
+import { ContactDetails } from "@/components/contact-details";
 import { buildHQContent } from "@/lib/build-hq-content";
 
 const homeTitle = homePageTitle;
@@ -34,7 +35,7 @@ export default function Home() {
   const ventures = buildVentures(true);
   return <PageContent id="home" initial={buildPage("home")} stableNotice>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }} />
-    <HomeExperience content={buildHQContent(projects, ventures, writing)} classic={<><section className="hero portrait-hero" aria-labelledby="home-hero-title">
+    <WorldHome contact={<PageContent id="contact" initial={buildPage("contact")}><ContactDetails /></PageContent>} content={buildHQContent(projects, ventures, writing)} classic={<><section className="hero portrait-hero" aria-labelledby="home-hero-title">
       <div className="portrait-hero-intro">
         <p className="eyebrow"><PageText scope="home_1" fallback={profile.fullName} /></p>
         <h1 id="home-hero-title"><PageText scope="home_3" fallback={"Cebu Web Developer"} /></h1>

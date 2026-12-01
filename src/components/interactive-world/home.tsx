@@ -1,0 +1,205 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { Component, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { PageText } from "@/components/page-content";
+import { SiteWordmark } from "@/components/site-wordmark";
+import { profile } from "@/content/profile";
+import { HQIcon } from "../digital-hq/icon";
+import { HomeModeToggle, usePortfolioMode } from "../digital-hq/mode";
+import type { HQContent } from "../digital-hq/objects";
+import { destinations, type DestinationId } from "./destinations";
+import type { IslandHandle, IslandQuality } from "./renderer";
+import "../digital-hq/digital-hq.css";
+import "./island.css";
+
+const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
+const poster = "/images/interactive-world/island";
+const anchors = {
+  home: [[49.5, 59.5], [49.3, 56.9]],
+  work: [[32.1, 41.6], [24.6, 43.9]],
+  about: [[50.2, 29.6], [50.3, 35.2]],
+  ventures: [[68.1, 44.9], [75.7, 46.3]],
+  blog: [[30.7, 73.5], [22.5, 67.1]],
+  contact: [[66.4, 77.3], [73.4, 69.9]],
+};
+
+class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+export function WorldHome({ classic, content, contact }: { classic: ReactNode; content: HQContent; contact: ReactNode }) {
+  const mode = usePortfolioMode();
+  useEffect(() => {
+    document.documentElement.dataset.homePresentation = mode;
+    return () => { delete document.documentElement.dataset.homePresentation; };
+  }, [mode]);
+  return mode === "classic" ? classic : <Island content={content} contact={contact} />;
+}
+
+function Island({ content, contact }: { content: HQContent; contact: ReactNode }) {
+  const [scene, setScene] = useState<"loading" | "ready" | "poster">("loading");
+  const [mounted, setMounted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [selected, setSelected] = useState<DestinationId | null>(null);
+  const [arrived, setArrived] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [quality, setQuality] = useState<IslandQuality>("auto");
+  const selectedRef = useRef<DestinationId | null>(null);
+  const api = useRef<IslandHandle>(null);
+  const returning = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const resetButton = useRef<HTMLButtonElement>(null);
+  const links = useRef(new Map<DestinationId, HTMLAnchorElement>());
+  const focus = useRef<HTMLElement | null>(null);
+  const watchdog = useRef<ReturnType<typeof setTimeout>>(null);
+
+  useEffect(() => {
+    const settle = window.setTimeout(() => setMounted(true), 0);
+    return () => window.clearTimeout(settle);
+  }, []);
+  const fallback = useCallback(() => {
+    returning.current = false;
+    setScene("poster");
+    if (selectedRef.current) setArrived(true);
+  }, []);
+  const ready = useCallback(() => {
+    if (watchdog.current !== null) clearTimeout(watchdog.current);
+    setScene("ready");
+  }, []);
+  useEffect(() => {
+    if (!mounted || scene !== "loading") return;
+    watchdog.current = setTimeout(fallback, 18000);
+    return () => { if (watchdog.current !== null) clearTimeout(watchdog.current); watchdog.current = null; };
+  }, [attempt, fallback, mounted, scene]);
+  useEffect(() => {
+    if (arrived && selected && !dialog.current?.open) dialog.current?.showModal();
+  }, [arrived, selected]);
+
+  const project = useCallback((id: DestinationId, x: number, y: number) => {
+    const link = links.current.get(id);
+    if (!link) return;
+    // Keep a reachable set of choices during flight. Restore building anchors in overview.
+    if (selectedRef.current || returning.current) return;
+    link.style.setProperty("--live-x", `${Math.max(11, Math.min(89, x)).toFixed(2)}%`);
+    link.style.setProperty("--live-y", `${Math.max(8, Math.min(91, y)).toFixed(2)}%`);
+  }, []);
+
+  const reset = useCallback(() => {
+    dialog.current?.close();
+    const restore = selectedRef.current ? focus.current : null;
+    selectedRef.current = null;
+    setSelected(null);
+    setArrived(false);
+    const renderer = api.current;
+    if (renderer) {
+      returning.current = true;
+      renderer.travel(null, () => { returning.current = false; });
+    }
+    if (restore) requestAnimationFrame(() => { if (!selectedRef.current) restore.focus({ preventScroll: true }); });
+  }, []);
+  const select = useCallback((id: DestinationId) => {
+    if (id === "home" && selectedRef.current) { reset(); return; }
+    if (id === selectedRef.current) return;
+    if (!selectedRef.current) focus.current = links.current.get(id) ?? resetButton.current;
+    else focus.current = links.current.get(id) ?? focus.current;
+    returning.current = false;
+    selectedRef.current = id;
+    setSelected(id);
+    setArrived(false);
+    const renderer = api.current;
+    if (scene !== "ready" || !renderer) { setArrived(true); return; }
+    renderer.travel(id, () => { if (selectedRef.current === id) setArrived(true); });
+  }, [reset, scene]);
+  useEffect(() => {
+    function key(event: KeyboardEvent) {
+      if (event.key === "Escape" && selectedRef.current && !dialog.current?.open) reset();
+    }
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [reset]);
+
+  function follow(event: MouseEvent<HTMLAnchorElement>, id: DestinationId) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    select(id);
+  }
+
+  const destination = destinations.find(item => item.id === selected);
+  const panel = destination && destination.id !== "home" ? content[destination.id] : null;
+  const cards = destination?.id === "ventures" ? [...content.ventures.cards,
+    { title: "Online tools", description: content.tools.description, href: "/tools/" }, ...content.arcade.cards
+  ] : destination?.id === "about" ? [...content.about.cards, ...content.skills.cards] : panel?.cards ?? [];
+  const staticView = scene !== "ready";
+
+  return <section className="island" aria-labelledby="home-hero-title" data-scene={scene} data-selected={selected ?? ""}>
+    <header className="island-header">
+      <div className="island-brand">
+        <SiteWordmark onClick={event => {
+          if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) { event.preventDefault(); reset(); }
+        }} />
+        <div><strong><PageText scope="home_1" fallback={profile.fullName} /></strong><span data-portfolio-profession="true"><PageText scope="home_4" fallback={profile.title} /></span></div>
+      </div>
+      <HomeModeToggle />
+    </header>
+    <div className="island-intro">
+      <div><p className="island-title">My Digital World</p><h1 id="home-hero-title"><PageText scope="home_3" fallback="Cebu Web Developer" /></h1></div>
+      <p className="island-guide" id="island-guide">Choose a building to explore.</p>
+    </div>
+    <div className="island-stage" role="group" aria-label="Island map" aria-describedby="island-guide">
+      {staticView && <picture className="island-poster">
+        <source media="(max-width: 699px)" srcSet={`${poster}-mobile.webp`} />
+        <img src={`${poster}.webp`} alt="" fetchPriority="high" />
+      </picture>}
+      {mounted && scene !== "poster" && <GraphicsBoundary key={attempt} onError={fallback}>
+        <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} quality={quality} paused={arrived || paused} />
+      </GraphicsBoundary>}
+      <nav className="island-labels" aria-label="Island destinations">
+        {destinations.map(item => <a key={item.id} ref={element => { if (element) links.current.set(item.id, element); else links.current.delete(item.id); }}
+          href={item.href} onClick={event => follow(event, item.id)} title={item.name}
+          className="island-label" data-destination={item.id} aria-haspopup="dialog" aria-controls="island-destination" aria-current={item.id === selected ? "true" : undefined}
+          style={{
+            "--accent": item.accent,
+            "--poster-x": anchors[item.id][0][0] + "%", "--poster-y": anchors[item.id][0][1] + "%",
+            "--mobile-x": anchors[item.id][1][0] + "%", "--mobile-y": anchors[item.id][1][1] + "%",
+          } as CSSProperties}
+          onFocus={() => api.current?.highlight(item.id)} onBlur={() => api.current?.highlight(null)}
+          onPointerEnter={() => api.current?.highlight(item.id)} onPointerLeave={() => api.current?.highlight(null)}>
+          <HQIcon name={item.icon} size={17} /><span>{item.label}</span>
+        </a>)}
+      </nav>
+    </div>
+    <footer className="island-controls">
+      <p aria-live="polite">{selected && !arrived ? `Traveling to ${destination?.label}…` : scene === "poster" ? "Static map · all destinations available" : scene === "loading" ? "Loading 3D island…" : ""}</p>
+      <noscript><style>{".island-controls,.island-header .hq-mode{display:none}"}</style></noscript>
+      <div>
+        {scene === "poster" && <button type="button" onClick={() => { setAttempt(value => value + 1); setScene("loading"); }}>Retry 3D</button>}
+        {scene === "ready" && <>
+          <select aria-label="Scene quality" value={quality} onChange={event => setQuality(event.target.value as IslandQuality)}>
+            <option value="auto">Auto quality</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+          <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? "Resume animation" : "Pause animation"}</button>
+        </>}
+        <button type="button" ref={resetButton} onClick={reset}><HQIcon name="reset" size={16} />{selected ? "Back to island" : "Reset view"}</button>
+      </div>
+    </footer>
+    <dialog className="island-dialog" id="island-destination" ref={dialog} aria-labelledby="island-dialog-title" onCancel={event => { event.preventDefault(); reset(); }}>
+      {destination && arrived && <>
+        <button className="island-dialog-back" type="button" onClick={reset} autoFocus><HQIcon name="close" size={18} /> Back to island</button>
+        <p className="island-destination-name">{destination.name}</p>
+        <h2 id="island-dialog-title">{destination.id === "home" ? <PageText scope="home_1" fallback={profile.fullName} /> : destination.label}</h2>
+        {destination.id === "home" ? <><p><PageText scope="home_4" fallback={profile.title} /></p><p><PageText scope="home_5" fallback={profile.homeSummary} /></p><Link className="island-route" href="/about/">More about me</Link></>
+          : destination.id === "contact" ? contact
+          : <><p>{panel?.description}</p><div className="island-cards">{cards.map(card => <Link key={`${card.href}-${card.title}`} href={card.href} prefetch={false}>
+            {"image" in card && card.image && <img src={card.image} alt="" width={88} height={66} loading="lazy" />}
+            <span><strong>{card.title}</strong><small>{card.description}</small></span>
+          </Link>)}</div></>}
+        {destination.id !== "home" && <Link className="island-route" href={destination.href} prefetch={false}>Open {destination.label} page</Link>}
+      </>}
+    </dialog>
+  </section>;
+}

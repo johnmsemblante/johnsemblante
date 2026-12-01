@@ -1,8 +1,8 @@
-> **Digital HQ continuation:** read the [27 November handoff](docs/handoffs/2026-11-27-digital-hq.md) and [test-preview workflow](docs/digital-hq-preview.md). Continue on `feature/digital-hq-interactive-portfolio`; do not follow the main/live release steps for this unfinished feature.
+> **My Digital World** is developed on `interactive_world`. See the [island implementation and local preview guide](docs/interactive-world.md). The workshop office branch and its [handoff](docs/handoffs/2026-11-27-digital-hq.md) remain available.
 
 # John Semblante — Portfolio & Ventures
 
-**Development branch:** feature/digital-hq-interactive-portfolio is the new local Digital HQ direction. The abandoned office is preserved on feature/interactive-office. Production stays Classic on main; feature pushes do not deploy. See [branch setup and release separation](docs/production-classic.md).
+**Development branch:** `interactive_world` hosts the island redesign. Production remains on `main`.
 
 A portfolio for John Clark Semblante, a Cebu web developer whose professional title is WordPress/Full Stack Developer, covering WordPress development services, with public projects, confidential experience summaries, independent pages for Lazy Barista, Golden Travel and Tours, and Lapse Hub, and a blog for development notes.
 
@@ -12,7 +12,7 @@ A portfolio for John Clark Semblante, a Cebu web developer whose professional ti
 - **Production branch:** `main`
 - **Architecture:** Next.js App Router, TypeScript, Tailwind CSS, and a static export hosted on Firebase Hosting.
 
-On the development branch, Home is a character-centered Digital HQ with real 3D objects, an automatically started Fiber renderer and the original branding. Classic restores the complete portrait homepage. The temporary rig is development-only; production likeness remains pending. See [maintenance](docs/digital-hq.md), [character contract](docs/digital-hq-character.md) and [current checks](docs/review/digital-hq-background-autostart.md).
+On `interactive_world`, Home presents a six-destination 3D island. Classic restores the portrait homepage, and all destination pages retain their existing URLs.
 
 ## Free online tools
 

@@ -1,5 +1,6 @@
 export function HQIcon({ name, size = 20 }: { name: string; size?: number }) {
   const paths: Record<string, React.ReactNode> = {
+    home: <><path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></>,
     rocket: <><path d="M13 4c3-2 6-2 7-1 1 1 1 4-1 7l-7 7-5-5 6-8Z"/><circle cx="15.5" cy="7.5" r="2"/><path d="m8 10-4 1-2 5 6-1m7 1-1 5-5 1 1-6M5 18l-2 3 4-2"/></>,
     help: <><circle cx="12" cy="12" r="10"/><path d="M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 4h.01"/></>,
     sound: <><path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></>,

@@ -20,84 +20,17 @@ export const documentationGuides: DocumentationGuide[] = [
     ],
   },
   {
-    "id": "interactive-workspace",
-    "title": "Explore and maintain the Digital HQ preview",
-    "category": "Content management",
-    "updated": "2026-12-01",
-    "summary": "Open the live studio through its preloader and maintain the art print, slim shelves and curated workstation.",
-    "tags": [
-      "homepage",
-      "Digital HQ",
-      "3D",
-      "Classic",
-      "Interactive",
-      "preview",
-      "mobile",
-      "WebGL",
-      "camera",
-      "workstation",
-      "collectibles",
-      "V3"
+    id: "interactive-workspace", title: "Explore and maintain My Digital World", category: "Content management", updated: "2026-12-01",
+    summary: "Use the interactive island, keep its destination content current and recover from graphics issues.",
+    tags: ["homepage", "Digital HQ", "island", "3D", "Classic", "Interactive", "preview", "mobile", "WebGL", "camera", "workstation", "collectibles"],
+    sources: ["docs/interactive-world.md", "src/components/interactive-world/home.tsx", "src/lib/build-hq-content.ts"],
+    links: [{ label: "Open Home", href: "/" }],
+    sections: [
+      { heading: "Explore the island", steps: ["Open Home and choose Interactive. Select Home, Work, About, Ventures, Blog or Contact from the map. You can also select a building directly. The camera travels to the building and opens its content. On phones, tap a building label. Using a keyboard, press Tab to reach a label and Enter to open it.", "Use Back to island, Escape or Reset view to return. A new destination replaces an unfinished journey. Pause animation stops ambient movement. Reduced-motion settings skip the flights. Use Scene quality to choose Auto, Low, Medium or High. On slower devices, try Low. Classic restores the portrait homepage and remembers your choice."] },
+      { heading: "Maintain destination content", steps: ["Use Works, Blog and Ventures to update published records. Island cards reflect the content snapshots included in the current build. Use Pages to edit the Home name, title and introduction and the text and links used in Contact. The Contact panel uses the same inquiry form as the full Contact page.", "Use Ventures on the island to access the tools directory and Neon Dash. Open the destination page from any panel for its full content and shareable address. Island models, landscaping and camera paths are maintained in the source code."] },
+      { heading: "Preview and troubleshoot", paragraphs: ["This island belongs to the local interactive_world branch. The older Digital HQ test-page guide refers to the workshop office branch. To review this island locally, open the prepared preview from the island technical notes.", "If WebGL cannot start, the island switches to a static map and keeps its six links. Try Retry 3D or switch to Classic. If newer cards are missing, verify that their records are published and that the preview was built with refreshed snapshots."] },
     ],
-    "sources": [
-      "docs/digital-hq-studio-refinement.md",
-      "docs/digital-hq-centered-performance.md",
-      "docs/digital-hq-v3.md",
-      "docs/digital-hq-gestures.md",
-      "src/components/digital-hq/home-experience.tsx",
-      "src/components/digital-hq/objects.ts",
-      "public/models/digital-hq/asset-credits.txt"
-    ],
-    "sections": [
-      {
-        "heading": "Local centered workstation",
-        "paragraphs": [
-          "This revision is local on feature/digital-hq-interactive-portfolio. Production main remains Classic. Source edits and feature pushes do not refresh the separate hosted test channel. The V3 request does not authorize deployment."
-        ]
-      },
-      {
-        "heading": "Explore the workstation",
-        "steps": [
-          "Open Home in Interactive. Opening the studio appears while the actual room prepares, then a short camera entrance reveals the live workstation directly. Classic stays available during preparation. Reduced motion uses a static indicator and no entrance movement. The centered chair, portrait, larger laptop and eight destinations remain.",
-          "Move a mouse gently around the room to look around. The view turns a few degrees and returns to neutral when the pointer leaves. Dragging, scrolling, pinch, arrows and plus/minus no longer manipulate the 3D camera. Normal browser zoom and scrolling remain available. Touch-size and reduced-motion views stay stable.",
-          "Select a label or physical object to follow its curved camera journey. A new choice replaces an unfinished journey. Tilt pauses during travel and content focus. Escape or Return to HQ cancels travel; Close section, Back to Digital HQ or Escape closes a drawer and returns to the overview.",
-          "Use Tab and Enter for destinations. Focus stays inside an open drawer and returns to its trigger. Home, Reset or the logo restores the overview. Phones/tablets keep a touch destination grid. Play Neon Dash and Open contact form use the existing working game and inquiry form."
-        ]
-      },
-      {
-        "heading": "Personalized collection and library",
-        "paragraphs": [
-          "Ventures now represents Golden Travel & Tours with a miniature van/suitcase, Lapse Hub with a detailed photography camera, and The Lazy Barista with an espresso machine, cup and coffee bag. The rocket is removed. Click any venture object or the single Ventures label to open the existing collection and links. The camera is only on the Ventures shelf; it is removed from the main table. The table mug has no smoke effect.",
-          "The bookcase uses slim metal uprights and thin walnut shelves; the left floating shelves use concealed wall supports. The room frame displays your supplied transparent pencil sketch as an art print with a paper mount and subtle glazing. Classic and other page portraits are unchanged. The astronaut/controller remain decorative, with no extra destinations.",
-          "The arcade has original side artwork, a detailed control deck, speaker grilles and a glazed screen. The tube behind it is removed. The larger laptop sits on a fitted mat with books and coffee; the separate keyboard and mouse are removed. A workstation tower now represents My Works, and the right-side toolkit, folio, phone and plant form a compact group."
-        ]
-      },
-      {
-        "heading": "Classic, quality and loading",
-        "paragraphs": [
-          "Interactive / Classic restores the original homepage at the same URL and remembers the browser preference. Classic unmounts the scene, and fresh Classic visits avoid its renderer. The original branding, sound, fullscreen, Help and canonical content remain. Sound starts muted.",
-          "Auto starts desktop/tablet at balanced Medium and phones, reduced motion, data-saving/slow connections or very low CPU availability at Low. It can lower quality after sustained slow camera frames. Low, Medium, High and Ultra retain the layout and destinations. High/Ultra use cached shadows and a small light halo; Low/Medium use economical props and contact shadows. Changing to High/Ultra can pause once while new assets and shaders prepare; use Auto or a lower tier on a slower device. All tiers stop drawing when settled. Scene pixels are capped independently of crisp HTML labels. Manual quality is respected. Quality does not guarantee a frame rate.",
-          "The initial loader has no made-up percentage or artificial wait. A ready live scene replaces it; a failed or unsupported renderer shows matching fallback art and all HTML destinations. JavaScript-disabled visitors retain a static scene and ordinary links. Use Retry 3D or Classic when needed. There is no room reflection capture or idle scene-animation timer. A public-content connection failure retains the built copy and its separate retry notice."
-        ]
-      },
-      {
-        "heading": "Maintain public content and models",
-        "steps": [
-          "Use Works, Blog and Ventures for published records. Their drawers reuse the existing public data. Home name/headline/title still use Pages; Classic retains its Hero fields. Tools and Games remain source-managed.",
-          "Ask the developer for visual changes. Review actual desktop/mobile and close-up captures, camera behavior, all destinations and quality presets. Refresh all eight fallback images and these guides together. There is no dashboard room or lighting editor.",
-          "Keep the Help asset-credit link and model credit file with the astronaut. It is a free attribution-required model adapted for the site; the other new collectibles are original geometry. Do not replace it with an unlicensed or paid asset. Use the established separate preview workflow only when deployment is requested."
-        ]
-      }
-    ],
-    "links": [
-      {
-        "label": "Open Home",
-        "href": "/"
-      }
-    ]
   },
-
-
   {
     id: "visitor-chat", title: "Reply to visitor chats and offline messages", category: "Integrations", updated: "2026-11-24",
     summary: "Use the Messages inbox to reply live, review messages received while away and follow up by email.",
@@ -193,25 +126,25 @@ export const documentationGuides: DocumentationGuide[] = [
     ],
   },
   {
-    id: "pages-editor", title: "Edit homepage and landing-page content", category: "Content management", updated: "2026-11-27",
+    id: "pages-editor", title: "Edit homepage and landing-page content", category: "Content management", updated: "2026-12-01",
     summary: "Change page copy, images, links and metadata with Pages, and restore code defaults.",
     tags: ["Pages", "Home", "About", "Contact", "gallery", "reset", "SEO"], sources: ["docs/pages-admin.md", "docs/design-direction.md", "docs/hero-portrait.md"],
     sections: [
       { heading: "Make a page change", steps: ["Open Pages and select Home, About, Work, Blog, Ventures or Contact.", "Use the editor search to find a field by section or original text. Edit its text, image or link. For an image, supply the required description.", "Optionally add gallery images or edit the page meta title and description. Blank metadata fields keep their existing defaults.", "Choose Save page. Pages has no draft status: saving publishes the overrides.", "Review the public page, then confirm the automated publishing build succeeds for updated initial HTML and search previews."] },
       { heading: "Defaults and boundaries", paragraphs: ["Reset to code default removes that field’s saved override. Other saved fields remain. Closing unsaved edits prompts before discarding; active uploads block closing or saving.", "Use Blog for articles, Works for project records and Ventures for individual venture sites. Shared navigation/footer, form behavior and free tools remain code-managed. If another tab changed the same record, a conflict prevents overwriting its newer revision; keep your text before reloading."] },
-      { heading: "Homepage presentations", paragraphs: ["Production remains Classic. The feature/digital-hq-interactive-portfolio development branch defaults to Digital HQ with a top-right Classic switch. Home name, title and professional title apply to both modes. Introduction, location, craft labels, specialties, experience lines, buttons and footer caption control Classic. The location suffix appears beside Based in Cebu in Classic.", "In Pages, open Home and expand Hero to edit the original fields. Open Online tools to edit the Classic section heading and directory link. Object definitions, tool listings, Digital HQ visuals and portrait artwork remain source-managed. Retired Home browser_illustration fields remain ignored, not deleted.", "Classic keeps services, project thumbnails, tool and venture logos, Working together, articles and the FAQ with their existing live readers. Interactive replaces those sections and the conventional shell with Digital HQ object navigation. Digital HQ panels reflect the last successful build snapshot. Update thumbnails in Works, Ventures or Blog. See the interactive homepage guide for branch and maintenance instructions."] },
+      { heading: "Homepage presentations", paragraphs: ["Production remains Classic. The interactive_world development branch defaults to the island with a top-right Classic switch. Home name, title, professional title and introduction apply to both modes. Location, craft labels, specialties, experience lines, buttons and footer caption control Classic. The location suffix appears beside Based in Cebu in Classic.", "In Pages, open Home and expand Hero to edit the original fields. Open Online tools to edit the Classic section heading and directory link. Object definitions, tool listings, Digital HQ visuals and portrait artwork remain source-managed. Retired Home browser_illustration fields remain ignored, not deleted.", "Classic keeps services, project thumbnails, tool and venture logos, Working together, articles and the FAQ with their existing live readers. Interactive presents the island and six destination panels. The work, venture and blog cards reflect the last successful build snapshot. Update thumbnails in Works, Ventures or Blog. See the interactive homepage guide for branch and maintenance instructions."] },
       { heading: "Review saved copy after a site update", paragraphs: ["Home, Work and Contact have revised defaults for services, examples and inquiries. Saved overrides still take precedence. Review those fields in Pages and choose Reset to code default if you want the revised wording. Review any saved blog, project and venture copy separately; a source release does not edit those records.", "The public Work collection shows three cards across on wide screens and reduces to two or one as the screen narrows. No editor setting or project change is needed."] },
       { heading: "Update the development story", paragraphs: ["In Pages, open About and expand AI-assisted development to update the ChatGPT, Cursor and Claude workflow story. Open Work and expand Independent builds to update the Next.js portfolio and desktop app examples. On the public Work page, the independent-build cards sit above the project listing and the confidential-work spotlight sits below it. These are landing-page sections, not Works project records. Update the beta status only as it changes, and keep internal project details and access information out of public copy.", "Project cards show their full details and action links without needing to hover. Project details are still edited in Works."] },
       { heading: "Other sketch portraits", paragraphs: ["The About page has its own editable portrait Image field. Use transparent WebP or PNG replacements and review desktop and phone layouts. Their multiply blending can change the appearance of colored photographs. Reset to code default restores the selected field's sketch; these fields do not change the animated hero."] },
     ], links: [{ label: "Open Pages", href: "/adminauth/pages/" }],
   },
   {
-    id: "hero-portrait", title: "Maintain the homepage portrait", category: "Content management", updated: "2026-11-27",
+    id: "hero-portrait", title: "Maintain the homepage portrait", category: "Content management", updated: "2026-12-01",
     summary: "Review the responsive graphite portrait on desktop and mobile.",
     tags: ["portrait", "hero", "sketch", "responsive image", "AVIF"],
     sources: ["docs/hero-portrait.md", "src/components/hero-portrait.tsx", "src/app/portrait-hero.css"],
     sections: [
-      { heading: "Review the portrait", steps: ["Open Home and choose Classic in the header on desktop and mobile. Check that the full sketch is visible and has space above the hair and below the shoulders. Interactive uses its own Digital HQ preview and does not preload the portrait."] },
+      { heading: "Review the portrait", steps: ["Open Home and choose Classic in the header on desktop and mobile. Check that the full sketch is visible and has space above the hair and below the shoulders. Interactive uses its own island preview and does not preload the portrait."] },
       { heading: "Maintain the portrait", paragraphs: ["When replacing the transparent john-doodle-sketch.webp artwork, regenerate the matching 400px and 640px AVIF copies for the homepage. The standalone About portrait has its own Pages field."] },
     ],
   },

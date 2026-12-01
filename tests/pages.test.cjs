@@ -157,7 +157,7 @@ test('every Home editor field changes its intended Classic or shared public text
     '@/lib/build-ventures': { buildVentures: () => [] },
     '@/content/blog': { publishedPosts: () => [] },
     '@/lib/build-blog': { buildBlogPosts: () => [] },
-    '@/components/digital-hq/home-experience': { HomeExperience: ({classic}) => classic },
+    '@/components/interactive-world/home': { WorldHome: ({classic}) => classic },
   });
   const Home = loadHome('src/app/(portfolio)/page.tsx').default;
   const html = renderToStaticMarkup(React.createElement(Home));
@@ -176,7 +176,7 @@ test('the portfolio shell restores all chrome in Classic and on destination page
 test('the immersive homepage shares managed headings and leaves traditional sections in Classic', () => {
   const record=model.emptyPage();
   const shared=fields.home.filter(field=>/^home_(1|3|4)_/.test(field.key));
-  for(const field of shared)record.values[field.key]='shared-office-'+field.key;
+  for(const field of shared)record.values[field.key]='shared-island-'+field.key;
   const loadHome=loader({
     'next/link': {__esModule:true,default:({href,children})=>React.createElement('a',{href},children)},
     '@/lib/firebase-client': {firebaseConfigured:false},
@@ -187,6 +187,7 @@ test('the immersive homepage shares managed headings and leaves traditional sect
   const html=renderToStaticMarkup(React.createElement(loadHome('src/app/(portfolio)/page.tsx').default));
   for(const field of shared)assert.ok(html.includes(record.values[field.key]),field.key);
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.ok(html.includes('hq-brand'));assert.ok(html.includes('Explore Digital HQ'));
+  assert.ok(html.includes('island-brand'));assert.ok(html.includes('Island destinations'));
+  for (const route of ['/', '/work/', '/about/', '/ventures/', '/blog/', '/contact/']) assert.ok(html.includes('href="' + route + '"'));
   assert.ok(!html.includes('office-original-intro'));assert.ok(!html.includes('services-title'));
 });
