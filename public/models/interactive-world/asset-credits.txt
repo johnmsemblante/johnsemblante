@@ -1,0 +1,18 @@
+# Interactive island model sources
+
+These locally served models are derived from Poly Haven's CC0 assets. Asset pages show the original authors and source downloads. The portfolio retains attribution here for provenance.
+
+| Packed model | Source |
+| --- | --- |
+| searsia.glb | https://polyhaven.com/a/searsia_lucida |
+| coastal-boulder.glb | https://polyhaven.com/a/boulder_01 |
+| lounge-chair.glb | https://polyhaven.com/a/mid_century_lounge_chair |
+| cafe-furniture.glb | https://polyhaven.com/a/outdoor_table_chair_set_01 |
+| potted-plant.glb | https://polyhaven.com/a/potted_plant_02 |
+
+License: https://polyhaven.com/license
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Adaptations include mesh simplification, source foliage cutout masks, WebP texture
+resampling, Meshopt compression, and scene-specific scale and tint. The sailboat
+is original and separate from these assets.

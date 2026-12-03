@@ -1,8 +1,11 @@
 import * as T from "three";
+import { lotElevation } from "./ground";
 import type { Destination } from "./destinations";
 
-const overviewPosition = new T.Vector3(1.7, 34, 48);
-const overviewTarget = new T.Vector3(0, .38, .08);
+const overviewTarget = new T.Vector3(0, .72, .11);
+// Moving back along the same sightline keeps the orthographic composition and
+// leaves room for near foreground water in tall, narrow viewports.
+const overviewPosition = new T.Vector3(1.15, 30, 51).sub(overviewTarget).multiplyScalar(1.7).add(overviewTarget);
 
 export class IslandCamera {
   readonly camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 220);
@@ -18,7 +21,7 @@ export class IslandCamera {
 
   fit(width: number, height: number) {
     const ratio = width / height;
-    this.fitted = Math.max(30.8, 47.8 / ratio) / 2;
+    this.fitted = Math.max(30.8, 49.4 / ratio) / 2;
     this.camera.left = -this.fitted * ratio;
     this.camera.right = this.fitted * ratio;
     this.camera.top = this.fitted;
@@ -37,7 +40,7 @@ export class IslandCamera {
     if (destination) {
       const angle = destination.id === "blog" || destination.id === "contact" ? -1 : 1;
       end.set(destination.x + (destination.x < 0 ? 4 : -4), 8.4, destination.z + angle * 10.5);
-      look.set(destination.x, 1.18, destination.z);
+      look.set(destination.x, lotElevation(destination) + 1.34, destination.z);
       end.sub(look).multiplyScalar(2.45).add(look);
       const road = route?.getPointAt(.79);
       approach = road ? new T.Vector3(road.x, 14, road.z + angle * 10) : end.clone().add(new T.Vector3(2, 7, 4));

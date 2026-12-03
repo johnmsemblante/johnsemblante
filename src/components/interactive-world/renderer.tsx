@@ -4,6 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mountIslandAssets } from "./asset-models";
+import { lotElevation } from "./ground";
 import { createHorizon } from "./horizon";
 import { IslandCamera } from "./camera";
 import { createBuildings } from "./buildings";
@@ -65,7 +67,7 @@ export default function IslandRenderer(props: Props) {
     const economy = !!connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? "") || (navigator.hardwareConcurrency || 4) <= 2;
     const { paths, highlights } = createTerrain(root);
     const { hitboxes, buildings } = createBuildings(root);
-    landscape(root, paths);
+    const beachFallback = landscape(root, paths);
     const waterTime = createWater(root);
     createHorizon(root);
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -101,6 +103,10 @@ export default function IslandRenderer(props: Props) {
     let transition = 0;
     let disposed = false;
     let sailboat: T.Group | undefined;
+    const invalidate = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
+    void mountIslandAssets(root, buildings, beachFallback, () => disposed, release, invalidate).then(results => {
+      if (!disposed) canvas.dataset.assets = String(results.filter(Boolean).length);
+    });
     void new GLTFLoader().loadAsync("/models/interactive-world/sailboat.glb").then(({ scene: model }) => {
       if (disposed) { release(model); return; }
       sailboat = model;
@@ -158,7 +164,7 @@ export default function IslandRenderer(props: Props) {
       controls.tick(now, elapsed);
       controls.camera.updateMatrixWorld();
       for (const item of destinations) {
-        anchor.set(item.x, .31, item.z + (item.id === "home" ? 4.82 : 3.39)).project(controls.camera);
+        anchor.set(item.x, lotElevation(item) + .31, item.z + (item.id === "home" ? 4.82 : 3.39)).project(controls.camera);
         current.current.project(item.id, (anchor.x + 1) * 50, (1 - anchor.y) * 50);
       }
       renderer.render(scene, controls.camera);
@@ -176,7 +182,7 @@ export default function IslandRenderer(props: Props) {
       const building = id && buildings.get(id);
       glow.visible = !!building;
       if (building) {
-        glow.position.set(building.position.x, .142, building.position.z);
+        glow.position.set(building.position.x, building.position.y + .142, building.position.z);
         glow.scale.set(id === "home" ? 4.37 : 3.67, 1, id === "home" ? 4.37 : 2.75);
       }
       dirty = true;

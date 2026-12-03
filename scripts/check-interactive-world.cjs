@@ -30,6 +30,7 @@ async function screenshot(locator, file) {
     for (const device of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
       const page = await browser.newPage({ viewport: device, deviceScaleFactor: 1, isMobile: device.name === "mobile", hasTouch: device.name === "mobile" });
       page.on("pageerror", error => errors.push(error.message));
+      page.on("console", message => { if (/THREE\..*(Shader Error|Computed radius is NaN)|GLTFLoader.*Error/i.test(message.text())) errors.push(message.text()); });
       const start = Date.now();
       await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
       await page.locator('.island[data-scene="ready"]').waitFor({ timeout: 60000 });
@@ -45,6 +46,7 @@ async function screenshot(locator, file) {
       const toggle = await page.getByRole("group", { name: "Homepage presentation" }).boundingBox();
       assert(toggle.x > device.width / 2 && toggle.y < 50);
       const canvas = page.locator(".island-renderer canvas");
+      await page.locator('.island-renderer canvas[data-assets="5"]').waitFor({ timeout: 30000 });
       const labels = page.locator(".island-label");
       assert.deepEqual(await labels.evaluateAll(nodes => nodes.map(node => node.dataset.destination)), destinations);
       const layout = await labels.evaluateAll(nodes => nodes.map(node => {
