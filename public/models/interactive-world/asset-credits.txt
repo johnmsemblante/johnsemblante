@@ -9,6 +9,8 @@ These locally served models are derived from Poly Haven's CC0 assets. Asset page
 | lounge-chair.glb | https://polyhaven.com/a/mid_century_lounge_chair |
 | cafe-furniture.glb | https://polyhaven.com/a/outdoor_table_chair_set_01 |
 | potted-plant.glb | https://polyhaven.com/a/potted_plant_02 |
+| residence-sofa.glb | https://polyhaven.com/a/sofa_02 |
+| rangefinder.glb | https://polyhaven.com/a/Camera_01 |
 
 License: https://polyhaven.com/license
 CC0: https://creativecommons.org/publicdomain/zero/1.0/
@@ -16,3 +18,19 @@ CC0: https://creativecommons.org/publicdomain/zero/1.0/
 Adaptations include mesh simplification, source foliage cutout masks, WebP texture
 resampling, Meshopt compression, and scene-specific scale and tint. The sailboat
 is original and separate from these assets.
+
+Local terrain material adaptations use these additional CC0 sources:
+- cliff-surface.webp: https://polyhaven.com/a/rock_face_03
+- grass-surface.webp: https://polyhaven.com/a/aerial_grass_rock
+
+Each map is resized to 512 x 512. RGB stores color and alpha stores roughness.
+The terrain shader derives fine relief from the color samples.
+
+Architectural material adaptations use these CC0 sources:
+- arch-teak.webp: https://polyhaven.com/a/teak_veneer
+- arch-stone.webp: https://polyhaven.com/a/concrete_floor_01
+- arch-asphalt.webp: https://polyhaven.com/a/asphalt_floor
+
+Teak is 1024 x 1024. Stone and asphalt are 512 x 512 and luminance-normalized for
+the scene palette. The body of the rangefinder is retained without the loose strap.
+The official portfolio logo and the three venture marks are existing project assets.

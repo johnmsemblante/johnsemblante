@@ -10,7 +10,8 @@ import { createHorizon } from "./horizon";
 import { IslandCamera } from "./camera";
 import { createBuildings } from "./buildings";
 import { destinations, type DestinationId } from "./destinations";
-import { createTerrain, createWater, landscape } from "./terrain";
+import { createWater } from "./water";
+import { createTerrain, landscape } from "./terrain";
 
 export type IslandQuality = "auto" | "low" | "medium" | "high";
 
@@ -31,12 +32,15 @@ type Props = {
 function release(root: T.Object3D) {
   const geometries = new Set<T.BufferGeometry>(), materials = new Set<T.Material>(), textures = new Set<T.Texture>();
   root.traverse(object => {
-    if (!(object instanceof T.Mesh)) return;
+    if (!(object instanceof T.Mesh || object instanceof T.Points)) return;
     if (object instanceof T.InstancedMesh) object.dispose();
     geometries.add(object.geometry);
     for (const material of [object.material].flat()) {
       materials.add(material);
       for (const property of Object.values(material)) if (property instanceof T.Texture) textures.add(property);
+      if (material instanceof T.ShaderMaterial) {
+        for (const { value } of Object.values(material.uniforms)) if (value instanceof T.Texture) textures.add(value);
+      }
     }
   });
   for (const texture of textures) texture.dispose();
@@ -65,10 +69,14 @@ export default function IslandRenderer(props: Props) {
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const economy = !!connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? "") || (navigator.hardwareConcurrency || 4) <= 2;
-    const { paths, highlights } = createTerrain(root);
-    const { hitboxes, buildings } = createBuildings(root);
-    const beachFallback = landscape(root, paths);
-    const waterTime = createWater(root);
+    let architectureMaps = 0, materialsDirty = false;
+    const finishReady = () => {
+      materialsDirty = true;
+      canvas.dataset.architectureMaps = String(++architectureMaps);
+    };
+    const { paths, highlights, cliff, detail, stone, stoneMap, loadSurfaceMaps, borderSpill, spillMat } = createTerrain(root,finishReady);
+    const { hitboxes, buildings, details, glass } = createBuildings(root,stoneMap,finishReady);
+    const { shoreRock: beachFallback, offshoreRocks, groundCover } = landscape(root, paths, stone);
     createHorizon(root);
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
@@ -82,6 +90,7 @@ export default function IslandRenderer(props: Props) {
     const sun = new T.DirectionalLight("#ffe4c0", 2.65);
     sun.position.set(-29, 30, 18);
     sun.castShadow = true;
+    const ocean = createWater(root, cliff, [beachFallback, ...offshoreRocks], sun);
 
     Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 23, bottom: -23, near: 1, far: 90 });
     sun.shadow.normalBias = .045;
@@ -102,10 +111,19 @@ export default function IslandRenderer(props: Props) {
     let lastDraw = 0;
     let transition = 0;
     let disposed = false;
+    let surfacesLoaded = 0;
+    loadSurfaceMaps(() => {
+      dirty = true;
+      canvas.dataset.terrainMaps = String(++surfacesLoaded);
+    });
     let sailboat: T.Group | undefined;
     const invalidate = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
-    void mountIslandAssets(root, buildings, beachFallback, () => disposed, release, invalidate).then(results => {
+    const assets = mountIslandAssets(root, buildings, beachFallback, () => disposed, release, invalidate, rocks => ocean.setRocks([...rocks, ...offshoreRocks]));
+    void assets.baseline.then(results => {
       if (!disposed) canvas.dataset.assets = String(results.filter(Boolean).length);
+    });
+    void assets.architecture.then(results => {
+      if (!disposed) canvas.dataset.architectureProps = String(results.filter(Boolean).length);
     });
     void new GLTFLoader().loadAsync("/models/interactive-world/sailboat.glb").then(({ scene: model }) => {
       if (disposed) { release(model); return; }
@@ -118,6 +136,10 @@ export default function IslandRenderer(props: Props) {
     const glow = new T.Mesh(new T.RingGeometry(.94, 1, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: "#ffe3b5", opacity: .76, transparent: true, depthWrite: false }));
     glow.visible = false;
     scene.add(glow);
+
+    function updateDetails() {
+      for(const [id, furniture] of details) furniture.visible=tier==="high" || (tier==="medium" && selected===id);
+    }
 
     function fit() {
       if (!element) return;
@@ -132,6 +154,14 @@ export default function IslandRenderer(props: Props) {
         sun.shadow.map = null;
         sun.shadow.mapSize.set(shadowSize, shadowSize);
       }
+      detail.value = tier === "low" ? 0 : tier === "medium" ? 1 : 2;
+      glass.opacity = tier === "low" ? .13 : tier === "medium" ? .16 : .19;
+      glass.envMapIntensity = tier === "low" ? .78 : tier === "medium" ? 1.45 : 1.65;
+      if (borderSpill) borderSpill.visible = tier !== "low";
+      spillMat.uniforms.intensity.value = tier === "high" ? .52 : .35;
+      updateDetails();
+      groundCover.count = tier === "low" ? Math.floor(groundCover.instanceMatrix.count*.56) : groundCover.instanceMatrix.count;
+      ocean.setQuality(detail.value);
       canvas.dataset.quality = tier;
       renderer.setSize(width, height, false);
       controls.fit(width, height);
@@ -148,6 +178,10 @@ export default function IslandRenderer(props: Props) {
       const elapsed = Math.min((now - previous) / 1000, .08);
       previous = now;
       if (document.hidden || !active) { lastStill = false; return; }
+      if (materialsDirty) {
+        materialsDirty = false;
+        dirty = true;
+      }
       const nextTier = quality();
       if (nextTier !== tier) { tier = nextTier; fit(); }
       const still = (reduceMotion.matches || current.current.paused) && !transition;
@@ -155,12 +189,8 @@ export default function IslandRenderer(props: Props) {
       if (!still && !reduceMotion.matches && !current.current.paused) water += elapsed;
       if (tier === "low" && !dirty && !transition && now - lastDraw < 31) return;
       lastDraw = now;
-      waterTime.value = water;
-      if (sailboat) {
-        sailboat.position.x = 18.9 + Math.sin(water * .09) * 1.3;
-        sailboat.position.y = -2.66 + Math.sin(water * 1.3) * .052;
-        sailboat.rotation.z = Math.sin(water * .93) * .06;
-      }
+      ocean.time.value = water;
+      if (sailboat) ocean.updateBoat(sailboat, water);
       controls.tick(now, elapsed);
       controls.camera.updateMatrixWorld();
       for (const item of destinations) {
@@ -189,6 +219,7 @@ export default function IslandRenderer(props: Props) {
     }
     function move(id: DestinationId | null, done?: () => void) {
       selected = id;
+      updateDetails();
       show(id);
       transition = 1;
       controls.move(performance.now(), destinations.find(item => item.id === id) ?? null, id ? paths.get(id) : undefined, reduceMotion.matches, () => {

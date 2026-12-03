@@ -25,8 +25,15 @@ const models = [
   ["mid_century_lounge_chair", "lounge-chair", .3, 384, false],
   ["outdoor_table_chair_set_01", "cafe-furniture", .28, 384, false],
   ["potted_plant_02", "potted-plant", .12, 384, true],
+  ["Camera_01", "rangefinder", .16, 256, false],
+  ["sofa_02", "residence-sofa", .48, 512, false],
 ];
-for (const [name, filename, ratio, textureSize, alpha] of models) {
+const requested = process.argv.slice(3);
+if (requested.some(name => !models.some(([, filename]) => filename === name))) {
+  throw new Error("Unknown island model in the requested output names.");
+}
+const selected = requested.length ? models.filter(([, filename]) => requested.includes(filename)) : models;
+for (const [name, filename, ratio, textureSize, alpha] of selected) {
   const folder = path.join(source, name);
   const doc = await io.read(path.join(folder, name + ".gltf"));
   const root = doc.getRoot();
@@ -35,6 +42,9 @@ for (const [name, filename, ratio, textureSize, alpha] of models) {
       if (node.getName().endsWith("_f_LOD0") || node.getName().endsWith("_g_LOD0")) node.setTranslation([0, 0, 0]);
       else node.dispose();
     }
+  }
+  if (name === "Camera_01") {
+    for (const node of root.listNodes()) if (node.getName().endsWith("_strap")) node.dispose();
   }
   if (alpha) {
     const mask = await readFile(path.join(folder, "alpha.png"));

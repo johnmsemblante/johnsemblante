@@ -17,12 +17,12 @@ import "./island.css";
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
 const anchors = {
-  home: [[49.78, 58.5], [49.78, 52.45]],
-  work: [[24.41, 44.47], [24.41, 48.4]],
-  about: [[49.48, 31.18], [49.48, 44.57]],
-  ventures: [[75.42, 44.82], [75.42, 48.5]],
-  blog: [[23.65, 69.61], [23.65, 55.66]],
-  contact: [[74.45, 70.27], [74.45, 55.85]],
+  home: [[49.79, 57.2], [49.78, 52.08]],
+  work: [[24.4, 43.79], [24.41, 48.2]],
+  about: [[49.46, 31.55], [49.48, 44.68]],
+  ventures: [[75.41, 44.37], [75.42, 48.38]],
+  blog: [[23.68, 67.73], [23.65, 55.11]],
+  contact: [[74.48, 68.21], [74.45, 55.26]],
 };
 
 class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -56,6 +56,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   const resetButton = useRef<HTMLButtonElement>(null);
   const links = useRef(new Map<DestinationId, HTMLAnchorElement>());
   const focus = useRef<HTMLElement | null>(null);
+  const pendingFocus = useRef<HTMLElement | null>(null);
   const watchdog = useRef<ReturnType<typeof setTimeout>>(null);
 
   useEffect(() => {
@@ -79,6 +80,15 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   useEffect(() => {
     if (arrived && selected && !dialog.current?.open) dialog.current?.showModal();
   }, [arrived, selected]);
+  useEffect(() => {
+    if (selected || !pendingFocus.current) return;
+    const frame = requestAnimationFrame(() => {
+      if (selectedRef.current) return;
+      pendingFocus.current?.focus({ preventScroll: true });
+      pendingFocus.current = null;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selected]);
 
   const project = useCallback((id: DestinationId, x: number, y: number) => {
     const link = links.current.get(id);
@@ -90,8 +100,8 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   }, []);
 
   const reset = useCallback(() => {
+    if (selectedRef.current) pendingFocus.current = focus.current;
     dialog.current?.close();
-    const restore = selectedRef.current ? focus.current : null;
     selectedRef.current = null;
     setSelected(null);
     setArrived(false);
@@ -100,11 +110,11 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
       returning.current = true;
       renderer.travel(null, () => { returning.current = false; });
     }
-    if (restore) requestAnimationFrame(() => { if (!selectedRef.current) restore.focus({ preventScroll: true }); });
   }, []);
   const select = useCallback((id: DestinationId) => {
     if (id === "home" && selectedRef.current) { reset(); return; }
     if (id === selectedRef.current) return;
+    pendingFocus.current = null;
     if (!selectedRef.current) focus.current = links.current.get(id) ?? resetButton.current;
     else focus.current = links.current.get(id) ?? focus.current;
     returning.current = false;

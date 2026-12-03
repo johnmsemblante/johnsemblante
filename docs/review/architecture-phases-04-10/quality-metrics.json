@@ -1,0 +1,87 @@
+[
+  {
+    "name": "desktop",
+    "width": 1258,
+    "height": 786,
+    "dpr": 1,
+    "mobile": false,
+    "quality": "medium",
+    "frames": 105,
+    "duration": 1752.800000011921,
+    "medianMs": 16.69999998807907,
+    "steady": {
+      "draws": 401,
+      "triangles": 586837,
+      "elapsed": 1742.9000000059605
+    },
+    "pausedFrames": 0
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "mobile": true,
+    "quality": "low",
+    "frames": 52,
+    "duration": 1750.7000000178814,
+    "medianMs": 33.400000005960464,
+    "steady": {
+      "draws": 399,
+      "triangles": 582945,
+      "elapsed": 1729.1000000238419
+    },
+    "pausedFrames": 0
+  },
+  {
+    "name": "tablet",
+    "width": 861,
+    "height": 1148,
+    "dpr": 2,
+    "mobile": true,
+    "quality": "medium",
+    "frames": 106,
+    "duration": 1754.5,
+    "medianMs": 16.600000023841858,
+    "steady": {
+      "draws": 401,
+      "triangles": 586837,
+      "elapsed": 1754.199999988079
+    },
+    "pausedFrames": 0
+  },
+  {
+    "name": "large-display",
+    "width": 1758,
+    "height": 989,
+    "dpr": 2,
+    "mobile": false,
+    "quality": "high",
+    "frames": 106,
+    "duration": 1761.300000011921,
+    "medianMs": 16.69999998807907,
+    "steady": {
+      "draws": 445,
+      "triangles": 589133,
+      "elapsed": 1760.9000000059605
+    },
+    "pausedFrames": 0
+  },
+  {
+    "name": "laptop",
+    "width": 874,
+    "height": 491,
+    "dpr": 1,
+    "mobile": false,
+    "quality": "low",
+    "frames": 53,
+    "duration": 1751.5,
+    "medianMs": 33.400000005960464,
+    "steady": {
+      "draws": 405,
+      "triangles": 583425,
+      "elapsed": 1751.300000011921
+    },
+    "pausedFrames": 0
+  }
+]

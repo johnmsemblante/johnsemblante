@@ -5,6 +5,14 @@ export function material(color: string, roughness = .8, metalness = 0) {
   return new T.MeshStandardMaterial({ color, roughness, metalness });
 }
 
+export function architecturalMap(name: "arch-stone" | "arch-asphalt" | "arch-teak", ready: () => void) {
+  const texture = new T.TextureLoader().load("/images/interactive-world/" + name + ".webp", ready);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 export function randomSequence(seed: number) {
   return () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -48,10 +56,12 @@ export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, finish: T.M
 
 const boxes = new Map<string, T.BufferGeometry>();
 export function box(parent: T.Object3D, finish: T.Material, width: number, height: number, depth: number, x: number, y: number, z: number, bevel = .035) {
-  const key = [width, height, depth, bevel].join(",");
+  const radius = Math.min(bevel, width / 2, height / 2, depth / 2);
+  const corner = radius >= .021 ? radius : 0;
+  const key = [width, height, depth, corner].join(",");
   let geometry = boxes.get(key);
   if (!geometry) {
-    geometry = bevel ? new RoundedBoxGeometry(width, height, depth, 1, Math.min(bevel, height / 2)) : new T.BoxGeometry(width, height, depth);
+    geometry = corner ? new RoundedBoxGeometry(width, height, depth, 1, corner) : new T.BoxGeometry(width, height, depth);
     boxes.set(key, geometry);
   }
   return mesh(parent, geometry, finish, x, y, z);
@@ -67,7 +77,7 @@ export function signTexture(text: string, ink: string) {
   canvas.width = 512;
   canvas.height = 64;
   const ctx = canvas.getContext("2d")!;
-  ctx.font = '600 28px system-ui';
+  ctx.font = '700 45px system-ui';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = ink;
