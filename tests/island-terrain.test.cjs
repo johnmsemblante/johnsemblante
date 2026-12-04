@@ -17,6 +17,35 @@ function load(name) {
   return exports;
 }
 
+test("island arrivals fit portrait screens and remain above terrain along their approach", () => {
+  const { IslandCamera } = load("camera");
+  const { destinations } = load("destinations");
+  const { groundHeight, lotElevation } = load("ground");
+  const { roadRoutes } = load("streets");
+  const routes = roadRoutes();
+  const controls = new IslandCamera();
+  const viewWidth = () => (controls.camera.right - controls.camera.left) / controls.camera.zoom;
+  for (const destination of destinations) {
+    controls.fit(1440, 900);
+    controls.move(0, null, undefined, true);
+    controls.move(0, destination, routes[destination.id], false);
+    for (let time = 0; time <= 1350; time += 25) {
+      controls.tick(time, .025);
+      const { x, y, z } = controls.camera.position;
+      assert.ok(y - groundHeight(x, z) > 3, destination.id);
+      for (const lot of destinations) {
+        if (Math.hypot(x - lot.x, z - lot.z) < 6) {
+          assert.ok(y > lotElevation(lot) + 4.5, `${destination.id} flight over ${lot.id}`);
+        }
+      }
+    }
+    controls.fit(390, 844);
+    assert.ok(viewWidth() >= (destination.id === "home" ? 12.5 : 8) - .0001, destination.id);
+    controls.move(1400, null, undefined, true);
+    assert.equal(controls.camera.zoom, 1);
+  }
+});
+
 test("the terrain height sampler agrees with the cap mesh and foundation levels", () => {
   const { destinations } = load("destinations");
   const { coastline, groundHeight, lotElevation, terrainSectors, waterLevel } = load("ground");
@@ -50,8 +79,8 @@ test("the terrain height sampler agrees with the cap mesh and foundation levels"
 
 test("each road reaches its destination threshold and its ribbon follows the sampled grade", () => {
   const { destinations } = load("destinations");
-  const { groundHeight } = load("ground");
-  const { ribbon, roadRoutes, plaza } = load("streets");
+  const { groundHeight, shoreDistance } = load("ground");
+  const { ribbon, roadRoutes, plaza, footpath } = load("streets");
   const routes = roadRoutes();
   const ray = new T.Raycaster();
   const finish = new T.MeshBasicMaterial({ side: T.DoubleSide });
@@ -80,5 +109,9 @@ test("each road reaches its destination threshold and its ribbon follows the sam
   }
   const aboutStart = routes.about.getPoint(0);
   assert.ok(routes.work.getPoints(80).some(point => point.distanceTo(aboutStart) < .04));
+  for (const point of footpath.getSpacedPoints(80)) {
+    assert.ok(shoreDistance(point.x, point.z) < -.04, "the approach stays inside the grassy cap");
+  }
+  assert.ok(footpath.getSpacedPoints(80).some(point => Math.hypot(point.x, point.z - plaza.z) < plaza.radius));
   finish.dispose();
 });

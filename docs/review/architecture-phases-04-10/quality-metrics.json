@@ -1,86 +1,111 @@
 [
   {
     "name": "desktop",
-    "width": 1258,
-    "height": 786,
-    "dpr": 1,
-    "mobile": false,
-    "quality": "medium",
-    "frames": 105,
-    "duration": 1752.800000011921,
-    "medianMs": 16.69999998807907,
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "canvas": {
+      "quality": "medium",
+      "width": 1258,
+      "height": 786
+    },
+    "frames": 106,
+    "duration": 1754.8999999999069,
+    "medianMs": 16.699999999720603,
     "steady": {
-      "draws": 401,
-      "triangles": 586837,
-      "elapsed": 1742.9000000059605
+      "draws": 390,
+      "triangles": 592773,
+      "elapsed": 1754.6000000000931
     },
     "pausedFrames": 0
   },
   {
     "name": "phone",
-    "width": 390,
-    "height": 844,
-    "dpr": 1,
-    "mobile": true,
-    "quality": "low",
-    "frames": 52,
-    "duration": 1750.7000000178814,
-    "medianMs": 33.400000005960464,
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "canvas": {
+      "quality": "low",
+      "width": 390,
+      "height": 844
+    },
+    "frames": 53,
+    "duration": 1752,
+    "medianMs": 33.299999999813735,
     "steady": {
-      "draws": 399,
-      "triangles": 582945,
-      "elapsed": 1729.1000000238419
+      "draws": 388,
+      "triangles": 588869,
+      "elapsed": 1740.9000000003725
     },
     "pausedFrames": 0
   },
   {
     "name": "tablet",
-    "width": 861,
-    "height": 1148,
-    "dpr": 2,
-    "mobile": true,
-    "quality": "medium",
+    "viewport": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 2
+    },
+    "canvas": {
+      "quality": "medium",
+      "width": 861,
+      "height": 1148
+    },
     "frames": 106,
-    "duration": 1754.5,
-    "medianMs": 16.600000023841858,
+    "duration": 1759,
+    "medianMs": 16.600000000093132,
     "steady": {
-      "draws": 401,
-      "triangles": 586837,
-      "elapsed": 1754.199999988079
+      "draws": 390,
+      "triangles": 592773,
+      "elapsed": 1758.7999999998137
     },
     "pausedFrames": 0
   },
   {
     "name": "large-display",
-    "width": 1758,
-    "height": 989,
-    "dpr": 2,
-    "mobile": false,
-    "quality": "high",
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "dpr": 2
+    },
+    "canvas": {
+      "quality": "high",
+      "width": 1758,
+      "height": 989
+    },
     "frames": 106,
-    "duration": 1761.300000011921,
-    "medianMs": 16.69999998807907,
+    "duration": 1755.6000000000931,
+    "medianMs": 16.600000000093132,
     "steady": {
-      "draws": 445,
-      "triangles": 589133,
-      "elapsed": 1760.9000000059605
+      "draws": 434,
+      "triangles": 595069,
+      "elapsed": 1755.2999999998137
     },
     "pausedFrames": 0
   },
   {
     "name": "laptop",
-    "width": 874,
-    "height": 491,
-    "dpr": 1,
-    "mobile": false,
-    "quality": "low",
+    "viewport": {
+      "width": 1366,
+      "height": 768,
+      "dpr": 1
+    },
+    "canvas": {
+      "quality": "low",
+      "width": 874,
+      "height": 491
+    },
     "frames": 53,
-    "duration": 1751.5,
-    "medianMs": 33.400000005960464,
+    "duration": 1751.5999999996275,
+    "medianMs": 33.3000000002794,
     "steady": {
-      "draws": 405,
-      "triangles": 583425,
-      "elapsed": 1751.300000011921
+      "draws": 394,
+      "triangles": 589349,
+      "elapsed": 1743.5
     },
     "pausedFrames": 0
   }

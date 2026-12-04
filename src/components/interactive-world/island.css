@@ -100,6 +100,13 @@
   .island-copyright { grid-column: 1 / -1; grid-row: 3; }
   .island-dialog { margin: auto; }
 }
+@media (max-width: 374px) {
+  .island-label:is([data-destination="work"], [data-destination="blog"]) { margin-left: -12px; }
+  .island-label:is([data-destination="ventures"], [data-destination="contact"]) { margin-left: 12px; }
+  .island-label:is([data-destination="about"], [data-destination="work"], [data-destination="ventures"]) { margin-top: -7px; }
+  .island-label:is([data-destination="blog"], [data-destination="contact"]) { margin-top: 7px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .island-label, .island-renderer { transition: none; }
   .island-dialog[open] { animation: none; }

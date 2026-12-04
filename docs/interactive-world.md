@@ -27,8 +27,14 @@ Review [Phase 01 captures and measurements](review/water-phase-01/README.md) whe
 
 `ground.ts` defines the shoreline, lot grades, waterfall beds and shared terrain samples. `landform.ts` uses the same vertices for the cap and cliffs, and applies world-projected grass and geological materials. Roads and the existing models continue using shared heights and placement. Changes to cliff geometry automatically rebuild the Phase 01 waterline mask. See the [terrain comparison and measurements](review/terrain-phases-02-03/README.md) for local QA and asset sources.
 
-## Phases 04?10 architecture and streets
+## Phases 04 to 10 architecture and streets
 
 `streets.ts` defines the branches, the frontage path and the plaza geometry. The street ribbons sample `groundHeight` at every cross-section and reuse the curves for curbs, trim, dashes and camera travel. The rear About branch joins the Work approach. The concentric plaza paving covers the road caps and connects the HQ steps with the frontage path. When editing a spline, run the terrain and road tests, then check road clearances and property entrances from each destination.
 
 `buildings.ts` contains the six local architectural designs. It shares finishes and fixtures, batches opaque parts, and keeps transparent glass and click volumes separate. Low keeps the rooms and street silhouettes and omits secondary dressing and road-edge glow. Medium uses extra dressing for the selected building. High shows all secondary dressing and stronger glass reflections and border glow. The rangefinder and sofa replace equivalent local furniture when their compressed GLBs finish loading. See the [architecture review](review/architecture-phases-04-10/README.md) for visual comparisons, asset credits and measured cost.
+
+See the [visual quality audit and implementation guide](interactive-world-visual-quality-guide.md) for the proposed HQ pilot, asset workflow and review criteria for the next pass.
+
+The [phased enhancement plan](interactive-world-enhancement-plan.md) uses the single-pole signage mockup as the visual target and lists the review checks for each stage.
+
+The [Phase 1 camera review](review/island-camera-phase-01/README.md) compares the earlier and current views. Home frames the entrance with the plaza, and arrival shots preserve enough width for the featured building on portrait phones. Refresh both posters and their label anchors together after editing the camera.

@@ -2,9 +2,9 @@
   "browser": "Headless Edge",
   "metrics": {
     "desktop": {
-      "readyMs": 4686,
-      "draws": 401,
-      "triangles": 586837,
+      "readyMs": 4474,
+      "draws": 390,
+      "triangles": 592773,
       "width": 1258,
       "height": 786,
       "quality": "medium",
@@ -36,9 +36,9 @@
       }
     },
     "mobile": {
-      "readyMs": 1330,
-      "draws": 399,
-      "triangles": 582945,
+      "readyMs": 1305,
+      "draws": 388,
+      "triangles": 588869,
       "width": 390,
       "height": 844,
       "quality": "low",

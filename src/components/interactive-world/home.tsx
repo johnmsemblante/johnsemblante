@@ -17,12 +17,12 @@ import "./island.css";
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
 const anchors = {
-  home: [[49.79, 57.2], [49.78, 52.08]],
-  work: [[24.4, 43.79], [24.41, 48.2]],
-  about: [[49.46, 31.55], [49.48, 44.68]],
-  ventures: [[75.41, 44.37], [75.42, 48.38]],
-  blog: [[23.68, 67.73], [23.65, 55.11]],
-  contact: [[74.48, 68.21], [74.45, 55.26]],
+  home: [[49.21, 55.99], [49.78, 52.11]],
+  work: [[24.77, 43.65], [24.41, 48.23]],
+  about: [[50.51, 33.79], [49.48, 44.71]],
+  ventures: [[75.65, 45.93], [75.42, 48.42]],
+  blog: [[22.3, 63.73], [23.65, 55.13]],
+  contact: [[72.95, 65.81], [74.45, 55.29]],
 };
 
 class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {

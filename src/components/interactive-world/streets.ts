@@ -5,7 +5,10 @@ import { groundHeight } from "./ground";
 import { architecturalMap, material, mesh, randomSequence } from "./geometry";
 
 export const plaza = { x: 0, z: 8.3, radius: 3.28 };
-export const footpath = curve([[-10.05, 8.05], [-7, 10.1], [-3.55, 10.7], [0, 11.55], [3.55, 10.7], [7, 10.1], [9.6, 8.31]]);
+export const footpath = curve([
+  [-12.75, 11.49], [-11.62, 12.03], [-8.48, 11.42], [-5.45, 10.93], [-3.55, 10.7],
+  [0, 11.55], [3.55, 10.7], [5.45, 10.93], [8.24, 11.39], [11.20, 12.02], [12.35, 11.49],
+]);
 const junction = new T.Vector2(-7.05, 2.6);
 
 function curve(points: readonly (readonly [number, number])[]) {
@@ -235,6 +238,9 @@ export function createStreets(root: T.Group, ready: () => void) {
     }
     joined(group,seams,brass);
   }
+  const pickup = curve([[9.16,-3.02],[10.22,-2.94],[11.46,-2.55],[12.18,-2.48]]);
+  base.push(ribbon(pickup,1.17,.086));
+  mesh(group,ribbon(pickup,.97,.108),pathFinish).receiveShadow=true;
   joined(group,base,stone);
   joined(group,road,asphalt);
   joined(group,edges,lightSeat);

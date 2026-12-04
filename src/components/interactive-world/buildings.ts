@@ -61,23 +61,32 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
 }
 type Finishes = ReturnType<typeof finishes>;
 
-function batch(group: T.Group, retired: Set<T.BufferGeometry>) {
+function batch(group: T.Group, sharedGlass: T.Material, retired: Set<T.BufferGeometry>) {
   group.updateMatrixWorld(true);
   const entries = new Map<T.Material, T.Mesh[]>();
   for (const object of group.children) {
-    if (!(object instanceof T.Mesh) || object.material.transparent) continue;
+    if (!(object instanceof T.Mesh) || Array.isArray(object.material)) continue;
+    const finish = object.material;
+    if (finish.transparent && (finish !== sharedGlass || object.renderOrder !== 0)) continue;
     const batch = entries.get(object.material) ?? [];
     batch.push(object);
     entries.set(object.material, batch);
   }
   for (const [finish, objects] of entries) {
+    const shadow = !finish.transparent && !(finish instanceof T.MeshBasicMaterial);
     if (objects.length < 2) {
-      objects[0].castShadow = group.userData.castShadow !== false;
-      objects[0].receiveShadow = true;
+      objects[0].castShadow = shadow && group.userData.castShadow !== false;
+      objects[0].receiveShadow = shadow;
       continue;
     }
     const pieces = objects.map(object => {
-      const geometry = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
+      const geometry = object.geometry.clone();
+      if (!geometry.index) {
+        const count = geometry.getAttribute("position").count;
+        const indices = count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+        for (let vertex = 0; vertex < count; vertex++) indices[vertex] = vertex;
+        geometry.setIndex(new T.BufferAttribute(indices, 1));
+      }
       return geometry.applyMatrix4(object.matrix);
     });
     const combined = mergeGeometries(pieces);
@@ -85,8 +94,8 @@ function batch(group: T.Group, retired: Set<T.BufferGeometry>) {
     if (!combined) continue;
     objects.forEach(object => { group.remove(object); retired.add(object.geometry); });
     const merged = mesh(group, combined, finish);
-    merged.castShadow = group.userData.castShadow !== false;
-    merged.receiveShadow = true;
+    merged.castShadow = shadow && group.userData.castShadow !== false;
+    merged.receiveShadow = shadow;
   }
 }
 
@@ -624,7 +633,7 @@ export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () =>
     group.add(detail);
     details.set(destination.id,detail);
     group.traverse(object => {
-      if(object instanceof T.Group) batch(object,retired);
+      if(object instanceof T.Group) batch(object,f.glass,retired);
     });
     group.position.set(destination.x, lotElevation(destination), destination.z);
     root.add(group);
