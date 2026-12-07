@@ -5,13 +5,13 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mountIslandAssets } from "./asset-models";
-import { lotElevation } from "./ground";
 import { createHorizon } from "./horizon";
 import { IslandCamera } from "./camera";
 import { createBuildings } from "./buildings";
 import { destinations, type DestinationId } from "./destinations";
 import { createWater } from "./water";
 import { createTerrain, landscape } from "./terrain";
+import { createWayfinding } from "./wayfinding";
 
 export type IslandQuality = "auto" | "low" | "medium" | "high";
 
@@ -74,8 +74,9 @@ export default function IslandRenderer(props: Props) {
       materialsDirty = true;
       canvas.dataset.architectureMaps = String(++architectureMaps);
     };
-    const { paths, highlights, cliff, detail, stone, stoneMap, loadSurfaceMaps, borderSpill, spillMat } = createTerrain(root,finishReady);
-    const { hitboxes, buildings, details, glass } = createBuildings(root,stoneMap,finishReady);
+    const { paths, highlights, cliff, detail, stone, stoneMap, loadSurfaceMaps, borderSpill, spillMat, fountainTime } = createTerrain(root,finishReady);
+    const { hitboxes, buildings, details, glass, hqGlass } = createBuildings(root,stoneMap,finishReady);
+    const wayfinding = createWayfinding(root);
     const { shoreRock: beachFallback, offshoreRocks, groundCover } = landscape(root, paths, stone);
     createHorizon(root);
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -141,6 +142,13 @@ export default function IslandRenderer(props: Props) {
       for(const [id, furniture] of details) furniture.visible=tier==="high" || (tier==="medium" && selected===id);
     }
 
+    function updateWayfinding() {
+      const visible = width >= 700 || selected !== null;
+      if (wayfinding.group.visible === visible) return;
+      wayfinding.group.visible = visible;
+      invalidate();
+    }
+
     function fit() {
       if (!element) return;
       width = Math.max(1, element.clientWidth);
@@ -157,9 +165,12 @@ export default function IslandRenderer(props: Props) {
       detail.value = tier === "low" ? 0 : tier === "medium" ? 1 : 2;
       glass.opacity = tier === "low" ? .13 : tier === "medium" ? .16 : .19;
       glass.envMapIntensity = tier === "low" ? .78 : tier === "medium" ? 1.45 : 1.65;
+      hqGlass.opacity = tier === "low" ? .13 : tier === "medium" ? .18 : .21;
+      hqGlass.envMapIntensity = glass.envMapIntensity;
       if (borderSpill) borderSpill.visible = tier !== "low";
       spillMat.uniforms.intensity.value = tier === "high" ? .52 : .35;
       updateDetails();
+      updateWayfinding();
       groundCover.count = tier === "low" ? Math.floor(groundCover.instanceMatrix.count*.56) : groundCover.instanceMatrix.count;
       ocean.setQuality(detail.value);
       canvas.dataset.quality = tier;
@@ -190,12 +201,13 @@ export default function IslandRenderer(props: Props) {
       if (tier === "low" && !dirty && !transition && now - lastDraw < 31) return;
       lastDraw = now;
       ocean.time.value = water;
+      fountainTime.value = water;
       if (sailboat) ocean.updateBoat(sailboat, water);
       controls.tick(now, elapsed);
       controls.camera.updateMatrixWorld();
-      for (const item of destinations) {
-        anchor.set(item.x, lotElevation(item) + .31, item.z + (item.id === "home" ? 4.82 : 3.39)).project(controls.camera);
-        current.current.project(item.id, (anchor.x + 1) * 50, (1 - anchor.y) * 50);
+      for (const [id, point] of wayfinding.anchors) {
+        anchor.copy(point).project(controls.camera);
+        current.current.project(id, (anchor.x + 1) * 50, (1 - anchor.y) * 50);
       }
       renderer.render(scene, controls.camera);
       canvas.dataset.drawCalls = String(renderer.info.render.calls);
@@ -220,6 +232,7 @@ export default function IslandRenderer(props: Props) {
     function move(id: DestinationId | null, done?: () => void) {
       selected = id;
       updateDetails();
+      updateWayfinding();
       show(id);
       transition = 1;
       controls.move(performance.now(), destinations.find(item => item.id === id) ?? null, id ? paths.get(id) : undefined, reduceMotion.matches, () => {
@@ -233,7 +246,10 @@ export default function IslandRenderer(props: Props) {
       const bounds = canvas.getBoundingClientRect();
       cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
       ray.setFromCamera(cursor, controls.camera);
-      return ray.intersectObjects(hitboxes, false)[0]?.object.userData.destination as DestinationId | undefined;
+      const signHit = wayfinding.group.visible && ray.intersectObjects(wayfinding.hitboxes, false)[0];
+      const buildingHit = ray.intersectObjects(hitboxes, false)[0];
+      const hit = signHit && (!buildingHit || signHit.distance < buildingHit.distance) ? signHit : buildingHit;
+      return hit?.object.userData.destination as DestinationId | undefined;
     }
     function pointer(event: PointerEvent) {
       if (!pointerMotion.matches || event.pointerType !== "mouse" || selected) return;

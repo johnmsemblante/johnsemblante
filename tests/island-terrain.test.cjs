@@ -17,6 +17,59 @@ function load(name) {
   return exports;
 }
 
+test("authored tree sites keep trunks clear of approaches and building lots", () => {
+  const { treeSites } = load("foliage");
+  const { roadRoutes, footpath, plaza } = load("streets");
+  const { foundationDistance, shoreDistance, waterfallBed } = load("ground");
+  const { destinations } = load("destinations");
+  const routes = [...Object.values(roadRoutes()), footpath];
+  const samples = routes.flatMap(route => route.getSpacedPoints(35));
+  const precise = routes.flatMap(route => route.getSpacedPoints(180));
+  const pathDistance = (points,x,z) => points.reduce((nearest,point) => Math.min(nearest, Math.hypot(x-point.x,z-point.z)),Infinity);
+  const plazaDistance = (x,z) => Math.hypot(x-plaza.x,z-plaza.z)-plaza.radius;
+  const sites = treeSites((x,z) => pathDistance(samples,x,z),plazaDistance);
+  assert.deepEqual(new Set(sites.map(site => site[2])), new Set(["spreading", "upright", "flowering"]));
+  assert.ok(sites.length >= 16);
+  for (const [x,z] of sites) {
+    assert.ok(pathDistance(precise,x,z) > 1.42);
+    assert.ok(plazaDistance(x,z) > .62 && shoreDistance(x,z) < -.052 && waterfallBed(x,z) < .2);
+    assert.ok(destinations.every(destination => foundationDistance(destination,x,z) > .38));
+  }
+});
+
+test("both waterfalls follow their inlets and clear the cliff before reaching the ocean", () => {
+  const { waterfallChannels, waterfallBed, groundHeight, waterLevel } = load("ground");
+  const { waterfallPoint, waterfallLip } = load("waterfall-geometry");
+  const { cliffGeometry } = load("landform");
+  const finish = new T.MeshBasicMaterial({ side: T.DoubleSide });
+  const cliff = new T.Mesh(cliffGeometry(),finish);
+  const ray = new T.Raycaster();
+  assert.equal(waterfallChannels.length,2);
+
+  for (const channel of waterfallChannels) {
+    for (const lateral of [-.4,0,.4]) {
+      for (const progress of [.035,.095,.16]) {
+        const point = waterfallPoint(channel,lateral,progress);
+        assert.ok(Math.abs(point.y - groundHeight(point.x,point.z) - .051) < .001);
+        assert.ok(waterfallBed(point.x,point.z) > .15);
+      }
+      let previous = waterfallPoint(channel,lateral,waterfallLip).y;
+      for (const progress of [.32,.47,.63,.78,.94]) {
+        const {x,y,z} = waterfallPoint(channel,lateral,progress);
+        assert.ok(y < previous && y > waterLevel-.08);
+        previous = y;
+        ray.set(new T.Vector3(x+channel.outwardX*4,y,z+channel.outwardZ*4),new T.Vector3(-channel.outwardX,0,-channel.outwardZ));
+        const [wall] = ray.intersectObject(cliff);
+        assert.ok(wall && wall.distance > 4 && wall.distance < 7, "the curtain clears the local cliff face");
+      }
+      const impact = waterfallPoint(channel,lateral,1);
+      assert.ok(Math.abs(impact.y-waterLevel+.08) < .001);
+    }
+  }
+  cliff.geometry.dispose();
+  finish.dispose();
+});
+
 test("island arrivals fit portrait screens and remain above terrain along their approach", () => {
   const { IslandCamera } = load("camera");
   const { destinations } = load("destinations");
@@ -40,7 +93,7 @@ test("island arrivals fit portrait screens and remain above terrain along their 
       }
     }
     controls.fit(390, 844);
-    assert.ok(viewWidth() >= (destination.id === "home" ? 12.5 : 8) - .0001, destination.id);
+    assert.ok(viewWidth() >= (destination.id === "home" ? 12.5 : 10.6) - .0001, destination.id);
     controls.move(1400, null, undefined, true);
     assert.equal(controls.camera.zoom, 1);
   }

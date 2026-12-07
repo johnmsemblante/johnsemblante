@@ -1,10 +1,11 @@
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { destinations, type DestinationId } from "./destinations";
 import { material, randomSequence } from "./geometry";
 
-import { plantTrees, treeSites } from "./foliage";
+import { plantBorders, plantTrees, treeSites } from "./foliage";
 import { addGroundCover, createIslets, createLandform } from "./landform";
-import { coastline, foundationDistance, groundHeight, groundSlope, shoreDistance, waterfallBed } from "./ground";
+import { coastline, foundationDistance, groundHeight, groundSlope, shoreDistance, waterfallBed, waterfallChannels } from "./ground";
 
 import { createStreets, footpath, plaza } from "./streets";
 
@@ -13,18 +14,51 @@ export function createTerrain(root: T.Group, ready: () => void) {
   return { ...land, ...createStreets(root, ready) };
 }
 
+function plazaBenches(root: T.Group) {
+  const slats: T.BufferGeometry[] = [], frame: T.BufferGeometry[] = [];
+  for (let i = 0; i < 4; i++) slats.push(new T.BoxGeometry(1.09, .052, .08).translate(0, .31, -.139 + i * .093));
+  for (let i = 0; i < 3; i++) slats.push(new T.BoxGeometry(1.09, .074, .039)
+    .rotateX(.16).translate(0, .43 + i * .088, .15 + i * .014));
+  for (const x of [-.42, .42]) {
+    for (const z of [-.132, .145]) frame.push(new T.BoxGeometry(.061, .31, .06).translate(x,.141,z));
+    frame.push(new T.BoxGeometry(.058, .37, .052).rotateX(.16).translate(x,.428,.163));
+    frame.push(new T.BoxGeometry(.069, .05, .37).translate(x,.28,.009));
+  }
+  const positions = [.16, .32, .68, .84];
+  const timber = new T.InstancedMesh(mergeGeometries(slats)!, material("#a26a43", .64), positions.length);
+  const iron = new T.InstancedMesh(mergeGeometries(frame)!, material("#3d4541", .58, .34), positions.length);
+  for (const geometry of [...slats, ...frame]) geometry.dispose();
+  const transform = new T.Object3D();
+  positions.forEach((value,index) => {
+    const point = footpath.getPointAt(value), tangent = footpath.getTangentAt(value);
+    const x = point.x - tangent.z * .72, z = point.z + tangent.x * .72;
+    transform.position.set(x,groundHeight(x,z) + .022,z);
+    transform.rotation.y = Math.atan2(-tangent.z,tangent.x);
+    transform.updateMatrix();
+    timber.setMatrixAt(index,transform.matrix);
+    iron.setMatrixAt(index,transform.matrix);
+  });
+  timber.castShadow = iron.castShadow = true;
+  timber.receiveShadow = iron.receiveShadow = true;
+  root.add(timber,iron);
+}
+
 export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomCurve3>, stone:T.MeshStandardMaterial) {
   const random = randomSequence(163);
   const roadSamples = [...paths.values()].concat(footpath).flatMap(path => path.getSpacedPoints(35));
+  const pathDistance = (x: number,z: number) => roadSamples.reduce((nearest,road) => Math.min(nearest,Math.hypot(x-road.x,z-road.z)),Infinity);
+  const plazaDistance = (x: number,z: number) => Math.hypot(x - plaza.x,z - plaza.z) - plaza.radius;
   const points = Array.from({ length: 330 }, () => new T.Vector3((random() - .5) * 40, 0, (random() - .5) * 30))
     .filter(p => shoreDistance(p.x, p.z) < -.05
       && destinations.every(d => Math.abs(p.x - d.x) > (d.id === "home" ? 5.7 : 4.2) || Math.abs(p.z - d.z) > 3.25)
-      && roadSamples.every(road => road.distanceTo(p) > 1.18)
-      && Math.hypot(p.x, p.z - plaza.z) > plaza.radius + .2);
+      && pathDistance(p.x,p.z) > 1.18 && plazaDistance(p.x,p.z) > .2);
   const object = new T.Object3D();
-  plantTrees(root,treeSites().filter(p=>Math.hypot(p.x, p.z - plaza.z) > plaza.radius + .25
-    && roadSamples.every(road => Math.hypot(p.x-road.x,p.z-road.z) > 1.06) && groundSlope(p.x,p.z)<.62 && shoreDistance(p.x,p.z)<-.044 && waterfallBed(p.x,p.z)<.2));
-  const rockPoints = points.filter((p, i) => i % 5 === 0 || Math.hypot(p.x / 19.2, p.z / 15) > .94);
+  plantTrees(root,treeSites(pathDistance,plazaDistance));
+  plantBorders(root,(x,z) => plazaDistance(x,z) > .34 && pathDistance(x,z) > 1.06
+    && shoreDistance(x,z) < -.038 && waterfallBed(x,z) < .20
+    && destinations.every(destination => foundationDistance(destination,x,z) > .12));
+  plazaBenches(root);
+  const rockPoints = points.filter((p, i) => waterfallBed(p.x,p.z) < .22 && (i % 5 === 0 || Math.hypot(p.x / 19.2, p.z / 15) > .94));
   const rocks = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), material("#777e62"), rockPoints.length);
   rockPoints.forEach((p, i) => {
     object.position.set(p.x, groundHeight(p.x, p.z), p.z);
@@ -35,40 +69,6 @@ export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomC
     rocks.setColorAt(i,new T.Color().setScalar(.68+random()*.30));
   });
   root.add(rocks);
-  const beds = new T.InstancedMesh(new T.SphereGeometry(1, 10, 6), material("#ffffff"), 24);
-  for (let i = 0; i < 24; i++) {
-    const angle = i / 24 * Math.PI * 2;
-    const radius = i % 2 ? 5.86 : 6.05;
-    const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius + .1;
-    object.position.set(x, groundHeight(x, z) + .22, z);
-    object.scale.set(.36, .27, .37);
-    object.rotation.set(0, i, 0);
-    object.updateMatrix();
-    const inRoad = Math.hypot(x, z - plaza.z) < plaza.radius + .2 || roadSamples.some(road => Math.hypot(road.x-x, road.z-z) < 1.12);
-    if (inRoad) { object.scale.setScalar(0); object.updateMatrix(); }
-    beds.setMatrixAt(i, object.matrix);
-    beds.setColorAt(i, new T.Color(i % 5 === 0 ? "#cc838e" : "#63874f"));
-  }
-  beds.castShadow = true;
-  root.add(beds);
-  const seat = new T.InstancedMesh(new T.BoxGeometry(.84, .067, .31), material("#97633e"), 6);
-  const legs = new T.InstancedMesh(new T.BoxGeometry(.08, .27, .28), material("#525d58"), 6);
-  for (let i = 0; i < 3; i++) {
-    const point = footpath.getPointAt(.22 + i * .29);
-    for (let j = 0; j < 2; j++) {
-      object.rotation.set(0, 0, j * .12);
-      object.scale.set(1, 1, 1);
-      object.position.set(point.x, groundHeight(point.x, point.z + .55) + .27 + j * .23, point.z + .55 + j * .14);
-      if (j) object.rotation.x = Math.PI * .45;
-      object.updateMatrix();
-      seat.setMatrixAt(i * 2 + j, object.matrix);
-      object.rotation.set(0, 0, 0);
-      object.position.set(point.x + (j - .5) * .63, groundHeight(point.x, point.z + .56) + .15, point.z + .56);
-      object.updateMatrix();
-      legs.setMatrixAt(i * 2 + j, object.matrix);
-    }
-  }
-  root.add(seat, legs);
   const shoreGeometry = new T.IcosahedronGeometry(1, 1);
   const rockVertices = shoreGeometry.attributes.position;
   for (let i = 0; i < rockVertices.count; i++) {
@@ -84,7 +84,16 @@ export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomC
     [3.7,-9.82,1.24],[4.95,-9.73,1.2],[5.93,-9.40,.71],
     [-9.5,10.26,.65], [9.4,10.28,.88],
   ];
-  const ledges = new T.InstancedMesh(shoreGeometry,stone,shoulders.length);
+  const banks = waterfallChannels.flatMap(channel => [-1,1].flatMap(side => [.38,.92,1.41].map((inset,index) => {
+    const lateral = side * channel.width * (.53 + index*.076);
+    return {
+      x: channel.x - channel.outwardX*inset + channel.acrossX*lateral,
+      z: channel.z - channel.outwardZ*inset + channel.acrossZ*lateral,
+      width: [.35,.29,.20][index],
+      heading: Math.atan2(channel.outwardX,channel.outwardZ),
+    };
+  })));
+  const ledges = new T.InstancedMesh(shoreGeometry,stone,shoulders.length+banks.length);
   shoulders.forEach(([x,z,width],i)=>{
     object.position.set(x,groundHeight(x,z)-.17,z);
     object.scale.set(width,.44+width*.19,width*.61);
@@ -92,6 +101,14 @@ export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomC
     object.updateMatrix();
     ledges.setMatrixAt(i,object.matrix);
     ledges.setColorAt(i,new T.Color(i%2?"#958b78":"#9b998a"));
+  });
+  banks.forEach(({x,z,width,heading},i) => {
+    object.position.set(x, groundHeight(x,z)-.047, z);
+    object.scale.set(width*.69,width*.57,width);
+    object.rotation.set(.16*Math.sin(i),heading+.21*Math.cos(i),.18*Math.cos(i));
+    object.updateMatrix();
+    ledges.setMatrixAt(shoulders.length+i,object.matrix);
+    ledges.setColorAt(shoulders.length+i,new T.Color(i%3===0 ? "#b0a393" : "#8f9287"));
   });
   ledges.receiveShadow=true;
   root.add(ledges);

@@ -43,8 +43,8 @@ export class IslandCamera {
 
   private destinationHeight() {
     if (!this.atDestination) return 2 * this.fitted;
-    // Keep the building in-frame when the visitor arrives on a portrait screen.
-    const width = this.atDestination.id === "home" ? 12.5 : 8;
+    // Keep the building and its offset sign in-frame on portrait screens.
+    const width = this.atDestination.id === "home" ? 12.5 : 10.6;
     return Math.max(12, width / this.aspect);
   }
 

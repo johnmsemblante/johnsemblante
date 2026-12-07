@@ -1,7 +1,8 @@
 import * as T from "three";
-import { coastline, groundHeight, waterfallSites, waterLevel } from "./ground";
+import { waterfallChannels, waterLevel } from "./ground";
 import { mesh, randomSequence } from "./geometry";
 import { coastFieldExtent, coastFieldRange, createCoastField } from "./water-coast";
+import { waterfallLip, waterfallPoint } from "./waterfall-geometry";
 
 const palette = {
   shallows: "#42cad2", lagoon: "#1dabc1", openSea: "#117eaf", deep: "#0d5892",
@@ -56,9 +57,13 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
   const time = { value: 0 }, tier = { value: 1 };
   const ripples = { value: rippleTexture() };
   const boat = { value: new T.Vector4(0, 0, 0, 0) };
+  const falls = waterfallChannels.map(channel => {
+    const {x,z} = waterfallPoint(channel,0,1);
+    return new T.Vector4(x,z,channel.outwardX,channel.outwardZ);
+  });
   const colorUniforms = Object.fromEntries(Object.entries(palette).map(([key,color]) => [key,{ value: new T.Color(color) }]));
   const ocean = new T.ShaderMaterial({
-    uniforms: { ...colorUniforms, time, tier, ripples, boat, coast: { value: coast.texture },
+    uniforms: { ...colorUniforms, time, tier, ripples, boat, falls: { value: falls }, coast: { value: coast.texture },
       sunDirection: { value: sun.position.clone().sub(sun.target.position).normalize() }, sunTint: { value: sun.color } },
     vertexShader: `
       uniform float time;
@@ -75,8 +80,23 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
       uniform vec3 shallows, lagoon, openSea, deep, horizon, zenith, cloud, foam, trough, sunDirection, sunTint;
       uniform sampler2D ripples, coast;
       uniform vec4 boat;
+      uniform vec4 falls[${waterfallChannels.length}];
       varying vec3 world;
       ${waves}
+
+      float plungeFoam(vec2 p, vec4 impact, float width, vec2 noise) {
+        vec2 offset = p - impact.xy;
+        if(dot(offset,offset)>15.0) return 0.;
+        vec2 direction = impact.zw;
+        vec2 uv = vec2(dot(offset,vec2(-direction.y,direction.x)) / width, dot(offset,direction) * .76);
+        float radius = length(uv * vec2(.94,1.03));
+        float ragged = radius + (noise.r-.5)*.32;
+        float aerated = (1.-smoothstep(.10,.68,ragged))*smoothstep(.13,.60,noise.g);
+        float waves = 1.-smoothstep(.032,.133,abs(fract(ragged*1.85-time*.60)-.50));
+        float forward = smoothstep(-.49,.08,uv.y);
+        float spread = (1.-smoothstep(.45,1.94,radius)) * forward;
+        return aerated*.97 + waves*spread*smoothstep(.18,.70,noise.g)*.64;
+      }
 
       void main() {
         vec2 p = world.xz;
@@ -131,6 +151,8 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         float lace = smoothstep(.58,.8,fine.r*.61+coarse.g*.39)*(1.-smoothstep(.46,1.65,shore));
         float rockFoam = (1.-smoothstep(.08,.47,rock)) * smoothstep(.33,.67,coarse.r*.55+fine.b*.45);
         float surf = max(rockFoam*.72,contact*.8+breaker*broken*.57+lace*.25);
+        vec2 churn = mix(coarse.rg, fine.gr, .76);
+        ${waterfallChannels.map(({width},i) => `surf = max(surf, plungeFoam(p, falls[${i}], ${(width*1.10).toFixed(3)}, churn));`).join("\n")}
         vec2 fromBoat = p-boat.xy;
         vec2 forward = vec2(sin(boat.z),cos(boat.z));
         float aft = -dot(fromBoat,forward);
@@ -184,82 +206,42 @@ function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<numb
       void main(){
         vec2 uv = uvSurface;
         float fallProgress = 1.-uv.y;
-        float travel = sqrt(max(.01,fallProgress));
-        float flow = travel*.19-time*.15;
+        float drop = clamp((fallProgress - ${waterfallLip.toFixed(2)}) / ${(1-waterfallLip).toFixed(2)},0.,1.);
+        float travel = mix(fallProgress*.85, .17 + sqrt(max(.001,drop))*.76, step(${waterfallLip.toFixed(2)}, fallProgress));
+        float flow = travel*.235-time*.149;
         vec2 flowUv = vec2(uv.x*.117+world.x*.031,flow);
         vec3 noise = texture2D(ripples, flowUv).rgb;
         float secondary = texture2D(ripples,vec2(uv.x*.151+world.z*.02,flow*.64+time*.041)).g;
-        float filaments = texture2D(ripples,vec2(uv.x*.224+world.x*.016,.26+flow*.13)).b;
+        float filaments = tier > .5 ? texture2D(ripples,vec2(uv.x*.224+world.x*.016,.26+flow*.13)).b : noise.g;
         float ribbons = smoothstep(.22,.79,noise.r*.42+secondary*.25+filaments*.33);
         float edge = min(uv.x,1.-uv.x);
         float feather = smoothstep(.015,.16,edge+(noise.b-.52)*.095);
-        float impact = smoothstep(.68,.995,fallProgress);
-        float crest = smoothstep(.72,1.,uv.y);
-        vec3 color = mix(pool,foam,.19+ribbons*.59+impact*.17);
-        float alpha = feather * (.63+ribbons*.27+impact*.07)*mix(1.,.75,crest);
+        float impact = smoothstep(.65,1.,drop);
+        float crest = 1.-smoothstep(.08,.31,fallProgress);
+        float feed = smoothstep(.0,.115,fallProgress);
+        float strands = smoothstep(.32,.73,noise.g*.54+filaments*.46);
+        vec3 color = mix(pool,foam,.22+ribbons*.48+impact*.19+crest*.08);
+        float alpha = feather * (.43+ribbons*.33+strands*.17+impact*.06)*mix(1.,.72,crest)*feed;
         gl_FragColor = vec4(color,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
     `,
   });
-  const splash = new T.ShaderMaterial({
-    uniforms: { time, tier, ripples, foam },
-    transparent: true, depthWrite: false,
-    vertexShader: worldVertex,
-    fragmentShader: `
-      uniform float time,tier;
-      uniform sampler2D ripples;
-      uniform vec3 foam;
-      varying vec2 uvSurface;
-      varying vec3 world;
-      void main(){
-        vec2 p = (uvSurface-.5)*2.;
-        float radius = length(p);
-        vec2 n = texture2D(ripples,world.xz*.052 + time*vec2(.014,.019)).rg;
-        float r = radius + (n.x-.5)*.24;
-        float plume = (1.-smoothstep(.15,.43,r))*smoothstep(.22,.74,n.y);
-        float rings = 1.-smoothstep(.033,.115,abs(fract(r*1.9-time*.47+world.x*.031)-.45));
-        float spread = (1.-smoothstep(.43,1.,radius))*smoothstep(.20,.64,n.x);
-        float alpha = plume*.90 + rings*spread*.53;
-        if(tier > .5) alpha += spread*smoothstep(.69,.85,n.y)*.27;
-        gl_FragColor = vec4(foam,alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-  });
   const spraySites: number[] = [], random = randomSequence(215);
-  for (const {angle,width} of waterfallSites) {
-    const [rimX,rimZ] = coastline(angle);
-    const outward = new T.Vector2(Math.cos(angle),Math.sin(angle));
-    const across = new T.Vector2(-outward.y,outward.x);
-    const top = groundHeight(rimX-outward.x*.11,rimZ-outward.y*.11) + .056;
-    const floor = waterLevel - .025;
-    const sheet = new T.PlaneGeometry(1,1,16,24);
-    const attributes = sheet.getAttribute("uv");
+  for (const channel of waterfallChannels) {
+    const sheet = new T.PlaneGeometry(1,1,16,28);
+    const uv = sheet.getAttribute("uv");
     const positions = sheet.getAttribute("position");
-    let impactX = 0, impactZ = 0;
-    for(let i=0;i<positions.count;i++){
-      const u=attributes.getX(i)-.5, v=1-attributes.getY(i);
-      // A horizontal entry crosses the lip and rolls into a widening curtain.
-      const curved = v < .17 ? -.48+v*5.7 : .489 + (v-.17)*.72;
-      const descend = Math.max(0,(v-.12)/.88);
-      const y = v < .12 ? groundHeight(rimX+outward.x*curved,rimZ+outward.y*curved)+.065 : T.MathUtils.lerp(top,floor,descend**1.29);
-      const cross = (u*width*(.79+.29*descend) + .046*Math.sin(v*5.6));
-      const bulge = .21*(1-4*u*u)*Math.sin(Math.PI*descend) + .05*Math.sin(u*19);
-      positions.setXYZ(i,rimX+outward.x*(curved+bulge)+across.x*cross,y,rimZ+outward.y*(curved+bulge)+across.y*cross);
-      if(v === 1 && Math.abs(u)<.01) { impactX = rimX+outward.x*curved; impactZ = rimZ+outward.y*curved; }
+    for (let i=0;i<positions.count;i++) {
+      const { x,y,z } = waterfallPoint(channel,uv.getX(i)-.5,1-uv.getY(i));
+      positions.setXYZ(i,x,y,z);
     }
-    const curtain = mesh(root,sheet,fall);
-    curtain.renderOrder=3;
-    const foamPlane = mesh(root,new T.PlaneGeometry(4.0,3.55).rotateX(-Math.PI/2),splash,
-      impactX+outward.x*.2,waterLevel+.091,impactZ+outward.y*.2);
-    foamPlane.rotation.y = Math.atan2(outward.x,outward.y);
-    foamPlane.renderOrder=4;
-    for(let i=0;i<37;i++) {
-      const along=(random()-.5)*width;
-      spraySites.push(impactX+along*across.x,random(),impactZ+along*across.y);
+    mesh(root,sheet,fall).renderOrder = 3;
+    const impact = waterfallPoint(channel,0,1);
+    for (let i=0;i<37;i++) {
+      const along = (random()-.5)*channel.width;
+      spraySites.push(impact.x+along*channel.acrossX,random(),impact.z+along*channel.acrossZ);
     }
   }
 

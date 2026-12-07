@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { beam, gabledRoof, monitorAtlas, parabolicDish, porticoStairs } from "./architecture";
-import { lotElevation } from "./ground";
+import { groundHeight, lotElevation } from "./ground";
 import { destinations, type DestinationId } from "./destinations";
 import { architecturalMap, box, clearBoxCache, material, mesh, randomSequence, signTexture } from "./geometry";
 
@@ -35,9 +35,26 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
   masonry.bumpMap = masonry.map;
   masonry.bumpScale = .027;
   const glass = new T.MeshStandardMaterial({
-    color: "#a7d1e5", metalness: .55, roughness: .15, envMapIntensity: 1.45,
-    transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide, forceSinglePass: true,
+    color: "#a7d1e5", metalness: .40, roughness: .15, envMapIntensity: 1.45,
+    transparent: true, opacity: .16, depthWrite: false,
   });
+  const hqGlass = new T.MeshStandardMaterial({
+    color: "#9acddd", roughness: .13, metalness: .38, envMapIntensity: 1.35,
+    transparent: true, opacity: .14, depthWrite: false,
+  });
+  glass.onBeforeCompile = hqGlass.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+      vec3 glazingView = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+      float grazing = pow(1.0 - clamp(dot(normal, glazingView), 0.0, 1.0), 3.0);
+      vec3 reflectionRay = transpose(mat3(viewMatrix)) * reflect(-glazingView, normal);
+      float sky = smoothstep(-0.24, 0.24, reflectionRay.y);
+      float horizon = 1.0 - smoothstep(0.0, 0.37, abs(reflectionRay.y));
+      vec3 skyTint = mix(vec3(0.27, 0.41, 0.50), vec3(0.43, 0.68, 0.94), sky) + 0.17 * horizon;
+      outgoingLight = mix(outgoingLight, skyTint, 0.39 + 0.40 * grazing);
+      diffuseColor.a += grazing * 0.30;
+      #include <opaque_fragment>
+    `);
+  };
   const darkWood = wood.clone();
   darkWood.color.set("#785247");
   const amberFloor = wood.clone();
@@ -51,7 +68,7 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
   const bookBindings=["#8c3524","#a56029","#347287","#687941","#6e4b74","#e6c17f"].map(color=>material(color,.89));
   return {
     monitor: new T.MeshBasicMaterial({ map: monitorAtlas() }), slates: material("#2e4963",.52,.43),
-    glass, wood, darkWood, masonry, amberFloor, ceiling, bookBindings,
+    glass, hqGlass, wood, darkWood, masonry, amberFloor, ceiling, bookBindings,
     plaster: material("#f3e7d7"), steel: material("#222a36",.39,.54),
     paving: material("#baa58e"), brass: material("#cd9567",.43,.51),
     warm: new T.MeshBasicMaterial({ color:"#ffe0a2",toneMapped:false }),
@@ -61,13 +78,13 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
 }
 type Finishes = ReturnType<typeof finishes>;
 
-function batch(group: T.Group, sharedGlass: T.Material, retired: Set<T.BufferGeometry>) {
+function batch(group: T.Group, f: Finishes, retired: Set<T.BufferGeometry>) {
   group.updateMatrixWorld(true);
   const entries = new Map<T.Material, T.Mesh[]>();
   for (const object of group.children) {
     if (!(object instanceof T.Mesh) || Array.isArray(object.material)) continue;
     const finish = object.material;
-    if (finish.transparent && (finish !== sharedGlass || object.renderOrder !== 0)) continue;
+    if (finish.transparent && ((finish !== f.glass && finish !== f.hqGlass) || object.renderOrder !== 0)) continue;
     const batch = entries.get(object.material) ?? [];
     batch.push(object);
     entries.set(object.material, batch);
@@ -163,8 +180,8 @@ function landscapeLot(group: T.Group, f: Finishes, width: number, depth: number,
     box(group, f.steel, .18, .04, .18, side * .96, 1.345, lightZ);
   }
 }
-function facade(group: T.Group, f: Finishes, width: number, depth: number, height: number, skin: T.Material, front: number, rearWindows = false) {
-  box(group, f.amberFloor, width, .12, depth, 0, .19, 0);
+function facade(group: T.Group, f: Finishes, width: number, depth: number, height: number, skin: T.Material, front: number, rearWindows = false, floor = f.amberFloor) {
+  box(group, floor, width, .12, depth, 0, .19, 0);
   box(group,f.ceiling,width-.16,.078,depth-.16,0,height+.185,0,0);
   if (!rearWindows) box(group, skin, width, height, .18, 0, height / 2 + .2, -front * (depth / 2 - .08));
   for (const side of [-1, 1]) {
@@ -179,54 +196,160 @@ function facade(group: T.Group, f: Finishes, width: number, depth: number, heigh
   }
   box(group,f.steel,1.11,.057,.09,0,height-.07,front*(depth/2-.007),.009);
 }
+
+function roomFloor(f: Finishes, id: Exclude<DestinationId, "home">, warmth: string, lamps: readonly [number, number, number, number]) {
+  const floor = f.amberFloor.clone();
+  floor.emissiveIntensity = .39;
+  const { x, z } = destinations.find(destination => destination.id === id)!;
+  floor.onBeforeCompile = shader => {
+    shader.uniforms.roomOrigin = { value: new T.Vector2(x, z) };
+    shader.uniforms.roomLamps = { value: new T.Vector4(...lamps) };
+    shader.uniforms.roomTint = { value: new T.Color(warmth) };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 roomPosition;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nroomPosition = (modelMatrix * vec4(position, 1.0)).xz;");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+      varying vec2 roomPosition;
+      uniform vec2 roomOrigin;
+      uniform vec4 roomLamps;
+      uniform vec3 roomTint;`)
+      .replace("#include <opaque_fragment>", `
+        vec2 point = roomPosition - roomOrigin;
+        vec2 a = (point - roomLamps.xy) * vec2(0.75, 0.94);
+        vec2 b = (point - roomLamps.zw) * vec2(0.75, 0.94);
+        float pools = exp(-dot(a, a)) + exp(-dot(b, b));
+        outgoingLight += diffuseColor.rgb * roomTint * min(1.0, pools) * 0.83;
+        #include <opaque_fragment>
+      `);
+  };
+  return floor;
+}
+function curvedFrames(group: T.Group, f: Finishes, x: number, z: number, radius: number,
+  bottom: number, top: number, start: number, span: number, bays: number) {
+  mesh(group, new T.CylinderGeometry(radius, radius, top - bottom, bays * 3, 1, true, start, span),
+    f.hqGlass, x, (bottom + top) / 2, z);
+  for (let i = 0; i <= bays; i++) {
+    const angle = start + span * i / bays;
+    const frame = box(group, f.steel, .067, top - bottom + .035, .111,
+      x + Math.sin(angle) * radius, (bottom + top) / 2, z + Math.cos(angle) * radius, .012);
+    frame.rotation.y = angle;
+  }
+}
+
+function receptionTop(group: T.Group, finish: T.Material, width: number, depth: number, y: number, height: number) {
+  const shape = new T.Shape(), x = width / 2;
+  shape.moveTo(-x + .15, depth * .45);
+  shape.lineTo(x - .15, depth * .45);
+  shape.quadraticCurveTo(x, depth * .45, x, depth * .24);
+  shape.lineTo(x, -depth * .22);
+  shape.quadraticCurveTo(x, -depth * .46, x - .16, -depth * .50);
+  shape.quadraticCurveTo(0, -depth * .83, -x + .16, -depth * .50);
+  shape.quadraticCurveTo(-x, -depth * .46, -x, -depth * .22);
+  shape.lineTo(-x, depth * .24);
+  shape.quadraticCurveTo(-x, depth * .45, -x + .15, depth * .45);
+  const geometry = new T.ExtrudeGeometry(shape, { depth: height, bevelEnabled: true, bevelSegments: 1, bevelSize: .023, bevelThickness: .018, curveSegments: 8 });
+  geometry.rotateX(-Math.PI / 2);
+  mesh(group, geometry, finish, 0, y, 1.72);
+}
+
+// A fixed irradiance field on the affected finishes, with no additional scene lights.
+function hqLightWash(finish: T.MeshStandardMaterial, strength: number) {
+  const surface = finish.clone();
+  const home = destinations[0];
+  surface.onBeforeCompile = shader => {
+    shader.uniforms.hqWashStrength = { value: strength };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 hqWashPosition;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nhqWashPosition = (modelMatrix * vec4(position, 1.0)).xz;");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 hqWashPosition; uniform float hqWashStrength;")
+      .replace("#include <opaque_fragment>", `
+        vec2 point = hqWashPosition - vec2(${home.x.toFixed(2)}, ${home.z.toFixed(2)});
+        vec2 desk = (point - vec2(0.0, 1.82)) * vec2(0.52, 0.50);
+        vec2 steps = (point - vec2(0.0, 4.06)) * vec2(0.64, 0.94);
+        vec2 wings = (vec2(abs(point.x), point.y) - vec2(3.69, 0.33)) * vec2(1.1, 0.91);
+        float wash = 0.98 * exp(-dot(desk, desk)) + 0.89 * exp(-dot(steps, steps)) + 0.60 * exp(-dot(wings, wings));
+        outgoingLight += vec3(1.0, 0.37, 0.075) * diffuseColor.rgb * wash * hqWashStrength;
+        #include <opaque_fragment>
+      `);
+  };
+  return surface;
+}
+
 function headquarters(group: T.Group, f: Finishes) {
+  const warmFloor = hqLightWash(f.amberFloor, .75);
+  const warmStone = hqLightWash(f.masonry, .90);
+  const warmNosing = hqLightWash(f.ivory, .96);
+  warmNosing.color.set("#dec5a6");
+  const warmTimber = hqLightWash(f.wood, .92);
   for (const [radius, y, height, finish] of [
-    [4.29,.12,.24,f.masonry], [4.14,.265,.072,f.paving], [3.91,.34,.10,f.amberFloor],
-    [3.98,3.11,.13,f.ceiling], [4.10,3.25,.17,f.plaster], [4.18,3.37,.098,f.masonry], [4.08,3.445,.112,f.plaster],
+    [4.29,.12,.24,f.masonry], [4.14,.265,.072,f.paving], [3.91,.34,.10,warmFloor],
+    [3.98,3.11,.13,f.ceiling], [4.19,3.25,.18,f.masonry], [4.22,3.348,.041,f.brass], [4.16,3.431,.14,f.plaster],
   ] as const) {
     mesh(group, new T.CylinderGeometry(radius, radius, height, 88), finish, 0, y, 0);
   }
-  rim(group,f.brass,4.126,3.29,.029);
-  rim(group,f.warm,4.132,3.16,.022);
+  rim(group,f.steel,4.18,3.223,.019);
+  rim(group,f.warm,4.015,3.15,.018);
   rim(group,f.steel,3.875,.38,.027);
   rim(group,f.steel,3.875,2.83,.028);
   rim(group,f.masonry,3.73,3.506,.022);
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const joint = box(group, f.paving, .022, .112, .023, Math.sin(angle) * 4.155, 3.431, Math.cos(angle) * 4.155, .004);
+    joint.rotation.y = angle;
+  }
   for (const side of [-1,1]) {
     const x = side * 3.70, z=-.32;
     mesh(group, new T.CylinderGeometry(1.49,1.55,.26,36),f.masonry,x,.15,z);
-    mesh(group, new T.CylinderGeometry(1.43,1.43,.07,36),f.amberFloor,x,.284,z);
+    mesh(group, new T.CylinderGeometry(1.43,1.43,.07,36),warmFloor,x,.284,z);
     mesh(group, new T.CylinderGeometry(1.52,1.55,.20,36),f.plaster,x,2.415,z);
     mesh(group, new T.CylinderGeometry(1.57,1.57,.059,36),f.brass,x,2.305,z);
-    mesh(group, new T.CylinderGeometry(1.46,1.46,1.96,24,1,true),f.glass,x,1.30,z);
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * Math.PI * 2;
-      if (Math.cos(a)*side > -.47) box(group,f.steel,.067,1.99,.068,x+Math.cos(a)*1.46,1.31,z+Math.sin(a)*1.46,.008);
+    curvedFrames(group, f, x, z, 1.46, .33, 2.28, side * Math.PI / 2 - 1.96, 3.92, 9);
+    for (const y of [.329, 2.27]) {
+      const rail = new T.TorusGeometry(1.469, .027, 5, 32, 3.92);
+      rail.rotateZ((side === 1 ? 0 : Math.PI) - 1.96).rotateX(Math.PI / 2);
+      mesh(group, rail, f.steel, x, y, z);
     }
-    box(group,f.ceiling,.56,.055,.11,side*4.16,2.21,.69,.014);
+    const fixture = new T.TorusGeometry(.66, .029, 5, 32).rotateX(Math.PI / 2);
+    mesh(group, fixture, f.warm, side * 4.06, 1.98, .35);
+    box(group, f.brass, .021, .27, .021, side * 4.06, 2.115, .94, 0);
     armchair(group,f,x+side*.35,.11,f.cloth);
   }
   for(const x of [-1.08,1.08]) {
     box(group,f.masonry,1.81,.105,1.74,x,3.532,-.69,.035);
     for(let l=0;l<4;l++) box(group,f.slates,1.63,.041,.36,x,3.599,-1.26+l*.39,.012);
   }
-  const glass = mesh(group, new T.CylinderGeometry(3.87, 3.87, 2.76, 80, 1, true), f.glass, 0, 1.79, 0);
-  glass.renderOrder = 2;
-  for (let i = 0; i < 28; i++) {
-    const angle = i / 28 * Math.PI * 2;
-    box(group,f.steel,.073,2.76,.073,Math.cos(angle)*3.87,1.79,Math.sin(angle)*3.87,.009);
+  const entryAngle = .206;
+  curvedFrames(group, f, 0, 0, 3.87, .41, 3.16, entryAngle, Math.PI * 2 - 2 * entryAngle, 26);
+  mesh(group, new T.PlaneGeometry(1.58, 1.93), f.hqGlass, 0, 1.385, 3.795);
+  mesh(group, new T.PlaneGeometry(1.58, .77), f.hqGlass, 0, 2.77, 3.795);
+  for (const [radius, height, z] of [[1.86, 2.40, 1.45], [.99, 2.23, 1.74]]) {
+    const fixture = new T.TorusGeometry(radius, .039, 5, 48).rotateX(Math.PI / 2);
+    mesh(group, fixture, f.warm, 0, height, z);
+    for (const side of [-1, 1]) box(group, f.brass, .018, 3.09 - height, .018, side * radius, (3.09 + height) / 2, z, 0);
   }
-  for (const z of [-1.52,.19,1.57]) box(group,f.warm,4.93,.051,.083,0,3.025,z,.01);
   for (const x of [-1.65,1.65]) station(group,f,x,.19,true);
-  porticoStairs(group,f.ivory,0,4.02,1,2.82,.34);
-  box(group,f.darkWood,2.51,.76,.65,0,.82,1.77,.14);
-  box(group,f.masonry,2.64,.089,.73,0,1.22,1.77,.048);
-  box(group,f.warm,2.31,.036,.018,0,1.143,2.108,.006);
-  for(let i=0;i<23;i++) box(group,f.wood,.044,.63,.04,(i-11)*.099,.81,2.104,.006);
-  panelScreen(group,f,0,1.459,1.62,.60,.35);
-  box(group,f.steel,1.58,.047,.085,0,2.32,3.83,.012);
-  for(const x of [-.71,.71]) {
-    box(group,f.steel,.077,2.07,.153,x,1.38,3.83,.012);
-    box(group,f.brass,.054,.31,.087,x*.32,1.34,3.916,.01);
+  for (let i = 0; i < 3; i++) {
+    const height = (3 - i) * .126, front = 4.08 + i * .29, width = 3.26 + i * .42;
+    box(group, warmStone, width, height - .031, .43, 0, (height - .031) / 2, front, .022);
+    box(group, warmNosing, width + .04, .047, .445, 0, height - .02, front + .012, .015);
+    const lightWidth = .91 + i * .10;
+    for (const side of [-1, 1]) {
+      box(group, f.warm, lightWidth, .030, .019, side * (width / 2 - lightWidth / 2 - .14), height - .041, front + .235, 0);
+    }
+    for (const side of [-1, 1]) box(group, f.paving, .018, .006, .262, side * width / 6, height + .006, front + .09);
+  }
+  receptionTop(group, f.darkWood, 2.64, .78, .48, .69);
+  receptionTop(group, warmStone, 2.78, .84, 1.17, .063);
+  for (let i = -11; i <= 11; i++) {
+    const x = i * .105, face = 2.271 - .095 * (x * x);
+    box(group, warmTimber, .051, .59, .053, x, .825, face, .008).rotation.y = x * .15;
+  }
+  panelScreen(group, f, -.60, 1.49, 1.70, .56, .31);
+  box(group, f.steel, .061, .21, .09, -.60, 1.335, 1.67, .011);
+  box(group, f.ivory, .32, .093, .25, .62, 1.30, 1.89, .013);
+  box(group, f.steel, 1.64, .058, .11, 0, 2.355, 3.826, .012);
+  box(group, f.steel, 1.64, .048, .11, 0, .413, 3.826, .010);
+  for (const side of [-1, 1]) {
+    box(group, f.steel, .051, 1.94, .091, side * .036, 1.385, 3.816, .01);
+    box(group, f.brass, .038, .33, .083, side * .155, 1.27, 3.881, .014);
   }
   box(group,f.masonry,2.64,.148,.48,0,2.81,3.84,.045);
   box(group,f.warm,2.4,.026,.083,0,2.718,4.018,.008);
@@ -237,11 +360,34 @@ function headquarters(group: T.Group, f: Finishes) {
   mesh(group,new T.PlaneGeometry(1.26,1.26),new T.MeshBasicMaterial({map:logo,transparent:true,toneMapped:false}),0,3.50,4.252);
   for (const side of [-1, 1]) {
     planter(group,f,side*2.48,3.55,.12,.38);
+    planter(group, f, side * 1.92, 2.47, .39, .62);
     box(group,f.steel,.18,.35,.23,side*1.63,1.95,3.6,.02);
     box(group,f.warm,.127,.16,.05,side*1.63,1.95,3.733,.016);
   }
   box(group,f.darkWood,3.65,1.64,.12,0,1.28,-2.96,.026);
   for(const y of [.84,1.34,1.83]) box(group,f.brass,3.46,.047,.31,0,y,-2.76,.01);
+  hqPlanting(group, f);
+}
+
+function hqPlanting(group: T.Group, f: Finishes) {
+  const home = destinations[0], base = lotElevation(home);
+  const leaf = new T.IcosahedronGeometry(1, 0);
+  const random = randomSequence(428);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 11; i++) {
+      const x = side * (2.23 + .122 * i), z = 4.27 - .044 * i + random() * .14;
+      const y = groundHeight(x + home.x, z + home.z) - base;
+      const width = .13 + .10 * random();
+      const foliage = mesh(group, leaf, f.green, x, y + .09, z);
+      foliage.scale.set(width, .13 + width * .43, width * .84);
+      foliage.rotation.y = i * 1.69;
+      if (i % 3 === 1) {
+        const flowers = mesh(group, leaf, f.cloth, x + .037, y + .24, z - .031);
+        flowers.scale.set(.107, .054, .092);
+        flowers.rotation.y = i;
+      }
+    }
+  }
 }
 
 function rim(group:T.Group,finish:T.Material,radius:number,y:number,tube:number) {
@@ -271,7 +417,7 @@ function planter(group:T.Group,f:Finishes,x:number,z:number,y:number,scale:numbe
 
 function work(group: T.Group, f: Finishes) {
   landscapeLot(group, f, 6.25, 4.7, 1);
-  facade(group,f,6.17,4.6,2.76,f.steel,1);
+  facade(group, f, 6.17, 4.6, 2.76, f.steel, 1, false, roomFloor(f, "work", "#62c6ff", [-2.26, 1.04, 2.24, 1.04]));
   box(group,f.steel,6.58,.22,4.98,0,3.095,0,.095);
   box(group,f.plaster,6.65,.12,5.02,0,3.226,0,.048);
   box(group,f.slates,6.22,.085,4.6,0,3.319,0,.04);
@@ -282,6 +428,14 @@ function work(group: T.Group, f: Finishes) {
     box(group,f.screen,.044,.04,2.2,x*1.006,2.74,1.26,.008);
   }
   for(const z of [-2.34,2.34]) box(group,f.plaster,6.43,.20,.155,0,3.419,z,.035);
+  for (const x of [-2.88, 2.88]) {
+    box(group, f.steel, .137, .13, 3.91, x, 2.63, -.14, .022);
+    box(group, f.screen, .033, .031, 3.79, x, 2.55, -.14, 0);
+    for (const z of [-1.70, .12, 1.69]) {
+      box(group, f.steel, .161, .112, .13, x, 2.56, z, .022);
+      box(group, f.warm, .081, .016, .071, x, 2.496, z, 0);
+    }
+  }
   for(let x=0;x<3;x++) for(let z=0;z<2;z++) {
     const cx=(x-1)*1.77, cz=(z-.5)*1.68;
     box(group,f.steel,1.61,.073,1.51,cx,3.39,cz,.02);
@@ -291,6 +445,10 @@ function work(group: T.Group, f: Finishes) {
   station(group,f,-1.92,.94,true);
   station(group,f,1.65,.96,true);
   panelScreen(group,f,.17,1.83,-1.78,2.16,1.06);
+  for (const x of [-.57, .72]) {
+    box(group, f.steel, .55, .54, .71, x, .51, -1.60, .058);
+    for (let i = 0; i < 4; i++) box(group, f.screen, .29, .011, .016, x, .366 + i * .10, -1.238, 0);
+  }
   box(group,f.warm,4.51,.05,.08,0,2.81,1.39,.006);
   box(group,f.screen,5.64,.041,.046,0,2.97,2.322,.009);
   box(group,f.steel,2.18,.27,.101,0,2.97,2.455,.035);
@@ -299,11 +457,12 @@ function work(group: T.Group, f: Finishes) {
 }
 function residence(group: T.Group, f: Finishes) {
   landscapeLot(group,f,5.9,4.3,1);
-  facade(group,f,5.75,4.2,2.31,f.wood,1);
+  facade(group, f, 5.75, 4.2, 2.31, f.wood, 1, false, roomFloor(f, "about", "#ffc680", [-1.36, .51, 1.62, 1.05]));
   gabledRoof(group,f.slates,f.steel,f.wood,6.56,5.03,2.55,1.13);
   const gable = new T.Shape().moveTo(-3.15,0).lineTo(0,1.18).lineTo(3.15,0).closePath();
   const gableGlass=f.glass.clone();
-  gableGlass.opacity=.28;
+  gableGlass.onBeforeCompile = f.glass.onBeforeCompile;
+  gableGlass.opacity=.19;
   mesh(group,new T.ShapeGeometry(gable),gableGlass,0,2.51,2.28);
   mesh(group,new T.ShapeGeometry(gable),f.ceiling,0,2.52,-1.94);
   for (const x of [-2.1,-1.25,0,1.25,2.1]) {
@@ -311,6 +470,12 @@ function residence(group: T.Group, f: Finishes) {
   }
   box(group,f.wood,6.14,.16,.2,0,2.53,2.433,.027);
   box(group,f.warm,5.94,.041,.061,0,2.43,2.46,.008);
+  for (const side of [-1, 1]) {
+    beam(group, f.wood, new T.Vector3(0, 3.70, 2.56), new T.Vector3(side * 3.17, 2.53, 2.56), .172, .142);
+    beam(group, f.darkWood, new T.Vector3(0, 2.59, 2.413), new T.Vector3(side * 1.58, 3.08, 2.413), .078, .08);
+    box(group, f.masonry, .53, .14, .51, side * 2.72, .258, 2.24, .025);
+    box(group, f.wood, .22, 2.34, .25, side * 2.72, 1.44, 2.24, .030);
+  }
   box(group,f.masonry,.56,1.18,.62,1.85,3.08,-1.23,.04);
   box(group,f.steel,.69,.13,.75,1.85,3.68,-1.23,.028);
   const tileSlope=Math.atan2(1.13,3.28);
@@ -326,6 +491,12 @@ function residence(group: T.Group, f: Finishes) {
   for(const x of [-2.15,-1.52,-.91,-.39]) box(sofa,f.ivory,.52,.125,.53,x,.671,-.32,.059);
   for(const x of [-1.95,-.52]) box(sofa,f.cloth,.27,.32,.142,x,.87,-.535,.06).rotation.z=-.18;
   roundTable(group,f,-1.12,.69,.38,.53);
+  box(group, f.cloth, 2.26, .018, 1.41, -.94, .262, .77, .009);
+  const readingChair = new T.Group();
+  readingChair.position.set(1.34, 0, .59);
+  readingChair.rotation.y = Math.PI * .34;
+  armchair(readingChair, f, 0, 0, f.ivory);
+  group.add(readingChair);
   for(let i=0;i<8;i++) box(group,f.wood,.105,2.24,.13,-2.71+i*.139,1.39,2.20,.01);
   for(let i=0;i<7;i++) box(group,f.wood,.10,1.58,.094,2.79,1.18,-1.95+i*.151,.009);
   for(const x of [-1.73,.86,1.72]) pendant(group,f,x,2.22,-.40);
@@ -456,7 +627,7 @@ function touristVan(group:T.Group,f:Finishes) {
 function ventures(group: T.Group, f: Finishes) {
   const terra=material("#bb6e46",.72);
   landscapeLot(group,f,6.85,4.8,1);
-  facade(group,f,6.67,4.65,2.34,terra,1);
+  facade(group, f, 6.67, 4.65, 2.34, terra, 1, false, roomFloor(f, "ventures", "#ffb96a", [-1.6, .69, 2.18, 1.07]));
   box(group,f.masonry,7.07,.237,5.02,0,3.02,0,.075);
   box(group,f.steel,6.91,.15,4.94,0,3.175,0,.056);
   box(group,f.plaster,6.64,.057,4.68,0,3.25,0,.025);
@@ -471,8 +642,12 @@ function ventures(group: T.Group, f: Finishes) {
   box(group,f.steel,5.92,.52,.142,0,2.735,2.382,.085);
   box(group,f.brass,5.74,.039,.038,0,2.489,2.468,.008);
   box(group,f.brass,5.74,.039,.038,0,2.983,2.468,.008);
-  sign(group,"VENTURES",2.73,0,2.738,2.463);
+  sign(group,"VENTURES",2.73,.14,2.738,2.463);
+  mesh(group, new T.CylinderGeometry(.098, .073, .134, 16), f.ivory, -1.60, 2.735, 2.485);
+  mesh(group, new T.TorusGeometry(.051, .012, 5, 14), f.ivory, -1.495, 2.753, 2.50);
+  box(group, f.warm, .25, .020, .025, -1.61, 2.627, 2.50, 0);
   storefrontAwning(group,f);
+  box(group, f.warm, 5.37, .035, .043, 0, 2.48, 2.69, .008);
   const labels=["GOLDEN TRAVEL","LAPSE HUB","THE LAZY BARISTA"];
   const brands=["golden-travel-and-tours","lapse-hub","lazy-barista"];
   for(let i=0;i<3;i++) {
@@ -492,12 +667,19 @@ function ventures(group: T.Group, f: Finishes) {
   group.add(camera);
   cameraDisplay(camera,f,.02,1.14,.4);
   baristaCounter(group,f,2.06,.35);
+  for (const x of [1.71, 2.13, 2.52]) {
+    box(group, f.darkWood, .34, .043, .20, x, 1.12, -1.48, .010);
+    cup(group, f, x - .07, 1.15, -1.44);
+    cup(group, f, x + .08, 1.15, -1.47);
+  }
+  box(group, f.steel, .62, .83, .067, 2.86, .66, 2.72, .024).rotation.x = -.14;
+  for (let i = 0; i < 4; i++) box(group, f.ivory, .41 - i * .031, .024, .012, 2.86, .89 - i * .111, 2.755 + i * .015, 0);
   touristVan(group,f);
 }
 
 function library(group: T.Group, f: Finishes) {
   landscapeLot(group,f,6.05,4.35,-1);
-  facade(group,f,5.94,4.35,2.27,f.masonry,-1,true);
+  facade(group, f, 5.94, 4.35, 2.27, f.masonry, -1, true, roomFloor(f, "blog", "#ffc78d", [-1.28, 1.05, 1.67, .48]));
   glazing(group,f,5.79,1.93,0,1.39,2.16,5);
   gabledRoof(group,f.slates,f.steel,f.masonry,6.46,4.77,2.58,.76);
   const gable=new T.Shape().moveTo(-3.14,0).lineTo(0,.74).lineTo(3.14,0).closePath();
@@ -515,6 +697,8 @@ function library(group: T.Group, f: Finishes) {
     box(group,f.warm,.125,.19,.052,side*2.44,1.77,2.429,.017);
     bookcase(group,f,side*1.73,1.63);
     bookcase(group,f,side*1.73,-1.40);
+    box(group, f.warm, 1.25, .030, .041, side * 1.73, 2.03, 1.85, .007);
+    box(group, f.wood, .25, 1.98, .13, side * .82, 1.32, 2.22, .025);
   }
   porticoStairs(group,f.ivory,0,2.30,1,2.15,.25);
   box(group,f.masonry,3.94,.135,.39,0,2.49,2.27,.025);
@@ -524,6 +708,13 @@ function library(group: T.Group, f: Finishes) {
   box(group,f.darkWood,3.41,.245,.105,0,2.33,-2.245,.035);
   sign(group,"THE DIGITAL LIBRARY",3.28,0,2.33,-2.303).rotation.y=Math.PI;
   roundTable(group,f,.55,.37,.47,.682);
+  box(group, f.cloth, 1.21, .017, 1.14, .55, .260, .38, 0);
+  box(group, f.darkWood, .52, .073, .49, -.48, .49, .85, .049);
+  for (const x of [-.65, -.31]) box(group, f.steel, .047, .239, .36, x, .371, .85, .012);
+  for (const side of [-1, 1]) {
+    const page = box(group, f.ivory, .16, .025, .23, .56 + side * .082, .733, .37, .006);
+    page.rotation.z = side * -.13;
+  }
   pendant(group,f,.54,2.12,.44);
   pendant(group,f,-.57,2.12,-.39);
   planter(group,f,2.53,2.52,.15,.53);
@@ -557,7 +748,7 @@ function bookcase(group:T.Group,f:Finishes,x:number,z:number) {
 function contact(group: T.Group, f: Finishes) {
   const blue=material("#385f76",.49,.33);
   landscapeLot(group,f,6.2,4.35,-1);
-  facade(group,f,6.14,4.3,2.54,blue,-1,true);
+  facade(group, f, 6.14, 4.3, 2.54, blue, -1, true, roomFloor(f, "contact", "#b0d1e8", [-1.34, .98, 1.59, .66]));
   glazing(group,f,5.98,2.31,0,1.48,2.12,5);
   gabledRoof(group,f.slates,f.steel,f.plaster,6.56,4.74,2.78,.61);
   const frontGable=new T.Shape().moveTo(-3.2,0).lineTo(0,.58).lineTo(3.2,0).closePath();
@@ -571,12 +762,23 @@ function contact(group: T.Group, f: Finishes) {
   porticoStairs(group,f.ivory,0,2.32,1,1.87,.25);
   box(group,blue,1.20,.296,1.18,1.7,3.22,-.62,.09);
   mesh(group,new T.CylinderGeometry(.084,.134,.62,12),f.steel,1.68,3.56,-.61);
+  for (const x of [1.30, 2.08]) {
+    beam(group, f.steel, new T.Vector3(x, 3.34, -.4), new T.Vector3(1.68, 3.72, -.59), .039, .045);
+    box(group, f.brass, .105, .055, .155, x, 3.387, -.40, .012);
+  }
   parabolicDish(group,f.plaster,f.steel,1.68,3.91,-.61);
   box(group,f.darkWood,2.14,.72,.67,-.83,.614,.47,.10);
   box(group,f.masonry,2.26,.094,.72,-.83,1.014,.47,.04);
   for(let i=0;i<15;i++) box(group,f.wood,.048,.58,.04,-.83+(i-7)*.133,.616,.818,.006);
   panelScreen(group,f,-.91,1.305,.35,.68,.409);
   box(group,f.steel,.42,.037,.20,-.73,1.076,.65,.013);
+  box(group, f.steel, .79, 1.40, .33, 2.36, .964, -.96, .064);
+  for (let i = 0; i < 5; i++) {
+    box(group, f.slates, .65, .14, .053, 2.36, .53 + i * .208, -.78, .019);
+    box(group, f.screen, .078, .025, .024, 2.56, .53 + i * .208, -.746, 0);
+  }
+  armchair(group, f, 1.44, .73, f.ivory);
+  box(group, f.screen, 4.71, .044, .049, 0, 2.515, 1.34, .007);
   box(group,f.steel,1.06,.62,.121,0,2.967,2.385,.085);
   const frame=[[-.343,2.771],[.343,2.771],[.343,3.147],[-.343,3.147],[-.343,2.771]];
   for(let i=1;i<frame.length;i++) beam(group,f.screen,new T.Vector3(...frame[i-1] as [number,number],2.455),new T.Vector3(...frame[i] as [number,number],2.455),.035,.027);
@@ -633,7 +835,7 @@ export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () =>
     group.add(detail);
     details.set(destination.id,detail);
     group.traverse(object => {
-      if(object instanceof T.Group) batch(object,f.glass,retired);
+      if(object instanceof T.Group) batch(object,f,retired);
     });
     group.position.set(destination.x, lotElevation(destination), destination.z);
     root.add(group);
@@ -650,5 +852,5 @@ export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () =>
   root.traverse(object => { if (object instanceof T.Mesh) live.add(object.geometry); });
   clearBoxCache(live);
   for(const geometry of retired) if(!live.has(geometry)) geometry.dispose();
-  return { buildings, hitboxes, details, glass:f.glass };
+  return { buildings, hitboxes, details, glass:f.glass, hqGlass:f.hqGlass };
 }

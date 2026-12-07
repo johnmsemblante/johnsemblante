@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { destinations, type DestinationId } from "./destinations";
 import { groundHeight } from "./ground";
 import { architecturalMap, material, mesh, randomSequence } from "./geometry";
+import { createPlazaFountain } from "./plaza-fountain";
 
 export const plaza = { x: 0, z: 8.3, radius: 3.28 };
 export const footpath = curve([
@@ -86,15 +87,16 @@ function radialPaving(group: T.Group, stone: T.MeshStandardMaterial, brass: T.Ma
     colors.push(color.r,color.g,color.b);
     uvs.push(x*.66,z*.66);
   };
-  const radii = [0, 1.22, 1.72, 2.26, 2.76, 3.04, plaza.radius];
-  const bedding = new T.RingGeometry(0,plaza.radius,96,16).rotateX(-Math.PI/2);
+  const radii = [1.07, 1.36, 1.81, 2.27, 2.72, 3.02, plaza.radius];
+  const courses = ["#b7a497", "#dac5ae", "#d8c6b4", "#c4ad9c", "#d9c2a9", "#a78f7e"];
+  const bedding = new T.RingGeometry(1.06,plaza.radius,96,12).rotateX(-Math.PI/2);
   const bedPositions = bedding.getAttribute("position");
   for(let i=0;i<bedPositions.count;i++) {
     const x=bedPositions.getX(i), z=bedPositions.getZ(i)+plaza.z;
     bedPositions.setXYZ(i,x,grade(x,z)+.13,z);
   }
   bedding.computeVertexNormals();
-  const mortar=material("#aa8f83",.96);
+  const mortar=material("#998274",.94);
   mortar.side=T.DoubleSide;
   mesh(group,bedding,mortar).receiveShadow=true;
   for (let ring = 1; ring < radii.length; ring++) {
@@ -104,7 +106,7 @@ function radialPaving(group: T.Group, stone: T.MeshStandardMaterial, brass: T.Ma
       const a = (i + (ring % 2) * .5) * span + .005;
       const b = a + span - .01;
       const inside = radii[ring - 1] + .013, outside = radii[ring] - .013;
-      color.set(ring === 5 ? "#c5a48d" : "#e5cfbd").multiplyScalar(.88+random()*.12);
+      color.set(courses[ring - 1]).multiplyScalar(.87 + random() * .15);
       for (let piece = 0; piece < 3; piece++) {
         const from = T.MathUtils.lerp(a,b,piece/3), to = T.MathUtils.lerp(a,b,(piece+1)/3);
         vertex(from,inside); vertex(to,outside); vertex(from,outside);
@@ -118,6 +120,22 @@ function radialPaving(group: T.Group, stone: T.MeshStandardMaterial, brass: T.Ma
   const pavers = stone.clone();
   pavers.vertexColors = true;
   pavers.color.set("#ffffff");
+  pavers.roughness = .77;
+  pavers.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 plazaPosition;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nplazaPosition = position.xz;");
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 plazaPosition;")
+      .replace("#include <opaque_fragment>", `
+        float radius = length(plazaPosition - vec2(${plaza.x.toFixed(2)}, ${plaza.z.toFixed(2)}));
+        float edgeGlow = exp(-abs(radius - 2.72) * 17.0);
+        float basinEdge = (radius - 1.13) * 7.0;
+        float basinContact = 1.0 - 0.24 * exp(-basinEdge * basinEdge);
+        vec2 threshold = (plazaPosition - vec2(0.0, 5.22)) * vec2(0.57, 0.82);
+        float entrance = exp(-dot(threshold, threshold));
+        outgoingLight = outgoingLight * basinContact + vec3(0.44, 0.18, 0.045) * (0.38 * edgeGlow + 0.62 * entrance);
+        #include <opaque_fragment>
+      `);
+  };
   mesh(group,geo,pavers).receiveShadow = true;
 
   const perimeter = curve(Array.from({length: 81}, (_,i) => {
@@ -125,19 +143,13 @@ function radialPaving(group: T.Group, stone: T.MeshStandardMaterial, brass: T.Ma
     return [Math.cos(a) * plaza.radius, plaza.z + Math.sin(a) * plaza.radius] as const;
   }));
   mesh(group,ribbon(perimeter,.16,.157),brass).receiveShadow = true;
-  const floor = grade(0,plaza.z) + .17;
-  const dark = material("#41465b",.36,.45);
-  const blue = new T.MeshBasicMaterial({color:"#459bff",toneMapped:false});
-  const cyan = new T.MeshBasicMaterial({color:"#75ebff",toneMapped:false});
-  const basin = material("#68bdde",.21,.22);
-  const disks = [
-    [1.28,.24,.11,stone],[1.14,.295,.105,dark],[.991,.35,.037,blue],[.903,.373,.034,basin],[.54,.39,.015,cyan],
-  ] as const;
-  for (const [radius,y,depth,finish] of disks) mesh(group,new T.CylinderGeometry(radius,radius+.03,depth,56),finish,0,floor+y-.19,plaza.z).receiveShadow=true;
-  for (const [radius,finish] of [[1.055,cyan],[.82,cyan],[.64,blue]] as const) {
-    const ring = new T.RingGeometry(radius-.023,radius,56).rotateX(-Math.PI/2);
-    mesh(group,ring,finish,0,floor+.206,plaza.z);
-  }
+  const strip = curve(Array.from({ length: 81 }, (_, i) => {
+    const angle = i * Math.PI * 2 / 80;
+    return [Math.cos(angle) * 2.72, plaza.z + Math.sin(angle) * 2.72] as const;
+  }));
+  const inlay = new T.MeshBasicMaterial({color: "#ffd899", toneMapped: false});
+  mesh(group, ribbon(strip, .029, .165), inlay);
+  return createPlazaFountain(group, grade(0, plaza.z) + .173, plaza.z, stone);
 }
 
 function lamps(root: T.Group, routes: ReturnType<typeof roadRoutes>) {
@@ -160,6 +172,15 @@ function lamps(root: T.Group, routes: ReturnType<typeof roadRoutes>) {
     posts.push(new T.CylinderGeometry(.063,.141,.10,8).translate(x,y+1.365,z));
     posts.push(new T.CylinderGeometry(.13,.087,.043,8).translate(x,y+1.14,z));
     bulbs.push(new T.CylinderGeometry(.11,.098,.18,8).translate(x,y+1.25,z));
+  }
+  for (const value of [.26, .37, .63, .74]) {
+    const point = footpath.getPointAt(value), tangent = footpath.getTangentAt(value);
+    const x = point.x + tangent.z * .67, z = point.z - tangent.x * .67;
+    if (Math.hypot(x - plaza.x, z - plaza.z) < plaza.radius + .13) continue;
+    const y = groundHeight(x, z);
+    posts.push(new T.CylinderGeometry(.073, .095, .56, 8).translate(x,y+.27,z));
+    posts.push(new T.CylinderGeometry(.093, .093, .05, 8).translate(x,y+.65,z));
+    bulbs.push(new T.CylinderGeometry(.059, .062, .12, 8).translate(x,y+.57,z));
   }
   joined(root,posts,iron);
   joined(root,bulbs,crystal);
@@ -261,9 +282,9 @@ export function createStreets(root: T.Group, ready: () => void) {
   const paint=material("#fff1d9",.89);
   paint.side=T.DoubleSide;
   joined(group,stripe,paint);
-  radialPaving(group,stone,brass);
+  const fountainTime = radialPaving(group,stone,brass);
   lamps(group,routes);
-  return { paths, highlights, stoneMap, borderSpill, spillMat };
+  return { paths, highlights, stoneMap, borderSpill, spillMat, fountainTime };
 }
 
 function joined(group:T.Group, pieces:T.BufferGeometry[], finish:T.Material) {

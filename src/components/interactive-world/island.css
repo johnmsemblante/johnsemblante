@@ -61,19 +61,17 @@
 .island-labels { pointer-events: none; }
 .island-label {
   position: absolute; left: var(--poster-x); top: var(--poster-y); display: inline-flex;
-  align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 46px;
-  padding: 5px clamp(11px, 1.3vw, 22px); border-radius: 30px; white-space: nowrap;
-  color: #fff9f4; background: radial-gradient(ellipse at 45% 0, #513529, #171722 72%);
-  border: 1px solid #ffdda2; font-size: clamp(.94rem, 1.29vw, 1.32rem); font-weight: 700;
-  box-shadow: 0 0 0 1px #d87c2b, 0 0 13px #ffb556a8, inset 0 0 8px #f8913d75, 0 5px 16px #17141b69;
-  pointer-events: auto; transform: translate(-50%, -50%);
-  transition: box-shadow .2s, border-color .2s, transform .2s;
+  align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  color: #f5ebd7; font-size: .84rem; font-weight: 400; letter-spacing: .035em; white-space: nowrap;
+  pointer-events: auto; transform: translate(-50%, -50%); border-radius: 3px;
 }
 .island[data-scene="ready"] .island-label { left: var(--live-x, var(--poster-x)); top: var(--live-y, var(--poster-y)); }
-.island-label svg { width: clamp(17px, 2vw, 28px); height: auto; flex: none; color: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
-.island-label small { display: block; font-size: .64em; font-weight: 500; }
-.island-label:is(:hover, :focus-visible, [aria-current]) { border-color: #fff4dc; transform: translate(-50%, -53%); box-shadow: 0 0 18px #ffb556, inset 0 0 9px #ffae63; }
+.island-label > span { padding: 4px 8px; opacity: 0; }
+.island[data-selected]:not([data-selected=""]) .island-label:focus-visible > span {
+  opacity: 1; background: #292a28; border-radius: 2px;
+}
 .island :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.island .island-label:focus-visible { outline-offset: 0; }
 .island-dialog :focus-visible { outline-color: #227568; }
 .island-controls > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; margin-left: auto; }
 .island-controls p, .island-copyright { margin: 0; font-size: .8rem; color: #fff5e2; text-shadow: 0 1px 4px #021328; }
@@ -91,9 +89,17 @@
   .island-brand > div { max-width: 96px; font-size: .75rem; }
   .island-brand > div > span { display: none; }
   .island .hq-mode button { padding-inline: 8px; }
-  .island-label { left: var(--mobile-x); top: var(--mobile-y); gap: 4px; padding-inline: 7px; font-size: .77rem; }
+  .island-label { left: var(--mobile-x); top: var(--mobile-y); font-size: .82rem; }
   .island[data-scene="ready"] .island-label { left: var(--live-x, var(--mobile-x)); top: var(--live-y, var(--mobile-y)); }
-  .island-label svg { width: 14px; }
+  .island-label > span {
+    position: relative; opacity: 1; border-radius: 2px;
+    background: #292a28; box-shadow: 0 1px 3px #0b142766;
+  }
+  .island-label > span::before {
+    content: ""; position: absolute; left: 0; top: 1px; bottom: -9px;
+    width: 2px; background: #a58159; border-radius: 1px;
+  }
+  .island[data-scene="ready"][data-selected]:not([data-selected=""]) .island-label:not(:focus-visible) > span { opacity: 0; }
   .island-controls { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; }
   .island-controls p { grid-column: 1 / -1; grid-row: 1; }
   .island-controls > div { grid-column: 1 / -1; grid-row: 2; }
@@ -101,12 +107,9 @@
   .island-dialog { margin: auto; }
 }
 @media (max-width: 374px) {
-  .island-label:is([data-destination="work"], [data-destination="blog"]) { margin-left: -12px; }
-  .island-label:is([data-destination="ventures"], [data-destination="contact"]) { margin-left: 12px; }
-  .island-label:is([data-destination="about"], [data-destination="work"], [data-destination="ventures"]) { margin-top: -7px; }
-  .island-label:is([data-destination="blog"], [data-destination="contact"]) { margin-top: 7px; }
+  .island-label:is([data-destination="work"], [data-destination="ventures"]) { translate: 0 -4px; }
+  .island-label:is([data-destination="blog"], [data-destination="contact"]) { translate: 0 4px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .island-label, .island-renderer { transition: none; }
   .island-dialog[open] { animation: none; }

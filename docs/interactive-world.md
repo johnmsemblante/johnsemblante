@@ -38,3 +38,29 @@ See the [visual quality audit and implementation guide](interactive-world-visual
 The [phased enhancement plan](interactive-world-enhancement-plan.md) uses the single-pole signage mockup as the visual target and lists the review checks for each stage.
 
 The [Phase 1 camera review](review/island-camera-phase-01/README.md) compares the earlier and current views. Home frames the entrance with the plaza, and arrival shots preserve enough width for the featured building on portrait phones. Refresh both posters and their label anchors together after editing the camera.
+
+## Wayfinding signs
+
+The six destination signs use slim bronze posts, beveled charcoal blades and ivory type. Edit their ground positions in `wayfinding.ts`. The posts follow terrain elevation, and the renderer projects each sign's face center onto its HTML link for touch and keyboard access. Pointer selection compares sign and building hit volumes. Below 700 CSS pixels, the overview uses compact HTML signs with larger tap areas and the arrival view restores the modeled signs.
+
+The desktop poster includes the modeled signs. The phone poster uses the HTML signs. After changing layout or type, regenerate both with the preview command above, copy measured fallback anchors to `home.tsx`, and check for overlaps starting at 320 CSS pixels. See the [Phase 2 wayfinding review](review/island-wayfinding-phase-02/README.md) for screenshots and rendering cost.
+
+## HQ architecture and glazing
+
+Home uses curved glass wings, a framed double-door entrance, layered fascia, wider stone treads and a curved reception desk. The HQ glazing shares one batch and the existing environment map. An angle-dependent sky tint strengthens reflections along the curves while keeping front panes clear. Auto adjusts the reflection strength with the active quality tier. Check the Home approach and arrival on Auto and High, and the approach on a portrait phone. See the [HQ geometry and glazing review](review/island-hq-phase-03/README.md).
+
+## HQ lighting and fountain plaza
+
+The pendant rings and step strips share the HQ's emissive fixture material. Fixed light fields brighten the reception, floor, stairs and the plaza near the entrance without adding scene-wide lights. The plaza pavers reuse the stone map. Their warm inlay follows the grade, and the central stone basin has a single cyan jet and ripples. The fountain uses the same clock as the sea and waterfalls, so Pause animation and reduced motion both hold it still. Use Home to check the paving, illumination and planting from the approach. See the [Phase 4 lighting and plaza review](review/island-plaza-phase-04/README.md).
+
+## Destination buildings
+
+Work uses cool track accents around its workstation bays. About uses timber braces and a furnished porch and lounge. Ventures pairs a fabric awning and café signage with espresso equipment. Blog exposes its bookshelves and reading table through the glazed front. Contact uses a metal-braced dish, communications equipment and a visible reception area. All five reuse the existing glazing, fixture and texture resources, with a different floor-light color and placement for each interior. Portrait arrivals give the buildings and their signs a slightly wider frame. Review the [Phase 5 building captures](review/island-buildings-phase-05/README.md) at the overview and on arrival.
+
+## Planting and street furniture
+
+`foliage.ts` defines three tree silhouettes and grouped borders for the terraces and building approaches. Tree positions are checked against foundations, street centerlines, the plaza and the coast. Leave enough canopy clearance to keep signs and glazed fronts readable from the overview and on arrival. Low shrubs and flowering accents use two shared instance batches. Benches follow the grade and orientation of the front footpath, and low lanterns reuse the street lamp batches. [Phase 6 review and measurements](review/island-planting-phase-06/README.md)
+
+## Foreground cliffs and waterfalls
+
+The cliff mesh keeps its indexed edge attached to the grass cap. Sculpted shelves, weathered stone and the damp material follow the same local channel frames as the two falls. `waterfall-geometry.ts` samples the terrain on each inlet and defines the curtain and impact location. The ocean shader combines the rebuilt waterline field with animated foam at both impact points. The foam moves with the sea surface, and spray remains a Medium and High quality effect. After moving a channel, check the grass lip, cliff clearance and impact point on the overview and the Blog and Contact arrivals. [Phase 7 review and measurements](review/island-cliffs-phase-07/README.md)

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { coastline, groundHeight, shoreDistance, terrainHeights, terrainRings, terrainSectors, waterfallBed, waterfallSites, waterLevel } from "./ground";
+import { coastline, groundHeight, shoreDistance, terrainHeights, terrainRings, terrainSectors, waterfallBed, waterfallChannels, waterLevel } from "./ground";
 import { mesh, randomSequence } from "./geometry";
 
 function surfaceGrain() {
@@ -49,6 +49,12 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
     image.anisotropy = 4;
   };
   material.customProgramCacheKey = () => cliff ? "island-geology" : "island-grass";
+  const wetRock = waterfallChannels.map(({x,z,acrossX,acrossZ,outwardX,outwardZ,width},i) => `
+    vec2 channel${i} = p.xz - vec2(${x.toFixed(4)}, ${z.toFixed(4)});
+    float bank${i} = abs(dot(channel${i}, vec2(${acrossX.toFixed(4)}, ${acrossZ.toFixed(4)})));
+    float lip${i} = abs(dot(channel${i}, vec2(${outwardX.toFixed(4)}, ${outwardZ.toFixed(4)})));
+    runoff = max(runoff, (1.-smoothstep(${(width*.40).toFixed(3)}, ${(width*.95).toFixed(3)}, bank${i})) * (1.-smoothstep(.65, 2.25, lip${i})));
+  `).join("");
   material.onBeforeCompile = shader => {
     shader.uniforms.terrainDetail=level;
     shader.uniforms.terrainGrain={value:grain};
@@ -83,7 +89,9 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
         vec3 projected=vec3(texture2D(terrainGrain,p.yz*.092).r,texture2D(terrainGrain,p.xz*.092).r,texture2D(terrainGrain,p.xy*.092).r);
         float fine=dot(weights,projected);
         float stoneCloud=coarseNoise(p.xz*1.6+p.y*vec2(.7,-.36));
-        float seam=1.-smoothstep(.022,.09,abs(fract(p.y*.71 + p.x*.19-p.z*.24+stoneCloud*.25)-.47));
+        float strata = p.y*.68 + p.x*.13-p.z*.15 + stoneCloud*.14;
+        float seam=1.-smoothstep(.023,.083,abs(fract(strata)-.48));
+        float bedding = smoothstep(.43,.64,fract(strata*.76+.23));
         vec3 tiles=p*.37+vec3(stoneCloud*.036,0.,-stoneCloud*.03);
         vec4 photo=texture2D(photograph,tiles.yz)*weights.x
           +texture2D(photograph,tiles.xz)*weights.y
@@ -92,11 +100,15 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
         float surfaceRoughness=mix(.91,photo.a,photographReady);
         float relief=(fine-.5)*.28;
         if (terrainDetail>1.5) relief+=(texture2D(terrainGrain,p.xz*.28+p.y*.13).g-.5)*.12;
-        diffuseColor.rgb*= .72 + stoneCloud*.34 + relief - seam*.24;
+        diffuseColor.rgb*= .74 + stoneCloud*.31 + relief - seam*.20 + bedding*.072;
         diffuseColor.rgb*=mix(vec3(1.),clamp(.43+photo.rgb*1.55,.44,1.34),photographReady*.94);
         const float below=${waterLevel.toFixed(2)};
-        float damp=1.-smoothstep(below-.2,below+.56,p.y);
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.65,.69),damp*.55);
+        float tide=1.-smoothstep(below-.13,below+.57 + (stoneCloud-.5)*.44,p.y);
+        float runoff=0.;
+        ${wetRock}
+        float damp=max(tide*.69,runoff*(.53+.24*stoneCloud));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.59,.63),damp*.79);
+        surfaceRoughness=mix(surfaceRoughness,.39,damp*.66);
         ` : `
         vec2 p=landPosition.xz;
         float mottling=coarseNoise(p*.38)*.69+coarseNoise(p*.95)*.31;
@@ -132,6 +144,7 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
 function capGeometry() {
   const positions:number[]=[], colors:number[]=[], indices:number[]=[], uv:number[]=[];
   const base = new T.Color("#829d47"), warm=new T.Color("#a6ab53"), shade=new T.Color("#637337"), soil=new T.Color("#a28a55");
+  const channelStone = new T.Color("#786b54");
   const c=new T.Color();
   for(let ring=0;ring<=terrainRings;ring++) for(let i=0;i<=terrainSectors;i++){
     const angle=i/terrainSectors*Math.PI*2, radius=ring/terrainRings;
@@ -140,7 +153,9 @@ function capGeometry() {
     const y=terrainHeights[k];
     positions.push(x,y,z); uv.push(x*.09,z*.09);
     c.copy(base).lerp(warm,.24+.24*Math.sin(x*.27+z*.11)).lerp(shade,.23+.22*Math.cos(z*.29-x*.2));
-    c.lerp(soil,Math.min(1,waterfallBed(x,z)*.88+Math.max(0,(radius-.94)*4.2)));
+    const brokenLip = .956 + .012 * Math.sin(angle * 21) + .008 * Math.cos(angle * 43);
+    c.lerp(soil,T.MathUtils.smoothstep(radius,brokenLip,1)*.78);
+    c.lerp(channelStone,waterfallBed(x,z)*.88);
     colors.push(c.r,c.g,c.b);
     if(ring && i) {
       const a=k-terrainSectors-2, b=k-1;
@@ -160,26 +175,28 @@ function geometry(positions:number[],colors:number[],uv:number[],indices:number[
   return mesh;
 }
 
-function cliffGeometry() {
+export function cliffGeometry() {
   const positions:number[]=[], colors:number[]=[], indices:number[]=[], uv:number[]=[];
-  const depth=[1,.87,.72,.55,.37,.19,.065,0];
-  const radii=[.901,.965,1.014,.984,1.007,.989,1.003,1];
-  const palette=["#59636c","#62676f","#877e7b","#898383","#a2928c","#a2957f","#8a8762","#8f9b56"].map(c=>new T.Color(c));
+  const depth=[1,.88,.76,.62,.48,.34,.23,.125,.047,0];
+  const radii=[.899,.967,1.014,1.008,.985,1.021,1.004,.986,1.004,1];
+  const palette=["#56616a","#657078","#847c75","#93847c","#8b7a70","#ad9b88","#a49688","#afa188","#888059","#8b9456"].map(c=>new T.Color(c));
   const c=new T.Color();
   for(const [row,fraction] of depth.entries()) for(let i=0;i<=terrainSectors;i++){
     const angle=i/terrainSectors*Math.PI*2;
     const [rimX,rimZ]=coastline(angle);
     const top=terrainHeights[terrainRings*(terrainSectors+1)+i];
     // Aligned shelves and diagonally drifting fractures share a watertight edge.
-    const drift=(row-3)*.017;
-    const wide=Math.sin(angle*11+drift*13)*.044+Math.cos(angle*22-fraction*2.5)*.030;
-    const crease=Math.pow(Math.abs(Math.sin(angle*32-fraction*3.8)),5)*.046;
-    const cut=waterfallSites.reduce((gain,site)=>gain+Math.exp(-180*Math.sin((angle-site.angle)/2)**2),0);
+    const drift=(fraction-.51)*.07;
+    const block = Math.tanh(Math.sin(angle*17+fraction*1.65)*3.4)*.026;
+    const wide=Math.sin(angle*9+drift*13)*.040+Math.cos(angle*23-fraction*2.2)*.023 + block;
+    const crease=Math.pow(Math.abs(Math.sin(angle*29-fraction*3.2)),8)*.051;
+    const cut=waterfallChannels.reduce((gain,site)=>gain+Math.exp(-880*Math.sin((angle-site.angle)/2)**2),0);
     const isTop=row===depth.length-1;
-    const displacement=isTop?1:radii[row]+(wide-crease)*(1-fraction*.42)*Math.min(1,fraction*9)-cut*.043*Math.sin(fraction*Math.PI);
+    const channelBlend = cut * Math.min(1,fraction*11) * (1-.46*fraction);
+    const displacement=isTop?1:radii[row]+(wide-crease)*(1-fraction*.42)*Math.min(1,fraction*11)*(1-.84*channelBlend)-channelBlend*.074;
     const [x,z]=isTop?[rimX,rimZ]:coastline(angle+drift*fraction,displacement);
     const base=-4.77-.41*Math.sin(angle+.15)-.25*Math.sin(3*angle);
-    const jiggle=Math.sin(angle*19+row*.9)*.17+Math.cos(angle*39-row*1.2)*.10;
+    const jiggle=Math.sin(angle*17+fraction*6.4)*.23+Math.cos(angle*39-fraction*9.1)*.13;
     const y=isTop?top:T.MathUtils.lerp(top,base,fraction)+jiggle*Math.sin(fraction*Math.PI);
     positions.push(x,y,z);uv.push(x*.1,z*.1);
     c.copy(palette[row]).multiplyScalar(.92+.17*Math.sin(angle*11+row*.47)+.07*Math.sin(angle*36));

@@ -17,12 +17,12 @@ import "./island.css";
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
 const anchors = {
-  home: [[49.21, 55.99], [49.78, 52.11]],
-  work: [[24.77, 43.65], [24.41, 48.23]],
-  about: [[50.51, 33.79], [49.48, 44.71]],
-  ventures: [[75.65, 45.93], [75.42, 48.42]],
-  blog: [[22.3, 63.73], [23.65, 55.13]],
-  contact: [[72.95, 65.81], [74.45, 55.29]],
+  home: [[55.2, 54.68], [55.86, 51.75]],
+  work: [[28.43, 42.91], [28.15, 48.03]],
+  about: [[54.89, 32.81], [53.93, 44.45]],
+  ventures: [[80.33, 46.1], [80.21, 48.51]],
+  blog: [[18.61, 61.47], [19.96, 54.55]],
+  contact: [[76.59, 63.95], [78.12, 54.76]],
 };
 
 class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -158,7 +158,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
     </header>
     <div className="island-intro">
       <div><p className="island-title">My Digital World</p><h1 id="home-hero-title"><PageText scope="home_3" fallback="Cebu Web Developer" /></h1></div>
-      <p className="island-guide" id="island-guide">Choose a building to explore.</p>
+      <p className="island-guide" id="island-guide">Choose a sign or building to explore.</p>
     </div>
     <div className="island-stage" role="group" aria-label="Island map" aria-describedby="island-guide">
       <picture className="island-poster">
@@ -173,13 +173,12 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
           href={item.href} onClick={event => follow(event, item.id)} title={item.name}
           className="island-label" data-destination={item.id} aria-haspopup="dialog" aria-controls="island-destination" aria-current={item.id === selected ? "true" : undefined}
           style={{
-            "--accent": item.accent,
             "--poster-x": anchors[item.id][0][0] + "%", "--poster-y": anchors[item.id][0][1] + "%",
             "--mobile-x": anchors[item.id][1][0] + "%", "--mobile-y": anchors[item.id][1][1] + "%",
           } as CSSProperties}
           onFocus={() => api.current?.highlight(item.id)} onBlur={() => api.current?.highlight(null)}
           onPointerEnter={() => api.current?.highlight(item.id)} onPointerLeave={() => api.current?.highlight(null)}>
-          <HQIcon name={item.icon} size={17} /><span>{item.label}{item.id === "home" && <small>My Digital HQ</small>}</span>
+          <span>{item.label}</span>
         </a>)}
       </nav>
     </div>

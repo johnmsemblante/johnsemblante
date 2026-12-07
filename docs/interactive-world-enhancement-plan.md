@@ -20,6 +20,18 @@ Work on `interactive_world` in small reviewable slices. Use the existing scene, 
 
 Phase 1 review is available with desktop, phone and HQ arrival captures. [Camera comparison](review/island-camera-phase-01/README.md)
 
+Phase 2 review covers the six single-pole signs and their mobile and static fallback behavior. [Wayfinding comparison](review/island-wayfinding-phase-02/README.md)
+
+Phase 3 review covers the HQ façade, glazing, steps and reception. [HQ geometry and glazing comparison](review/island-hq-phase-03/README.md)
+
+Phase 4 review covers the HQ lighting, entrance planting, concentric paving and cyan fountain. [Plaza and lighting comparison](review/island-plaza-phase-04/README.md)
+
+Phase 5 review covers Work and About, Ventures and Blog, and Contact. [Destination building comparison](review/island-buildings-phase-05/README.md)
+
+Phase 6 review covers the tree silhouettes, planted borders, benches and low lanterns. [Planting and streetscape comparison](review/island-planting-phase-06/README.md)
+
+Phase 7 review covers the cliff faces, both waterfall inlets and their ocean contact. [Cliffs and waterfalls comparison](review/island-cliffs-phase-07/README.md)
+
 ## How to review each phase
 
 - **Keep the comparisons consistent.** Capture the previous and current outputs at the same viewport, quality tier and camera where the phase permits it. Use 1440 × 900 and 390 × 844 for routine checks. Add a native 1080p desktop crop when testing sharpness. Save close-ups only for the area being changed.

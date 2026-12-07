@@ -6,8 +6,8 @@ export const waterLevel = -2.72;
 export const terrainSectors = 160;
 export const terrainRings = 64;
 export const waterfallSites = [
-  { angle: 1.17, width: 1.52 },
-  { angle: 2.14, width: 1.35 },
+  { angle: 1.17, width: 1.52, inlet: 1.63, reach: 1.02, sway: .14 },
+  { angle: 2.14, width: 1.35, inlet: 1.44, reach: .94, sway: -.17 },
 ] as const;
 
 const turn = Math.PI * 2;
@@ -29,6 +29,15 @@ export function coastline(angle: number, scale = 1) {
   return [Math.cos(angle) * shoreX * radius, Math.sin(angle) * shoreZ * radius] as const;
 }
 
+export const waterfallChannels = waterfallSites.map(site => {
+  const [x, z] = coastline(site.angle);
+  const [ax, az] = coastline(site.angle - .002), [bx, bz] = coastline(site.angle + .002);
+  const length = Math.hypot(bx - ax, bz - az);
+  const acrossX = (bx - ax) / length, acrossZ = (bz - az) / length;
+  return { ...site, x, z, acrossX, acrossZ, outwardX: acrossZ, outwardZ: -acrossX };
+});
+export type WaterfallChannel = (typeof waterfallChannels)[number];
+
 export function shoreDistance(x: number, z: number) {
   return Math.hypot(x / shoreX, z / shoreZ) - shoreRadius(Math.atan2(z / shoreZ, x / shoreX));
 }
@@ -46,12 +55,13 @@ export function foundationDistance(destination: Destination, x: number, z: numbe
 
 export function waterfallBed(x: number, z: number) {
   let blend = 0;
-  for (const { angle, width } of waterfallSites) {
-    const [rimX,rimZ] = coastline(angle);
-    const dx=x-rimX, dz=z-rimZ;
-    const widthFraction=Math.abs(-dx*Math.sin(angle)+dz*Math.cos(angle))/(width*.68);
-    const inland=-(dx*Math.cos(angle)+dz*Math.sin(angle));
-    blend=Math.max(blend,(1-smooth((widthFraction-.48)/.54))*(1-smooth((inland-.3)/2.1)));
+  for (const channel of waterfallChannels) {
+    const dx = x - channel.x, dz = z - channel.z;
+    const across = dx * channel.acrossX + dz * channel.acrossZ;
+    const outward = dx * channel.outwardX + dz * channel.outwardZ;
+    const widthFraction = Math.abs(across - channel.sway * .36) / (channel.width * .72);
+    const bed = (1-smooth((widthFraction-.47)/.53)) * (1-smooth((-outward-channel.inlet*.48)/(channel.inlet*.77)));
+    blend = Math.max(blend, bed);
   }
   return blend;
 }
@@ -62,7 +72,7 @@ function designHeight(x: number, z: number) {
   let y=.14+.62*hill(-7,-10,9,5)+.69*hill(8,-9,9,5)+.55*hill(0,-11,6,4)
     +.35*hill(-10,3,6,4)-.21*hill(1,14,8,3)+.33*hill(12,3,5,5);
   y+=.13*Math.sin(x*.45+z*.24)*Math.cos(z*.31)+.068*Math.sin(x*.85-z*.58);
-  y-=waterfallBed(x,z)*.26;
+  y-=waterfallBed(x,z)*.34;
   for(const destination of destinations) {
     const width=destination.id==="about"?4.25:destination.id==="home"?2.2:3.1;
     y+=(lotElevation(destination)-y)*(1-smooth(foundationDistance(destination,x,z)/width));
