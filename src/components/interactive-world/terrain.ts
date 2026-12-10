@@ -7,7 +7,7 @@ import { plantBorders, plantTrees, treeSites } from "./foliage";
 import { addGroundCover, createIslets, createLandform } from "./landform";
 import { coastline, foundationDistance, groundHeight, groundSlope, shoreDistance, waterfallBed, waterfallChannels } from "./ground";
 
-import { createStreets, footpath, plaza } from "./streets";
+import { createStreets, footpaths, islandDrive, plaza } from "./streets";
 
 export function createTerrain(root: T.Group, ready: () => void) {
   const land = createLandform(root);
@@ -24,16 +24,16 @@ function plazaBenches(root: T.Group) {
     frame.push(new T.BoxGeometry(.058, .37, .052).rotateX(.16).translate(x,.428,.163));
     frame.push(new T.BoxGeometry(.069, .05, .37).translate(x,.28,.009));
   }
-  const positions = [.16, .32, .68, .84];
-  const timber = new T.InstancedMesh(mergeGeometries(slats)!, material("#a26a43", .64), positions.length);
-  const iron = new T.InstancedMesh(mergeGeometries(frame)!, material("#3d4541", .58, .34), positions.length);
+  const sites = footpaths.flatMap((path,index) => [.25,.47].map(value => ({path,value,side:index === 0 ? 1 : -1})));
+  const timber = new T.InstancedMesh(mergeGeometries(slats)!, material("#a26a43", .64), sites.length);
+  const iron = new T.InstancedMesh(mergeGeometries(frame)!, material("#3d4541", .58, .34), sites.length);
   for (const geometry of [...slats, ...frame]) geometry.dispose();
   const transform = new T.Object3D();
-  positions.forEach((value,index) => {
-    const point = footpath.getPointAt(value), tangent = footpath.getTangentAt(value);
-    const x = point.x - tangent.z * .72, z = point.z + tangent.x * .72;
+  sites.forEach(({path,value,side},index) => {
+    const point = path.getPointAt(value), tangent = path.getTangentAt(value);
+    const x = point.x - tangent.z * .77 * side, z = point.z + tangent.x * .77 * side;
     transform.position.set(x,groundHeight(x,z) + .022,z);
-    transform.rotation.y = Math.atan2(-tangent.z,tangent.x);
+    transform.rotation.y = Math.atan2(-tangent.z,tangent.x) + (side < 0 ? Math.PI : 0);
     transform.updateMatrix();
     timber.setMatrixAt(index,transform.matrix);
     iron.setMatrixAt(index,transform.matrix);
@@ -45,16 +45,17 @@ function plazaBenches(root: T.Group) {
 
 export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomCurve3>, stone:T.MeshStandardMaterial) {
   const random = randomSequence(163);
-  const roadSamples = [...paths.values()].concat(footpath).flatMap(path => path.getSpacedPoints(35));
+  const roadSamples = [...paths.values(), islandDrive, ...footpaths]
+    .flatMap(path => path.getSpacedPoints(Math.ceil(path.getLength() / .28)));
   const pathDistance = (x: number,z: number) => roadSamples.reduce((nearest,road) => Math.min(nearest,Math.hypot(x-road.x,z-road.z)),Infinity);
   const plazaDistance = (x: number,z: number) => Math.hypot(x - plaza.x,z - plaza.z) - plaza.radius;
   const points = Array.from({ length: 330 }, () => new T.Vector3((random() - .5) * 40, 0, (random() - .5) * 30))
     .filter(p => shoreDistance(p.x, p.z) < -.05
       && destinations.every(d => Math.abs(p.x - d.x) > (d.id === "home" ? 5.7 : 4.2) || Math.abs(p.z - d.z) > 3.25)
-      && pathDistance(p.x,p.z) > 1.18 && plazaDistance(p.x,p.z) > .2);
+      && pathDistance(p.x,p.z) > 1.46 && plazaDistance(p.x,p.z) > .2);
   const object = new T.Object3D();
   plantTrees(root,treeSites(pathDistance,plazaDistance));
-  plantBorders(root,(x,z) => plazaDistance(x,z) > .34 && pathDistance(x,z) > 1.06
+  plantBorders(root,(x,z) => plazaDistance(x,z) > .34 && pathDistance(x,z) > 1.34
     && shoreDistance(x,z) < -.038 && waterfallBed(x,z) < .20
     && destinations.every(destination => foundationDistance(destination,x,z) > .12));
   plazaBenches(root);
@@ -126,7 +127,8 @@ export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomC
     shoreRock.setColorAt(i, new T.Color().setScalar(.57 + random() * .43));
   }
   root.add(shoreRock);
-  const groundCover = addGroundCover(root, points.filter((p,i)=>i%3===0 && groundSlope(p.x,p.z)<.57 && destinations.every(d=>foundationDistance(d,p.x,p.z)>.22) && Math.abs(p.z-12.2)>.45));
+  const groundCover = addGroundCover(root, points.filter((p,i)=>i%3===0 && groundSlope(p.x,p.z)<.57
+    && pathDistance(p.x,p.z) > 1.68 && destinations.every(d=>foundationDistance(d,p.x,p.z)>.22)));
   const offshoreRocks = createIslets(root,stone);
-  return { shoreRock, offshoreRocks, groundCover };
+  return { shoreRock, offshoreRocks, groundCover, pathDistance };
 }

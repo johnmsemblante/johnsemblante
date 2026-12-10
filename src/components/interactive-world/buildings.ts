@@ -4,6 +4,7 @@ import { beam, gabledRoof, monitorAtlas, parabolicDish, porticoStairs } from "./
 import { groundHeight, lotElevation } from "./ground";
 import { destinations, type DestinationId } from "./destinations";
 import { architecturalMap, box, clearBoxCache, material, mesh, randomSequence, signTexture } from "./geometry";
+import { daylightShader, daylightUniforms } from "./daylight";
 
 function interiorLight() {
   const size = 128;
@@ -43,13 +44,14 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
     transparent: true, opacity: .14, depthWrite: false,
   });
   glass.onBeforeCompile = hqGlass.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+    Object.assign(shader.uniforms,daylightUniforms);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${daylightShader}`)
+      .replace("#include <opaque_fragment>", `
       vec3 glazingView = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
       float grazing = pow(1.0 - clamp(dot(normal, glazingView), 0.0, 1.0), 3.0);
       vec3 reflectionRay = transpose(mat3(viewMatrix)) * reflect(-glazingView, normal);
-      float sky = smoothstep(-0.24, 0.24, reflectionRay.y);
       float horizon = 1.0 - smoothstep(0.0, 0.37, abs(reflectionRay.y));
-      vec3 skyTint = mix(vec3(0.27, 0.41, 0.50), vec3(0.43, 0.68, 0.94), sky) + 0.17 * horizon;
+      vec3 skyTint = atmosphericColor(reflectionRay) * mix(.64,1.,smoothstep(-.19,.13,reflectionRay.y)) + .07 * horizon;
       outgoingLight = mix(outgoingLight, skyTint, 0.39 + 0.40 * grazing);
       diffuseColor.a += grazing * 0.30;
       #include <opaque_fragment>
@@ -60,11 +62,11 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
   const amberFloor = wood.clone();
   amberFloor.color.set("#daaa77");
   amberFloor.emissive.set("#f3a34e");
-  amberFloor.emissiveIntensity = .84;
+  amberFloor.emissiveIntensity = .99;
   amberFloor.emissiveMap = interiorLight();
   const ceiling = material("#ffe2b5",.72);
   ceiling.emissive.set("#e8a35a");
-  ceiling.emissiveIntensity = .43;
+  ceiling.emissiveIntensity = .54;
   const bookBindings=["#8c3524","#a56029","#347287","#687941","#6e4b74","#e6c17f"].map(color=>material(color,.89));
   return {
     monitor: new T.MeshBasicMaterial({ map: monitorAtlas() }), slates: material("#2e4963",.52,.43),
@@ -199,7 +201,7 @@ function facade(group: T.Group, f: Finishes, width: number, depth: number, heigh
 
 function roomFloor(f: Finishes, id: Exclude<DestinationId, "home">, warmth: string, lamps: readonly [number, number, number, number]) {
   const floor = f.amberFloor.clone();
-  floor.emissiveIntensity = .39;
+  floor.emissiveIntensity = .56;
   const { x, z } = destinations.find(destination => destination.id === id)!;
   floor.onBeforeCompile = shader => {
     shader.uniforms.roomOrigin = { value: new T.Vector2(x, z) };
@@ -217,7 +219,7 @@ function roomFloor(f: Finishes, id: Exclude<DestinationId, "home">, warmth: stri
         vec2 a = (point - roomLamps.xy) * vec2(0.75, 0.94);
         vec2 b = (point - roomLamps.zw) * vec2(0.75, 0.94);
         float pools = exp(-dot(a, a)) + exp(-dot(b, b));
-        outgoingLight += diffuseColor.rgb * roomTint * min(1.0, pools) * 0.83;
+        outgoingLight += diffuseColor.rgb * roomTint * min(1.0, pools);
         #include <opaque_fragment>
       `);
   };
@@ -353,11 +355,6 @@ function headquarters(group: T.Group, f: Finishes) {
   }
   box(group,f.masonry,2.64,.148,.48,0,2.81,3.84,.045);
   box(group,f.warm,2.4,.026,.083,0,2.718,4.018,.008);
-  const logo = new T.TextureLoader().load("/icon.svg");
-  logo.colorSpace = T.SRGBColorSpace;
-  box(group,f.warm,1.61,1.56,.137,0,3.49,4.12,.115);
-  box(group,f.steel,1.54,1.49,.142,0,3.49,4.168,.115);
-  mesh(group,new T.PlaneGeometry(1.26,1.26),new T.MeshBasicMaterial({map:logo,transparent:true,toneMapped:false}),0,3.50,4.252);
   for (const side of [-1, 1]) {
     planter(group,f,side*2.48,3.55,.12,.38);
     planter(group, f, side * 1.92, 2.47, .39, .62);
@@ -451,8 +448,6 @@ function work(group: T.Group, f: Finishes) {
   }
   box(group,f.warm,4.51,.05,.08,0,2.81,1.39,.006);
   box(group,f.screen,5.64,.041,.046,0,2.97,2.322,.009);
-  box(group,f.steel,2.18,.27,.101,0,2.97,2.455,.035);
-  sign(group,"DEVELOPMENT STUDIO",2.11,0,2.971,2.51);
   planter(group,f,-2.91,1.82,.24,.54);
 }
 function residence(group: T.Group, f: Finishes) {
@@ -642,10 +637,6 @@ function ventures(group: T.Group, f: Finishes) {
   box(group,f.steel,5.92,.52,.142,0,2.735,2.382,.085);
   box(group,f.brass,5.74,.039,.038,0,2.489,2.468,.008);
   box(group,f.brass,5.74,.039,.038,0,2.983,2.468,.008);
-  sign(group,"VENTURES",2.73,.14,2.738,2.463);
-  mesh(group, new T.CylinderGeometry(.098, .073, .134, 16), f.ivory, -1.60, 2.735, 2.485);
-  mesh(group, new T.TorusGeometry(.051, .012, 5, 14), f.ivory, -1.495, 2.753, 2.50);
-  box(group, f.warm, .25, .020, .025, -1.61, 2.627, 2.50, 0);
   storefrontAwning(group,f);
   box(group, f.warm, 5.37, .035, .043, 0, 2.48, 2.69, .008);
   const labels=["GOLDEN TRAVEL","LAPSE HUB","THE LAZY BARISTA"];
@@ -704,7 +695,6 @@ function library(group: T.Group, f: Finishes) {
   box(group,f.masonry,3.94,.135,.39,0,2.49,2.27,.025);
   box(group,f.darkWood,3.99,.33,.151,0,2.32,2.251,.034);
   box(group,f.warm,3.88,.025,.021,0,2.168,2.34,.005);
-  sign(group,"THE DIGITAL LIBRARY",3.75,0,2.32,2.329);
   box(group,f.darkWood,3.41,.245,.105,0,2.33,-2.245,.035);
   sign(group,"THE DIGITAL LIBRARY",3.28,0,2.33,-2.303).rotation.y=Math.PI;
   roundTable(group,f,.55,.37,.47,.682);
@@ -779,10 +769,6 @@ function contact(group: T.Group, f: Finishes) {
   }
   armchair(group, f, 1.44, .73, f.ivory);
   box(group, f.screen, 4.71, .044, .049, 0, 2.515, 1.34, .007);
-  box(group,f.steel,1.06,.62,.121,0,2.967,2.385,.085);
-  const frame=[[-.343,2.771],[.343,2.771],[.343,3.147],[-.343,3.147],[-.343,2.771]];
-  for(let i=1;i<frame.length;i++) beam(group,f.screen,new T.Vector3(...frame[i-1] as [number,number],2.455),new T.Vector3(...frame[i] as [number,number],2.455),.035,.027);
-  for(const x of [-.343,.343]) beam(group,f.screen,new T.Vector3(x,3.147,2.455),new T.Vector3(0,2.927,2.455),.029,.030);
   box(group,blue,3.26,.233,.092,0,2.58,-2.215,.03);
   sign(group,"COMMUNICATION CENTER",3.12,0,2.58,-2.268).rotation.y=Math.PI;
   planter(group,f,-2.56,2.47,.14,.63);

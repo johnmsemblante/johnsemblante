@@ -19,11 +19,11 @@ function load(name) {
 
 test("authored tree sites keep trunks clear of approaches and building lots", () => {
   const { treeSites } = load("foliage");
-  const { roadRoutes, footpath, plaza } = load("streets");
+  const { roadRoutes, footpaths, islandDrive, plaza } = load("streets");
   const { foundationDistance, shoreDistance, waterfallBed } = load("ground");
   const { destinations } = load("destinations");
-  const routes = [...Object.values(roadRoutes()), footpath];
-  const samples = routes.flatMap(route => route.getSpacedPoints(35));
+  const routes = [...Object.values(roadRoutes()), islandDrive, ...footpaths];
+  const samples = routes.flatMap(path => path.getSpacedPoints(Math.ceil(path.getLength() / .28)));
   const precise = routes.flatMap(route => route.getSpacedPoints(180));
   const pathDistance = (points,x,z) => points.reduce((nearest,point) => Math.min(nearest, Math.hypot(x-point.x,z-point.z)),Infinity);
   const plazaDistance = (x,z) => Math.hypot(x-plaza.x,z-plaza.z)-plaza.radius;
@@ -70,6 +70,44 @@ test("both waterfalls follow their inlets and clear the cliff before reaching th
   finish.dispose();
 });
 
+test("the coastal field follows a transformed islet and preserves its shallows when rocks load", () => {
+  const { waterLevel } = load("ground");
+  const { cliffGeometry } = load("landform");
+  const { coastFieldExtent, coastFieldRange, createCoastField } = load("water-coast");
+  const cliff = cliffGeometry();
+  const box = new T.BoxGeometry(2, 2, 2);
+  const islet = new T.Mesh(box.toNonIndexed());
+  islet.position.set(28, waterLevel, -18);
+  islet.scale.set(1.6, .9, .8);
+  islet.rotation.y = Math.PI / 5;
+  const { texture, setRocks } = createCoastField(cliff, [islet]);
+  const { data, width } = texture.image;
+  const sample = (point, channel) => {
+    const x = Math.floor((point.x / coastFieldExtent + 1) * width / 2);
+    const z = Math.floor((point.z / coastFieldExtent + 1) * width / 2);
+    return data[(z * width + x) * 4 + channel] / 255 * coastFieldRange;
+  };
+  const lip = islet.localToWorld(new T.Vector3(1, 0, 0));
+  const shelf = islet.localToWorld(new T.Vector3(2, 0, 0));
+  assert.ok(sample(lip, 2) < .23);
+  assert.ok(sample(shelf, 2) > 1.35 && sample(shelf, 2) < 1.85);
+  assert.equal(sample(new T.Vector3(-31, waterLevel, -21), 2), coastFieldRange);
+  assert.ok(sample(lip, 0) > sample(lip, 2));
+  assert.equal(sample(lip, 1), coastFieldRange);
+  const distance = sample(lip, 2);
+  const boulder = new T.Mesh(box);
+  boulder.position.copy(lip);
+  setRocks([boulder]);
+  assert.ok(sample(lip, 1) < .2);
+  assert.equal(sample(lip, 2), distance);
+  texture.dispose();
+  cliff.dispose();
+  box.dispose();
+  islet.geometry.dispose();
+  islet.material.dispose();
+  boulder.material.dispose();
+});
+
 test("island arrivals fit portrait screens and remain above terrain along their approach", () => {
   const { IslandCamera } = load("camera");
   const { destinations } = load("destinations");
@@ -97,6 +135,36 @@ test("island arrivals fit portrait screens and remain above terrain along their 
     controls.move(1400, null, undefined, true);
     assert.equal(controls.camera.zoom, 1);
   }
+});
+
+test("the overview keeps the island in frame from narrow phones to ultrawide monitors", () => {
+  const { IslandCamera } = load("camera");
+  const { cliffGeometry } = load("landform");
+  const { waterfallChannels } = load("ground");
+  const { waterfallPoint } = load("waterfall-geometry");
+  const cliff = cliffGeometry();
+  const positions = cliff.getAttribute("position");
+  const controls = new IslandCamera();
+  const projected = new T.Vector3();
+  for (const [width, height] of [[320, 568], [390, 844], [1440, 900], [1920, 1080], [3440, 1440]]) {
+    controls.fit(width, height);
+    const { camera } = controls;
+    camera.updateMatrixWorld();
+    const bounds = new T.Box2();
+    for (let i = 0; i < positions.count; i++) {
+      projected.fromBufferAttribute(positions, i).project(camera);
+      bounds.expandByPoint(projected);
+    }
+    for (const channel of waterfallChannels) {
+      projected.copy(waterfallPoint(channel, 0, 1)).project(camera);
+      bounds.expandByPoint(projected);
+    }
+    const coverage = (bounds.max.x - bounds.min.x) / 2;
+    assert.ok(coverage >= .88, `${width}×${height} cliff coverage: ${coverage}`);
+    assert.ok(bounds.min.x > -.99 && bounds.max.x < .99 && bounds.min.y > -.98 && bounds.max.y < .98,
+      `${width}×${height} needs clearance around the coast: ${JSON.stringify(bounds)}`);
+  }
+  cliff.dispose();
 });
 
 test("the terrain height sampler agrees with the cap mesh and foundation levels", () => {
@@ -130,18 +198,25 @@ test("the terrain height sampler agrees with the cap mesh and foundation levels"
   }
 });
 
-test("each road reaches its destination threshold and its ribbon follows the sampled grade", () => {
+test("the island drive connects each approach and stays clear of the fountain plaza", () => {
   const { destinations } = load("destinations");
-  const { groundHeight, shoreDistance } = load("ground");
-  const { ribbon, roadRoutes, plaza, footpath } = load("streets");
+  const { foundationDistance, groundHeight, shoreDistance, waterfallBed } = load("ground");
+  const { ribbon, roadRoutes, islandDrive, plaza, footpaths } = load("streets");
   const routes = roadRoutes();
   const ray = new T.Raycaster();
   const finish = new T.MeshBasicMaterial({ side: T.DoubleSide });
-  for (const destination of destinations.slice(1)) {
+  assert.equal(islandDrive.closed, true);
+  for (const destination of destinations) {
     const route = routes[destination.id];
     const end = route.getPoint(1);
     assert.ok(Math.hypot(end.x-destination.door[0],end.z-destination.door[1]) < 1e-6, destination.id);
-    const road = new T.Mesh(ribbon(route, 1.78, .121), finish);
+    if (destination.id !== "home") {
+      const start = route.getPoint(0);
+      assert.ok(islandDrive.points.some(point => point.distanceTo(start) < .001), destination.id);
+    }
+  }
+  for (const [route, width, elevation] of [[islandDrive, 2.04, .125], ...destinations.slice(1).map(site => [routes[site.id], 1.56, .137])]) {
+    const road = new T.Mesh(ribbon(route, width, elevation), finish);
     for (let i = 1; i < 25; i++) {
       const point = route.getPointAt(i / 25);
       const tangent = route.getTangentAt(i / 25);
@@ -149,22 +224,24 @@ test("each road reaches its destination threshold and its ribbon follows the sam
         const x = point.x - tangent.z * lateral, z = point.z + tangent.x * lateral;
         ray.set(new T.Vector3(x,10,z), new T.Vector3(0,-1,0));
         const [hit] = ray.intersectObject(road);
-        assert.ok(hit, `${destination.id} road has a continuous running surface`);
+        assert.ok(hit, "roads have continuous running surfaces");
         const clearance = hit.point.y - groundHeight(x,z);
-        assert.ok(clearance >= .03 && clearance <= .22, `${destination.id} clearance ${clearance}`);
+        assert.ok(clearance >= .03 && clearance <= .22, `road clearance ${clearance}`);
+        assert.ok(shoreDistance(x,z) < 0);
+        assert.ok(Math.hypot(x - plaza.x, z - plaza.z) > plaza.radius);
+        assert.ok(foundationDistance(destinations[0],x,z) > 0);
       }
     }
     road.geometry.dispose();
   }
-  for (const id of ["home", "work", "ventures", "blog", "contact"]) {
-    const start = routes[id].getPoint(0);
-    assert.ok(Math.hypot(start.x,start.z-plaza.z) < plaza.radius, id);
+  for (const path of footpaths) {
+    const plazaEntry = path.getPoint(1);
+    assert.ok(Math.hypot(plazaEntry.x, plazaEntry.z - plaza.z) < plaza.radius);
+    assert.equal(path.points.filter(point => islandDrive.points.some(node => point.distanceTo(node) < .001)).length, 1);
+    for (const point of path.getSpacedPoints(125)) {
+      assert.ok(shoreDistance(point.x, point.z) < -.04, "the walk stays inside the grassy cap");
+      assert.ok(waterfallBed(point.x, point.z) < .15, "the walk clears the waterfall inlets");
+    }
   }
-  const aboutStart = routes.about.getPoint(0);
-  assert.ok(routes.work.getPoints(80).some(point => point.distanceTo(aboutStart) < .04));
-  for (const point of footpath.getSpacedPoints(80)) {
-    assert.ok(shoreDistance(point.x, point.z) < -.04, "the approach stays inside the grassy cap");
-  }
-  assert.ok(footpath.getSpacedPoints(80).some(point => Math.hypot(point.x, point.z - plaza.z) < plaza.radius));
   finish.dispose();
 });

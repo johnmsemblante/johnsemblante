@@ -2,19 +2,28 @@
 import { waterLevel } from "./ground";
 
 const resolution = 256;
-export const coastFieldExtent = 32;
+export const coastFieldExtent = 36;
 export const coastFieldRange = 7;
+const samples = Float64Array.from({ length: resolution }, (_, i) => ((i + .5) / resolution * 2 - 1) * coastFieldExtent);
 
-function section(geometry: T.BufferGeometry) {
-  const edges: number[][] = [], position = geometry.getAttribute("position"), index = geometry.getIndex()!;
-  for (let i = 0; i < index.count; i += 3) {
+function span(min: number, max: number) {
+  const texel = (value: number) => ((value / coastFieldExtent + 1) * resolution - 1) / 2;
+  return [Math.max(0, Math.ceil(texel(min))), Math.min(resolution - 1, Math.floor(texel(max)))] as const;
+}
+
+function section(geometry: T.BufferGeometry, transform?: T.Matrix4) {
+  const edges: number[][] = [], position = geometry.getAttribute("position"), index = geometry.getIndex();
+  const a = new T.Vector3(), b = new T.Vector3();
+  for (let i = 0; i < (index?.count ?? position.count); i += 3) {
     const points: number[] = [];
     for (let j = 0; j < 3; j++) {
-      const a = index.getX(i + j), b = index.getX(i + (j + 1) % 3);
-      const ya = position.getY(a), yb = position.getY(b);
-      if ((ya <= waterLevel) === (yb <= waterLevel)) continue;
-      const t = (waterLevel - ya) / (yb - ya);
-      points.push(T.MathUtils.lerp(position.getX(a), position.getX(b), t), T.MathUtils.lerp(position.getZ(a), position.getZ(b), t));
+      const start = i + j, end = i + (j + 1) % 3;
+      a.fromBufferAttribute(position, index ? index.getX(start) : start);
+      b.fromBufferAttribute(position, index ? index.getX(end) : end);
+      if (transform) { a.applyMatrix4(transform); b.applyMatrix4(transform); }
+      if ((a.y <= waterLevel) === (b.y <= waterLevel)) continue;
+      const t = (waterLevel - a.y) / (b.y - a.y);
+      points.push(T.MathUtils.lerp(a.x, b.x, t), T.MathUtils.lerp(a.z, b.z, t));
     }
     if (points.length === 4) edges.push(points);
   }
@@ -25,30 +34,47 @@ function pack(value: number) {
   return Math.round(255 * T.MathUtils.clamp(value / coastFieldRange, 0, 1));
 }
 
-export function createCoastField(cliff: T.BufferGeometry) {
-  const data = new Uint8Array(resolution * resolution * 4);
+function rasterizeEdges(data: Uint8Array, edges: number[][], channel: number) {
+  for (const [ax, az, bx, bz] of edges) {
+    const [x0, x1] = span(Math.min(ax,bx) - coastFieldRange, Math.max(ax,bx) + coastFieldRange);
+    const [z0, z1] = span(Math.min(az,bz) - coastFieldRange, Math.max(az,bz) + coastFieldRange);
+    const vx = bx - ax, vz = bz - az, lengthSquared = vx * vx + vz * vz || 1;
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      const px = samples[x] - ax, pz = samples[z] - az;
+      const t = Math.max(0, Math.min(1, (px * vx + pz * vz) / lengthSquared));
+      const i = (z * resolution + x) * 4 + channel;
+      data[i] = Math.min(data[i], pack(Math.sqrt((px - t * vx) ** 2 + (pz - t * vz) ** 2)));
+    }
+  }
+}
+
+export function createCoastField(cliff: T.BufferGeometry, islets: readonly T.Mesh[]) {
+  const data = new Uint8Array(resolution * resolution * 4).fill(255);
   const texture = new T.DataTexture(data, resolution, resolution, T.RGBAFormat);
   texture.magFilter = texture.minFilter = T.LinearFilter;
   const edges = section(cliff);
-  const world = (i: number) => ((i + .5) / resolution * 2 - 1) * coastFieldExtent;
+  rasterizeEdges(data, edges, 0);
+  // Fill the main island interior by crossing its outline once per row.
   for (let y = 0; y < resolution; y++) {
-    const z = world(y);
-    for (let x = 0; x < resolution; x++) {
-      const wx = world(x);
-      let nearest = coastFieldRange ** 2, inside = false;
-      for (const [ax, az, bx, bz] of edges) {
-        const vx = bx - ax, vz = bz - az, px = wx - ax, pz = z - az;
-        if ((az > z) !== (bz > z) && wx < ax + vx * (z - az) / vz) inside = !inside;
-        if (Math.abs(px) > coastFieldRange + 1 || Math.abs(pz) > coastFieldRange + 1) continue;
-        const t = Math.max(0, Math.min(1, (px * vx + pz * vz) / (vx * vx + vz * vz || 1)));
-        nearest = Math.min(nearest, (px - t * vx) ** 2 + (pz - t * vz) ** 2);
-      }
-      const i = (y * resolution + x) * 4;
-      data[i] = inside ? 0 : pack(Math.sqrt(nearest));
-      data[i + 1] = 255;
-      data[i + 3] = 255;
+    const z = samples[y], crossings: number[] = [];
+    for (const [ax, az, bx, bz] of edges) {
+      if ((az > z) !== (bz > z)) crossings.push(ax + (bx - ax) * (z - az) / (bz - az));
+    }
+    if (!crossings.length) continue;
+    crossings.sort((a,b) => b - a);
+    let crossing = 0;
+    for (let x = resolution - 1; x >= 0; x--) {
+      while (crossing < crossings.length && samples[x] < crossings[crossing]) crossing++;
+      if (crossing % 2) data[(y * resolution + x) * 4] = 0;
     }
   }
+
+  // Loose boulders keep their independent contact field in green.
+  for (const islet of islets) {
+    islet.updateWorldMatrix(true, false);
+    rasterizeEdges(data, section(islet.geometry, islet.matrixWorld), 2);
+  }
+  texture.needsUpdate = true;
 
   return {
     texture,
@@ -73,14 +99,16 @@ export function createCoastField(cliff: T.BufferGeometry) {
             rx: Math.max(.12, (bounds.max.x - bounds.min.x) * .5 * breadth), rz: Math.max(.12, (bounds.max.z - bounds.min.z) * .5 * breadth) });
         }
       }
-      for (let y = 0; y < resolution; y++) for (let x = 0; x < resolution; x++) {
-        const wx = world(x), wz = world(y);
-        let distance = coastFieldRange;
-        for (const rock of footprints) {
-          const dx = wx - rock.x, dz = wz - rock.z;
-          distance = Math.min(distance, Math.max(0, Math.hypot(dx / rock.rx, dz / rock.rz) - 1) * Math.min(rock.rx, rock.rz));
+      for (let i = 1; i < data.length; i += 4) data[i] = 255;
+      for (const { x: centerX, z: centerZ, rx, rz } of footprints) {
+        const radius = Math.min(rx, rz), reach = 1 + coastFieldRange / radius;
+        const [x0, x1] = span(centerX - rx * reach, centerX + rx * reach);
+        const [z0, z1] = span(centerZ - rz * reach, centerZ + rz * reach);
+        for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+          const dx = (samples[x] - centerX) / rx, dz = (samples[z] - centerZ) / rz;
+          const i = (z * resolution + x) * 4 + 1;
+          data[i] = Math.min(data[i], pack((Math.sqrt(dx * dx + dz * dz) - 1) * radius));
         }
-        data[(y * resolution + x) * 4 + 1] = pack(distance);
       }
       texture.needsUpdate = true;
     },

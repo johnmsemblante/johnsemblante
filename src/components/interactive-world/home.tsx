@@ -17,12 +17,12 @@ import "./island.css";
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
 const anchors = {
-  home: [[55.2, 54.68], [55.86, 51.75]],
-  work: [[28.43, 42.91], [28.15, 48.03]],
-  about: [[54.89, 32.81], [53.93, 44.45]],
-  ventures: [[80.33, 46.1], [80.21, 48.51]],
-  blog: [[18.61, 61.47], [19.96, 54.55]],
-  contact: [[76.59, 63.95], [78.12, 54.76]],
+  home: [[49.34, 48.87], [49.82, 50.06]],
+  work: [[25.30, 34.99], [24.85, 45.76]],
+  about: [[50.63, 26.07], [49.53, 42.52]],
+  ventures: [[75.37, 37.81], [75.05, 46.10]],
+  blog: [[22.87, 56.10], [24.10, 52.92]],
+  contact: [[72.72, 56.99], [74.09, 52.75]],
 };
 
 class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -30,6 +30,13 @@ class GraphicsBoundary extends Component<{ children: ReactNode; onError: () => v
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { this.props.onError(); }
   render() { return this.state.failed ? null : this.props.children; }
+}
+
+function IslandPoster() {
+  return <picture className="island-poster">
+    <source media="(max-width: 899px) and (orientation: portrait)" srcSet={`${poster}-mobile.webp`} />
+    <img src={`${poster}.webp`} alt="" fetchPriority="high" />
+  </picture>;
 }
 
 export function WorldHome({ classic, content, contact }: { classic: ReactNode; content: HQContent; contact: ReactNode }) {
@@ -47,13 +54,11 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<DestinationId | null>(null);
   const [arrived, setArrived] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [quality, setQuality] = useState<IslandQuality>("auto");
   const selectedRef = useRef<DestinationId | null>(null);
   const api = useRef<IslandHandle>(null);
   const returning = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const resetButton = useRef<HTMLButtonElement>(null);
   const links = useRef(new Map<DestinationId, HTMLAnchorElement>());
   const focus = useRef<HTMLElement | null>(null);
   const pendingFocus = useRef<HTMLElement | null>(null);
@@ -115,7 +120,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
     if (id === "home" && selectedRef.current) { reset(); return; }
     if (id === selectedRef.current) return;
     pendingFocus.current = null;
-    if (!selectedRef.current) focus.current = links.current.get(id) ?? resetButton.current;
+    if (!selectedRef.current) focus.current = links.current.get(id) ?? null;
     else focus.current = links.current.get(id) ?? focus.current;
     returning.current = false;
     selectedRef.current = id;
@@ -157,16 +162,25 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
       <HomeModeToggle />
     </header>
     <div className="island-intro">
-      <div><p className="island-title">My Digital World</p><h1 id="home-hero-title"><PageText scope="home_3" fallback="Cebu Web Developer" /></h1></div>
-      <p className="island-guide" id="island-guide">Choose a sign or building to explore.</p>
+      <h1 id="home-hero-title">Welcome to My <span><strong>Interactive</strong> Portfolio</span></h1>
+      <p id="island-guide">
+        <span data-island-service="true"><PageText scope="home_3" fallback="Cebu Web Developer" /></span>
+        <span className="island-intro-detail"> · Choose a building to explore my work, ventures, and writing.</span>
+        <span className="island-intro-compact"> · Pick a building.</span>
+      </p>
     </div>
     <div className="island-stage" role="group" aria-label="Island map" aria-describedby="island-guide">
-      <picture className="island-poster">
-        <source media="(max-width: 699px)" srcSet={`${poster}-mobile.webp`} />
-        <img src={`${poster}.webp`} alt="" fetchPriority="high" />
-      </picture>
+      {scene === "loading" && <div className="island-preloader" role="status">
+        <span className="island-preloader-mark" aria-hidden="true">js<span>.</span></span>
+        <span>Loading the island…</span>
+      </div>}
+      {scene === "poster" && <IslandPoster />}
+      <noscript>
+        <style>{".island-preloader,.island-header .hq-mode{display:none}.island[data-scene=loading] .island-labels{visibility:visible}"}</style>
+        <IslandPoster />
+      </noscript>
       {mounted && scene !== "poster" && <GraphicsBoundary key={attempt} onError={fallback}>
-        <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} quality={quality} paused={arrived || paused} />
+        <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} quality={quality} paused={arrived} />
       </GraphicsBoundary>}
       <nav className="island-labels" aria-label="Island destinations">
         {destinations.map(item => <a key={item.id} ref={element => { if (element) links.current.set(item.id, element); else links.current.delete(item.id); }}
@@ -184,17 +198,16 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
     </div>
     <footer className="island-controls">
       <small className="island-copyright">&copy; {new Date().getUTCFullYear()} John Semblante</small>
-      <p aria-live="polite">{selected && !arrived ? `Traveling to ${destination?.label}…` : scene === "poster" ? "Static map · all destinations available" : scene === "loading" ? "Loading 3D island…" : ""}</p>
-      <noscript><style>{".island-controls > div,.island-controls > p,.island-header .hq-mode{display:none}"}</style></noscript>
+      <p className={scene === "poster" ? "island-fallback-notice" : "island-visually-hidden"} aria-live="polite">
+        {selected && !arrived ? `Traveling to ${destination?.label}…` : scene === "poster" ? "Static map · all destinations available" : ""}
+      </p>
       <div>
         {scene === "poster" && <button type="button" onClick={() => { setAttempt(value => value + 1); setScene("loading"); }}>Retry 3D</button>}
-        {scene === "ready" && <>
+        {scene === "ready" &&
           <select aria-label="Scene quality" value={quality} onChange={event => setQuality(event.target.value as IslandQuality)}>
-            <option value="auto">Auto quality</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+            <option value="auto">Quality · Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
           </select>
-          <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? "Resume animation" : "Pause animation"}</button>
-        </>}
-        <button type="button" ref={resetButton} onClick={reset}><HQIcon name="reset" size={16} />{selected ? "Back to island" : "Reset view"}</button>
+        }
       </div>
     </footer>
     <dialog className="island-dialog" id="island-destination" ref={dialog} aria-labelledby="island-dialog-title" onCancel={event => { event.preventDefault(); reset(); }}>

@@ -6,24 +6,35 @@ import { architecturalMap, material, mesh, randomSequence } from "./geometry";
 import { createPlazaFountain } from "./plaza-fountain";
 
 export const plaza = { x: 0, z: 8.3, radius: 3.28 };
-export const footpath = curve([
-  [-12.75, 11.49], [-11.62, 12.03], [-8.48, 11.42], [-5.45, 10.93], [-3.55, 10.7],
-  [0, 11.55], [3.55, 10.7], [5.45, 10.93], [8.24, 11.39], [11.20, 12.02], [12.35, 11.49],
-]);
-const junction = new T.Vector2(-7.05, 2.6);
+const westStudio = [-7.75, -.55] as const;
+const westLibrary = [-7.16, 3.8] as const;
+const eastStudio = [7.82, -.68] as const;
+const eastPavilion = [7.18, 3.85] as const;
+const upperTerrace = [-.88, -6.85] as const;
+const plazaCrossings = [[-5.23, 9.87], [5.23, 9.87]] as const;
+export const footpaths = [
+  curve([[-12.75,11.49], [-11.35,12.02], [-9.04,11.7], [-7.15,10.93], plazaCrossings[0], [-4.1,9.45], [-2.78,9.43]]),
+  curve([[12.35,11.49], [11.36,11.98], [9.08,11.66], [7.17,10.96], plazaCrossings[1], [4.1,9.45], [2.78,9.43]]),
+];
 
-function curve(points: readonly (readonly [number, number])[]) {
-  return new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z)));
+export const islandDrive = curve([
+  upperTerrace, [4.25, -6.47], [6.92, -4.51], eastStudio, eastPavilion,
+  [5.95, 8.1], plazaCrossings[1], [4.1, 11.48], [1.8,12.62], [0,12.76], [-1.8,12.62],
+  [-4.1, 11.48], plazaCrossings[0], [-5.95, 8.1], westLibrary, westStudio, [-6.94, -4.39], [-4.27, -6.44],
+], true);
+
+function curve(points: readonly (readonly [number, number])[], closed = false) {
+  return new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z)), closed);
 }
 
 export function roadRoutes() {
   const [home,work,about,ventures,blog,contact] = destinations;
   return {
-    work: curve([[-2.4, 7], [-4.35, 5.75], [junction.x, junction.y], [-10.35, .3], work.door]),
-    about: curve([[junction.x, junction.y], [-6.3, -.25], [-5.65, -4.3], [-3.9, -6.87], [-1.10, -7.56], [-.51, -8.19], about.door]),
-    ventures: curve([[2.4, 7], [4.35, 5.75], [7.35, 3.05], [10.65, .25], ventures.door]),
-    blog: curve([[-2.36, 9.73], [-5.15, 8.92], [-8.18, 6.25], [-10.37, 4.85], blog.door]),
-    contact: curve([[2.36, 9.73], [5.15, 8.92], [8.02, 6.35], [10.25, 4.89], contact.door]),
+    work: curve([westStudio, [-9.38, -.25], [-11.52, -.71], [-12.63, -1.8], work.door]),
+    about: curve([upperTerrace, [-.6, -7.58], about.door]),
+    ventures: curve([eastStudio, [9.57, -.4], [11.42, -.88], [12.43, -1.75], ventures.door]),
+    blog: curve([westLibrary, [-8.95, 4.23], [-10.89, 4.34], [-12.23, 4.62], blog.door]),
+    contact: curve([eastPavilion, [8.96, 4.21], [10.8, 4.27], [11.91, 4.61], contact.door]),
     home: curve([[0, 8.8], [0, 6.4], home.door]),
   };
 }
@@ -48,12 +59,13 @@ export function ribbon(path: T.CatmullRomCurve3, width: number, height: number, 
   const steps = Math.ceil(length / .14);
   const columns = Math.max(1, Math.ceil(width / .34));
   const stride = columns + 1;
+  const center = new T.Vector3();
   let previous = false;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const point = path.getPointAt(t);
     const direction = path.getTangentAt(t);
-    const include = !trim || trim(point, t * length);
+    const include = !trim || trim(center.set(point.x - direction.z * offset, 0, point.z + direction.x * offset), t * length);
     for (let j = 0; j <= columns; j++) {
       const across = offset + width * (j / columns - .5);
       const x = point.x - direction.z * across, z = point.z + direction.x * across;
@@ -157,12 +169,12 @@ function lamps(root: T.Group, routes: ReturnType<typeof roadRoutes>) {
   const iron=material("#53403d",.56,.41);
   const crystal=new T.MeshBasicMaterial({color:"#ffe1a1",toneMapped:false});
   const sites = [
-    [routes.work,.59,1], [routes.work,.82,1], [routes.ventures,.57,-1], [routes.ventures,.81,-1],
-    [routes.about,.44,1], [routes.about,.70,1], [footpath,.22,1], [footpath,.80,1],
+    [routes.work,.72,1], [routes.ventures,.71,-1], [routes.blog,.62,-1], [routes.contact,.63,1],
+    [islandDrive,.13,1], [islandDrive,.87,1], [footpaths[0],.29,1], [footpaths[1],.29,-1],
   ] as const;
   const positions = sites.map(([path,t,side]) => {
     const point=path.getPointAt(t), tangent=path.getTangentAt(t);
-    const offset=(path===footpath ? .63 : 1.28)*side;
+    const offset=(footpaths.includes(path) ? .69 : path===islandDrive ? 1.46 : 1.24)*side;
     return [point.x-tangent.z*offset,point.z+tangent.x*offset] as const;
   });
   for(const [x,z] of positions) {
@@ -173,9 +185,10 @@ function lamps(root: T.Group, routes: ReturnType<typeof roadRoutes>) {
     posts.push(new T.CylinderGeometry(.13,.087,.043,8).translate(x,y+1.14,z));
     bulbs.push(new T.CylinderGeometry(.11,.098,.18,8).translate(x,y+1.25,z));
   }
-  for (const value of [.26, .37, .63, .74]) {
-    const point = footpath.getPointAt(value), tangent = footpath.getTangentAt(value);
-    const x = point.x + tangent.z * .67, z = point.z - tangent.x * .67;
+  for (const [index, path] of footpaths.entries()) for (const value of [.17, .43]) {
+    const point = path.getPointAt(value), tangent = path.getTangentAt(value);
+    const outside = index === 0 ? .71 : -.71;
+    const x = point.x - tangent.z * outside, z = point.z + tangent.x * outside;
     if (Math.hypot(x - plaza.x, z - plaza.z) < plaza.radius + .13) continue;
     const y = groundHeight(x, z);
     posts.push(new T.CylinderGeometry(.073, .095, .56, 8).translate(x,y+.27,z));
@@ -196,7 +209,7 @@ export function createStreets(root: T.Group, ready: () => void) {
   stone.bumpMap = stoneMap;
   stone.bumpScale = .04;
   stone.side = T.DoubleSide;
-  const asphalt = material("#b4a2aa",.88);
+  const asphalt = material("#797781",.9);
   asphalt.map = roadMap;
   asphalt.bumpMap = roadMap;
   asphalt.bumpScale = .029;
@@ -218,50 +231,85 @@ export function createStreets(root: T.Group, ready: () => void) {
   const rails: T.BufferGeometry[] = [], stripe: T.BufferGeometry[] = [], spill: T.BufferGeometry[] = [];
   for (const [id, path] of Object.entries(routes) as [DestinationId,T.CatmullRomCurve3][]) {
     paths.set(id,path);
-    const focus = new T.Mesh(ribbon(path,id === "home" ? 1.1 : 1.65,.163),new T.MeshBasicMaterial({
-      color: destinations.find(site=>site.id===id)!.accent, opacity:.26, transparent:true, depthWrite:false, side:T.DoubleSide,
+    const focusShape = ribbon(path,id === "home" ? 1.1 : 1.48,.163,{acrossUv:true});
+    const uv = focusShape.getAttribute("uv");
+    const colors = new Float32Array(uv.count * 4).fill(1);
+    const length = path.getLength();
+    for (let i = 0; i < uv.count; i++) {
+      const distance = uv.getY(i) * length;
+      const edge = Math.min(uv.getX(i), 1 - uv.getX(i));
+      colors[i * 4 + 3] = T.MathUtils.smoothstep(distance,.46,1.65)
+        * T.MathUtils.smoothstep(length - distance,0,.37) * T.MathUtils.smoothstep(edge,0,.22);
+    }
+    focusShape.setAttribute("color", new T.BufferAttribute(colors,4));
+    const focus = new T.Mesh(focusShape,new T.MeshBasicMaterial({
+      color: destinations.find(site=>site.id===id)!.accent, opacity:.26, vertexColors:true,
+      transparent:true, depthWrite:false, side:T.DoubleSide,
     }));
     focus.visible=false;
     group.add(focus);
     highlights.set(id,focus);
-    if (id === "home") continue;
-    const width = 1.78;
-    base.push(ribbon(path,width+.39,.097));
-    road.push(ribbon(path,width,.121));
+  }
+  const streets = [islandDrive, routes.work, routes.about, routes.ventures, routes.blog, routes.contact];
+  const centerlines = streets.map(path => path.getSpacedPoints(Math.ceil(path.getLength() / .16)));
+  const walkSamples = footpaths.flatMap(path => path.getSpacedPoints(75));
+  const atCrossing = (point: T.Vector3) => walkSamples.some(sample => sample.distanceToSquared(point) < .71 ** 2);
+  for (const [index, path] of streets.entries()) {
+    const main = path === islandDrive;
+    const width = main ? 2.04 : 1.56;
+    base.push(ribbon(path,width+.38,main ? .094 : .098));
+    road.push(ribbon(path,width,main ? .125 : .137));
     const length = path.getLength();
-    const awayFromJunction = (position:T.Vector3, distance:number) =>
-      plazaDistance(position) > plaza.radius+.16 && distance < length-.17 &&
-      (!(id === "work" || id === "about") || Math.hypot(position.x-junction.x,position.z-junction.y) > 1.27);
+    // Leave openings in the curbs and markings where the paved surfaces meet.
+    const clearOfConnections = (position:T.Vector3, distance:number) =>
+      !atCrossing(position) && (main || distance < length - .2) &&
+      !centerlines.some((points, i) => i !== index && (main || i === 0) &&
+        points.some(point => point.distanceToSquared(position) < (main ? .97 : 1.23) ** 2));
     for (const side of [-1,1]) {
       const offset = side*(width/2+.095);
-      const options={offset,trim:awayFromJunction};
+      const options={offset,trim:clearOfConnections};
       edges.push(ribbon(path,.16,.141,options));
       rails.push(ribbon(path,.062,.155,options));
       spill.push(ribbon(path,.38,.149,{...options,acrossUv:true}));
     }
-    stripe.push(ribbon(path,.036,.134,{trim:(position,distance)=>
-      awayFromJunction(position,distance) && distance% .91 < .47}));
+    if (main) stripe.push(ribbon(path,.044,.145,{trim:(position,distance)=>
+      clearOfConnections(position,distance) && distance % 1.12 < .51}));
   }
-  const paved = [footpath, routes.home];
-  for (const path of paved) {
-    const w=path === routes.home ? 2.58 : .81;
+  for (const [i, [x,z]] of plazaCrossings.entries()) {
+    const path = footpaths[i];
+    const crossingIndex = path.points.findIndex(point => point.x === x && point.z === z);
+    const tangent = path.getTangent(crossingIndex / (path.points.length - 1));
+    for (const offset of [-.76,-.38,0,.38,.76]) {
+      const centerX = x + tangent.x * offset, centerZ = z + tangent.z * offset;
+      const mark = curve([
+        [centerX - tangent.z * .57, centerZ + tangent.x * .57],
+        [centerX + tangent.z * .57, centerZ - tangent.x * .57],
+      ]);
+      stripe.push(ribbon(mark,.15,.15,{trim:point => centerlines[0].some(sample => sample.distanceToSquared(point) < .94 ** 2)}));
+    }
+  }
+  const paved = [
+    [footpaths[0], 1.04], [footpaths[1], 1.04], [routes.home, 2.58],
+  ] as const;
+  const pavers: T.BufferGeometry[] = [], seams: T.BufferGeometry[] = [];
+  for (const [path, w] of paved) {
     const outsidePlaza = (point:T.Vector3) => plazaDistance(point)>plaza.radius-.03;
     base.push(ribbon(path,w+.18,.074,{trim:outsidePlaza}));
-    mesh(group,ribbon(path,w,.105,{trim:outsidePlaza}),pathFinish).receiveShadow=true;
+    pavers.push(ribbon(path,w,.105,{trim:outsidePlaza}));
     // Point the grain in world space and use individual slim seams across the walkway.
-    const seams:T.BufferGeometry[]=[];
     for(let d=.26;d<path.getLength();d+=.39) {
       const t=d/path.getLength(), point=path.getPointAt(t), tangent=path.getTangentAt(t);
-      if(!outsidePlaza(point)) continue;
+      if(!outsidePlaza(point) || centerlines[0].some(sample => sample.distanceToSquared(point) < 1.08 ** 2)) continue;
       const across = new T.Vector3(-tangent.z,0,tangent.x).multiplyScalar(w*.49);
       const a=point.clone().sub(across), b=point.clone().add(across);
       seams.push(ribbon(curve([[a.x,a.z],[b.x,b.z]]),.017,.112));
     }
-    joined(group,seams,brass);
   }
   const pickup = curve([[9.16,-3.02],[10.22,-2.94],[11.46,-2.55],[12.18,-2.48]]);
   base.push(ribbon(pickup,1.17,.086));
-  mesh(group,ribbon(pickup,.97,.108),pathFinish).receiveShadow=true;
+  pavers.push(ribbon(pickup,.97,.108));
+  joined(group,pavers,pathFinish);
+  joined(group,seams,brass);
   joined(group,base,stone);
   joined(group,road,asphalt);
   joined(group,edges,lightSeat);

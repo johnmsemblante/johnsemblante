@@ -32,6 +32,24 @@ Phase 6 review covers the tree silhouettes, planted borders, benches and low lan
 
 Phase 7 review covers the cliff faces, both waterfall inlets and their ocean contact. [Cliffs and waterfalls comparison](review/island-cliffs-phase-07/README.md)
 
+Phase 8 review covers the cloud banks, layered mountains, haze and shared daylight palette. [Sky and distant ridges comparison](review/island-daylight-phase-08/README.md)
+
+Phase 9 review covers the final rendering budgets, visual captures, browser checks and local export. [Release review](review/island-release-phase-09/README.md)
+
+## Follow-up mockup
+
+Group A covers the interface and first-load experience. Review the solid mode switch, welcome copy, compact controls, branded preloader and recoverable fallback together. [Group A review](review/island-entry-group-a/README.md)
+
+Group B covers the responsive overview and wider coastal shoulders. Compare the desktop, ultrawide and portrait views before redesigning the roads. [Group B review](review/island-framing-group-b/README.md)
+
+Group C covers the drive around HQ and the fountain, the building approaches and two marked pedestrian crossings for Blog and Contact. [Group C review](review/island-roads-group-c/README.md)
+
+Group D covers the brass-edged HQ badge and the six facade-mounted destination plaques. [Group D review](review/island-signage-group-d/README.md)
+
+Group E covers the cinematic daylight grade, horizon blend and shallow water around the offshore islets. [Group E review](review/island-cinematic-group-e/README.md)
+
+Group F covers the combined release review, faster shoreline texture generation, short landscape layout and fallback checks. [Final Group F review](review/island-final-group-f/README.md)
+
 ## How to review each phase
 
 - **Keep the comparisons consistent.** Capture the previous and current outputs at the same viewport, quality tier and camera where the phase permits it. Use 1440 × 900 and 390 × 844 for routine checks. Add a native 1080p desktop crop when testing sharpness. Save close-ups only for the area being changed.

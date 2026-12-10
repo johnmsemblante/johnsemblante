@@ -40,6 +40,7 @@ export function mountIslandAssets(
   landscape: T.Group,
   buildings: Map<DestinationId, T.Group>,
   beachFallback: T.InstancedMesh,
+  pathDistance: (x: number, z: number) => number,
   isDisposed: () => boolean,
   dispose: (object: T.Object3D) => void,
   invalidate: () => void,
@@ -70,8 +71,9 @@ export function mountIslandAssets(
       dispose(beachFallback);
     }),
     load("searsia", model => {
-      const sites = [[-8.8,-1.7],[-14,-8.7],[-14.6,10.5],[-10,9.9],[-6.3,11.1],[-3.4,11.98],
-        [-2.4,-9.6],[3.3,-10.4],[9.2,-4.8],[13.2,-9.3],[15.4,8.3],[8.65,9.55],[5.9,11.55],[-5.7,-8.7]];
+      const sites = [[-8.8,-1.7],[-14,-8.7],[-14.6,10.5],[-10,9.9],[-7.95,13.08],[4.5,6.8],
+        [-2.4,-9.6],[3.3,-10.4],[9.2,-4.8],[13.2,-9.3],[15.4,8.3],[8.65,9.55],[9.7,12.85],[-5.7,-8.7]]
+        .filter(([x,z]) => pathDistance(x,z) > 1.65);
       model.children.forEach((variant,i) => place(variant,landscape,sites.filter((_,j)=>j%2===i).map(([x,z],j)=>
         [x,groundHeight(x,z),z,.43+j%3*.15,j*2.7,j%2?"#b8bd78":"#a8b87b"])));
     }),
@@ -88,7 +90,7 @@ export function mountIslandAssets(
       place(model,buildings.get("about")!,[[-2.01,.16,2.47,.73,.45]]);
     }),
   ]);
-  const architecture = Promise.all([
+  const architecture = baseline.then<boolean[]>(() => isDisposed() ? [] : Promise.all([
     load("residence-sofa",model=>{
       const residence=buildings.get("about")!;
       place(model,residence,[[-1.28,.25,-.49,.80,.06,"#fff0dd"]]);
@@ -99,6 +101,6 @@ export function mountIslandAssets(
       place(model,ventures,[[.03,.994,.38,.32,-.21]]);
       ventures.getObjectByName("camera-fallback")!.visible=false;
     }),
-  ]);
+  ]));
   return { baseline, architecture };
 }

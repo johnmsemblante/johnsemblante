@@ -21,7 +21,10 @@ function lobe(angle: number, center: number, sharpness: number) {
 export function shoreRadius(angle: number) {
   const headlands = .115*lobe(angle,.62,30) + .123*lobe(angle,2.39,32) + .061*lobe(angle,3.57,26);
   const bays = .116*lobe(angle,1.43,35) + .073*lobe(angle,.11,34) + .063*lobe(angle,2.93,33);
-  return .982 + headlands - bays + .049*Math.cos(3*angle-.74) + .021*Math.sin(7*angle+.43);
+  // Extend the coastal shoulders beside the outer lots while keeping the
+  // waterfall coves and destination foundations on their existing grades.
+  const shoulders = .079*lobe(angle,.14,36) + .081*lobe(angle,2.96,34);
+  return .982 + headlands - bays + shoulders + .049*Math.cos(3*angle-.74) + .021*Math.sin(7*angle+.43);
 }
 
 export function coastline(angle: number, scale = 1) {

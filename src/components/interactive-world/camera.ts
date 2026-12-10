@@ -22,8 +22,9 @@ export class IslandCamera {
     // The shallower desktop view exposes more façade. Portrait needs a steeper
     // sightline to keep ocean in frame behind the controls.
     const landscape = T.MathUtils.smoothstep(this.aspect, .75, 1.2);
+    const ultrawide = T.MathUtils.smoothstep(this.aspect, 1.65, 2.45);
     this.overviewPosition
-      .set(T.MathUtils.lerp(1.15, 4.15, landscape), T.MathUtils.lerp(26, 20.5, landscape), 51)
+      .set(T.MathUtils.lerp(1.15, 4.15, landscape), T.MathUtils.lerp(26, 20.5, landscape) - 1.8 * ultrawide, 51)
       .sub(overviewTarget).multiplyScalar(1.7).add(overviewTarget);
     if (!this.atDestination) {
       if (this.travel) this.travel.path.v3.copy(this.overviewPosition);
@@ -32,7 +33,9 @@ export class IslandCamera {
         this.camera.lookAt(this.target);
       }
     }
-    this.fitted = Math.max(30.8, 49.4 / this.aspect) / 2;
+    // Fit the island by width, with a height floor for the upper terrace and falls.
+    const overviewWidth = T.MathUtils.lerp(50.2, 53.8, ultrawide);
+    this.fitted = Math.max(21.8, overviewWidth / this.aspect) / 2;
     this.camera.left = -this.fitted * this.aspect;
     this.camera.right = this.fitted * this.aspect;
     this.camera.top = this.fitted;
@@ -43,7 +46,7 @@ export class IslandCamera {
 
   private destinationHeight() {
     if (!this.atDestination) return 2 * this.fitted;
-    // Keep the building and its offset sign in-frame on portrait screens.
+    // Keep the whole building in frame on portrait screens.
     const width = this.atDestination.id === "home" ? 12.5 : 10.6;
     return Math.max(12, width / this.aspect);
   }

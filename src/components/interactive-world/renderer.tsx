@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mountIslandAssets } from "./asset-models";
 import { createHorizon } from "./horizon";
+import { sunPosition, sunTint } from "./daylight";
 import { IslandCamera } from "./camera";
 import { createBuildings } from "./buildings";
 import { destinations, type DestinationId } from "./destinations";
@@ -77,10 +78,10 @@ export default function IslandRenderer(props: Props) {
     const { paths, highlights, cliff, detail, stone, stoneMap, loadSurfaceMaps, borderSpill, spillMat, fountainTime } = createTerrain(root,finishReady);
     const { hitboxes, buildings, details, glass, hqGlass } = createBuildings(root,stoneMap,finishReady);
     const wayfinding = createWayfinding(root);
-    const { shoreRock: beachFallback, offshoreRocks, groundCover } = landscape(root, paths, stone);
+    const { shoreRock: beachFallback, offshoreRocks, groundCover, pathDistance } = landscape(root, paths, stone);
     createHorizon(root);
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = .96;
     const pmrem = new T.PMREMGenerator(renderer);
     const studio = new RoomEnvironment();
     const reflection = pmrem.fromScene(studio, .055, .1, 50, { size: 128 });
@@ -88,10 +89,10 @@ export default function IslandRenderer(props: Props) {
     pmrem.dispose();
     scene.environment = reflection.texture;
     scene.environmentIntensity = .44;
-    const sun = new T.DirectionalLight("#ffe4c0", 2.65);
-    sun.position.set(-29, 30, 18);
+    const sun = new T.DirectionalLight(sunTint, 3.08);
+    sun.position.set(...sunPosition);
     sun.castShadow = true;
-    const ocean = createWater(root, cliff, [beachFallback, ...offshoreRocks], sun);
+    const ocean = createWater(root, cliff, [beachFallback], offshoreRocks, sun);
 
     Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 23, bottom: -23, near: 1, far: 90 });
     sun.shadow.normalBias = .045;
@@ -100,7 +101,7 @@ export default function IslandRenderer(props: Props) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.type = T.PCFShadowMap;
-    scene.add(sun, new T.HemisphereLight("#b8d6ff", "#96765d", .96));
+    scene.add(sun, new T.HemisphereLight("#9ebfe7", "#a58267", .82));
 
     const anchor = new T.Vector3();
     const ray = new T.Raycaster();
@@ -119,21 +120,26 @@ export default function IslandRenderer(props: Props) {
     });
     let sailboat: T.Group | undefined;
     const invalidate = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
-    const assets = mountIslandAssets(root, buildings, beachFallback, () => disposed, release, invalidate, rocks => ocean.setRocks([...rocks, ...offshoreRocks]));
+    const assets = mountIslandAssets(root, buildings, beachFallback, pathDistance, () => disposed, release, invalidate, ocean.setRocks);
     void assets.baseline.then(results => {
       if (!disposed) canvas.dataset.assets = String(results.filter(Boolean).length);
     });
     void assets.architecture.then(results => {
       if (!disposed) canvas.dataset.architectureProps = String(results.filter(Boolean).length);
     });
-    void new GLTFLoader().loadAsync("/models/interactive-world/sailboat.glb").then(({ scene: model }) => {
-      if (disposed) { release(model); return; }
-      sailboat = model;
-      model.position.set(18.9, -2.66, 15.8);
-      model.rotation.y = .65;
-      root.add(model);
-      dirty = true;
-    }).catch(() => { /* The decorative model is optional. */ });
+    void assets.baseline.then(async () => {
+      if (disposed) return;
+      try {
+        const { scene: model } = await new GLTFLoader().loadAsync("/models/interactive-world/sailboat.glb");
+        if (disposed) { release(model); return; }
+        sailboat = model;
+        model.position.set(18.9, -2.66, 15.8);
+        model.rotation.y = .65;
+        root.add(model);
+        canvas.dataset.sailboat = "ready";
+        dirty = true;
+      } catch { /* The decorative model is optional. */ }
+    });
     const glow = new T.Mesh(new T.RingGeometry(.94, 1, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: "#ffe3b5", opacity: .76, transparent: true, depthWrite: false }));
     glow.visible = false;
     scene.add(glow);
@@ -142,18 +148,12 @@ export default function IslandRenderer(props: Props) {
       for(const [id, furniture] of details) furniture.visible=tier==="high" || (tier==="medium" && selected===id);
     }
 
-    function updateWayfinding() {
-      const visible = width >= 700 || selected !== null;
-      if (wayfinding.group.visible === visible) return;
-      wayfinding.group.visible = visible;
-      invalidate();
-    }
-
     function fit() {
       if (!element) return;
       width = Math.max(1, element.clientWidth);
       height = Math.max(1, element.clientHeight);
-      const pixels = tier === "low" ? 430000 : tier === "medium" ? 990000 : 1740000;
+      tier = quality();
+      const pixels = tier === "low" ? 430000 : tier === "medium" ? 990000 : 2073600;
       const density = tier === "low" ? 1 : tier === "medium" ? 1.35 : 1.7;
       renderer.setPixelRatio(Math.min(devicePixelRatio, density, Math.sqrt(pixels / (width * height))));
       const shadowSize = tier === "low" ? 768 : tier === "medium" ? 1280 : 1536;
@@ -170,7 +170,6 @@ export default function IslandRenderer(props: Props) {
       if (borderSpill) borderSpill.visible = tier !== "low";
       spillMat.uniforms.intensity.value = tier === "high" ? .52 : .35;
       updateDetails();
-      updateWayfinding();
       groundCover.count = tier === "low" ? Math.floor(groundCover.instanceMatrix.count*.56) : groundCover.instanceMatrix.count;
       ocean.setQuality(detail.value);
       canvas.dataset.quality = tier;
@@ -181,7 +180,7 @@ export default function IslandRenderer(props: Props) {
     }
     function quality() {
       const choice = current.current.quality;
-      return choice === "auto" ? (autoLow || width < 690 ? "low" : "medium") : choice;
+      return choice === "auto" ? (autoLow || width < 700 ? "low" : "medium") : choice;
     }
 
     function render(now: number) {
@@ -193,8 +192,7 @@ export default function IslandRenderer(props: Props) {
         materialsDirty = false;
         dirty = true;
       }
-      const nextTier = quality();
-      if (nextTier !== tier) { tier = nextTier; fit(); }
+      if (quality() !== tier) fit();
       const still = (reduceMotion.matches || current.current.paused) && !transition;
       if (still && lastStill && !dirty) return;
       if (!still && !reduceMotion.matches && !current.current.paused) water += elapsed;
@@ -215,8 +213,12 @@ export default function IslandRenderer(props: Props) {
       if (!ready) { ready = true; current.current.onReady(); }
       lastStill = still;
       dirty = false;
-      if (!still && current.current.quality === "auto" && tier === "medium" && elapsed > .033 && ++slowFrames === 40) autoLow = true;
-      else if (elapsed <= .025) slowFrames = Math.max(0, slowFrames - 1);
+      if (still || transition || current.current.quality !== "auto" || tier !== "medium") {
+        slowFrames = 0;
+      } else {
+        slowFrames = elapsed > .033 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        if (slowFrames >= 40) autoLow = true;
+      }
     }
 
     function show(id: DestinationId | null) {
@@ -232,11 +234,12 @@ export default function IslandRenderer(props: Props) {
     function move(id: DestinationId | null, done?: () => void) {
       selected = id;
       updateDetails();
-      updateWayfinding();
       show(id);
       transition = 1;
+      canvas.dataset.travel = "active";
       controls.move(performance.now(), destinations.find(item => item.id === id) ?? null, id ? paths.get(id) : undefined, reduceMotion.matches, () => {
         transition = 0;
+        delete canvas.dataset.travel;
         done?.();
       });
     }
@@ -246,7 +249,7 @@ export default function IslandRenderer(props: Props) {
       const bounds = canvas.getBoundingClientRect();
       cursor.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
       ray.setFromCamera(cursor, controls.camera);
-      const signHit = wayfinding.group.visible && ray.intersectObjects(wayfinding.hitboxes, false)[0];
+      const signHit = ray.intersectObjects(wayfinding.hitboxes, false)[0];
       const buildingHit = ray.intersectObjects(hitboxes, false)[0];
       const hit = signHit && (!buildingHit || signHit.distance < buildingHit.distance) ? signHit : buildingHit;
       return hit?.object.userData.destination as DestinationId | undefined;

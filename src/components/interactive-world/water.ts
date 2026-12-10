@@ -3,11 +3,13 @@ import { waterfallChannels, waterLevel } from "./ground";
 import { mesh, randomSequence } from "./geometry";
 import { coastFieldExtent, coastFieldRange, createCoastField } from "./water-coast";
 import { waterfallLip, waterfallPoint } from "./waterfall-geometry";
+import { daylightShader, daylightUniforms } from "./daylight";
 
 const palette = {
-  shallows: "#42cad2", lagoon: "#1dabc1", openSea: "#117eaf", deep: "#0d5892",
-  horizon: "#72a5c7", zenith: "#5497d4", cloud: "#eddbdf", foam: "#edfaff", trough: "#217ca3",
+  shallows: "#39c7c3", lagoon: "#148fa6", openSea: "#126e9b", deep: "#0a4a79",
+  sand: "#b1bc99", foam: "#edfaff", trough: "#206f90",
 };
+const farWater = -36.5;
 
 const waves = /* glsl */ `
   // x is height, yz is the analytical gradient of that same surface.
@@ -51,8 +53,8 @@ const worldVertex = /* glsl */ `
   }
 `;
 
-export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mesh[], sun: T.DirectionalLight) {
-  const coast = createCoastField(cliff);
+export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mesh[], islets: T.Mesh[], sun: T.DirectionalLight) {
+  const coast = createCoastField(cliff, islets);
   coast.setRocks(rocks);
   const time = { value: 0 }, tier = { value: 1 };
   const ripples = { value: rippleTexture() };
@@ -63,8 +65,8 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
   });
   const colorUniforms = Object.fromEntries(Object.entries(palette).map(([key,color]) => [key,{ value: new T.Color(color) }]));
   const ocean = new T.ShaderMaterial({
-    uniforms: { ...colorUniforms, time, tier, ripples, boat, falls: { value: falls }, coast: { value: coast.texture },
-      sunDirection: { value: sun.position.clone().sub(sun.target.position).normalize() }, sunTint: { value: sun.color } },
+    uniforms: { ...colorUniforms, ...daylightUniforms, time, tier, ripples, boat, falls: { value: falls }, coast: { value: coast.texture },
+      sunTint: { value: sun.color } },
     vertexShader: `
       uniform float time;
       varying vec3 world;
@@ -77,12 +79,13 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
     `,
     fragmentShader: `
       uniform float time, tier;
-      uniform vec3 shallows, lagoon, openSea, deep, horizon, zenith, cloud, foam, trough, sunDirection, sunTint;
+      uniform vec3 shallows, lagoon, openSea, deep, sand, foam, trough, sunTint;
       uniform sampler2D ripples, coast;
       uniform vec4 boat;
       uniform vec4 falls[${waterfallChannels.length}];
       varying vec3 world;
       ${waves}
+      ${daylightShader}
 
       float plungeFoam(vec2 p, vec4 impact, float width, vec2 noise) {
         vec2 offset = p - impact.xy;
@@ -100,12 +103,14 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
 
       void main() {
         vec2 p = world.xz;
+        if (p.y < ${farWater.toFixed(1)}) discard;
         vec2 u = p / ${(2*coastFieldExtent).toFixed(1)} + .5;
-        vec2 distanceField = texture2D(coast,u).rg * ${coastFieldRange.toFixed(1)};
+        vec3 distanceField = texture2D(coast,u).rgb * ${coastFieldRange.toFixed(1)};
         float edgeFade = smoothstep(.44,.499,max(abs(u.x-.5),abs(u.y-.5)));
         float shore = mix(distanceField.x,7.,edgeFade);
         float rock = mix(distanceField.y,7.,edgeFade);
-        float depth = min(shore, rock*2.35+.73);
+        float islet = mix(distanceField.z,7.,edgeFade);
+        float depth = min(min(shore, islet*1.13+.16), rock*2.35+.73);
         float mist = smoothstep(13.,35.,-p.y);
         float detail = 1.-mist*.82;
 
@@ -122,25 +127,27 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         vec3 reflection = reflect(-view,n);
         float fresnel = .0204 + .9796*pow(1.-clamp(dot(view,n),0.,1.),5.);
         float cloudPatch = smoothstep(.63,.91,coarse.b*.67+fine.b*.33)*.26;
-        vec3 sky = mix(horizon,zenith,smoothstep(0.,.78,max(0.,reflection.y)));
-        sky = mix(sky,cloud,cloudPatch);
-        vec3 base = mix(shallows,lagoon,smoothstep(.15,1.9, depth));
+        vec3 sky = atmosphericColor(reflection);
+        sky = mix(sky,daylightWarm,cloudPatch*.60);
+        vec3 base = mix(shallows,lagoon,smoothstep(.18,2.1,depth));
         base = mix(base,openSea,smoothstep(1.2,4.2,depth));
-        base = mix(base,deep,smoothstep(4.0,7.,shore)*.82);
+        base = mix(base,deep,smoothstep(3.9,7.,depth)*.82);
         base *= .93 + .14*coarse.r + slope.y*.20;
         // Dark mottling near the shelf gives the impression of submerged rock.
         float shelf = (1.-smoothstep(.15,2.1,depth))*smoothstep(.29,.83,fine.r)*.26;
         base = mix(base,trough,shelf);
+        float shoal = 1.-smoothstep(.15,1.9,islet+(fine.r-.5)*.32);
+        base = mix(base,sand,shoal*(.14+.26*coarse.b));
         if (tier > 1.5) {
           float caustic = 1.-smoothstep(.013,.072,abs(fine.r-fine.g));
           base += caustic*.031*(1.-smoothstep(.45,2.4,depth))*vec3(.39,.89,.83);
         }
         vec3 color = mix(base,sky,clamp(fresnel*.87+.065,0.,.61));
-        vec3 halfVector = normalize(sunDirection+view);
+        vec3 halfVector = normalize(daylightSun+view);
         // High roughness lobe for the sun and a narrow, broken highlight on crests.
         float align = max(0.,dot(n,halfVector));
-        float gleam = pow(align,42.)*.08;
-        if (tier > .5) gleam += pow(align,128.)*smoothstep(.48,.86,fine.b)*.26;
+        float gleam = pow(align,40.)*.10;
+        if (tier > .5) gleam += pow(align,112.)*smoothstep(.48,.86,fine.b)*.30;
         float skyGlint = smoothstep(.60,.88,fine.r*.61+coarse.g*.39) * smoothstep(.025,.107,slope.y);
         color += (sunTint*gleam + sky*skyGlint*.13)*detail;
 
@@ -150,7 +157,9 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         float broken = smoothstep(.39,.72,coarse.b*.61 + fine.g*.39);
         float lace = smoothstep(.58,.8,fine.r*.61+coarse.g*.39)*(1.-smoothstep(.46,1.65,shore));
         float rockFoam = (1.-smoothstep(.08,.47,rock)) * smoothstep(.33,.67,coarse.r*.55+fine.b*.45);
-        float surf = max(rockFoam*.72,contact*.8+breaker*broken*.57+lace*.25);
+        float isletLap = 1.-smoothstep(.07,.24,abs(islet-.28-.11*sin(motion)-.16*coarse.r));
+        float isletFoam = isletLap*broken*.58;
+        float surf = max(max(rockFoam*.72,isletFoam),contact*.8+breaker*broken*.57+lace*.25);
         vec2 churn = mix(coarse.rg, fine.gr, .76);
         ${waterfallChannels.map(({width},i) => `surf = max(surf, plungeFoam(p, falls[${i}], ${(width*1.10).toFixed(3)}, churn));`).join("\n")}
         vec2 fromBoat = p-boat.xy;
@@ -162,17 +171,23 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         float hull = (1.-smoothstep(.40,.9,length(vec2(side*2.7,aft))))*.35;
         surf = max(surf,(wake*.42+hull)*boat.w*smoothstep(.24,.73,fine.g));
         color = mix(color, foam, clamp(surf,0.,.91));
-        color = mix(color,horizon,mist*.40);
+        vec3 horizon = atmosphericColor(normalize(vec3(p.x,-.4,p.y)));
         gl_FragColor = vec4(color,1.);
         #include <tonemapping_fragment>
+        gl_FragColor.rgb = mix(gl_FragColor.rgb,horizon,mist*.15+smoothstep(31.,36.5,-p.y)*.85);
         #include <colorspace_fragment>
       }
     `,
   });
-  const surface = new T.PlaneGeometry(260,260,74,74).rotateX(-Math.PI/2);
+  const segments = 74;
+  const surface = new T.PlaneGeometry(260,260,segments,segments).rotateX(-Math.PI/2);
   const vertices = surface.getAttribute("position");
   const spread = (value: number) => value * (.34 + .66 * (value / 130) ** 2);
   for (let i=0;i<vertices.count;i++) vertices.setXYZ(i,spread(vertices.getX(i)),0,spread(vertices.getZ(i)));
+  // Keep the crossing row for the exact shader cutoff and skip the hidden sea beyond it.
+  let firstRow = 0;
+  while (vertices.getZ((firstRow+1)*(segments+1)) < farWater) firstRow++;
+  surface.setDrawRange(firstRow*segments*6,(segments-firstRow)*segments*6);
   mesh(root,surface,ocean,0,waterLevel,0);
   const spray = addFalls(root,time,tier,ripples,colorUniforms.foam);
 
@@ -195,7 +210,7 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
 function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<number>, ripples: T.IUniform<T.DataTexture>, foam: T.IUniform<T.Color>) {
   const fall = new T.ShaderMaterial({
     uniforms: { time, ripples, tier, foam, pool: {value:new T.Color("#269dc7")} },
-    side: T.DoubleSide, transparent: true, depthWrite: false,
+    side: T.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true,
     vertexShader: worldVertex,
     fragmentShader: `
       uniform float time, tier;

@@ -123,8 +123,8 @@ const trees = [
   [-18,-.9,"upright",.86],[10.2,-11.4,"upright",1.03],[17.8,-1.7,"spreading",.86],
   [-17.7,6.8,"spreading",1.13],[-5.65,-11.55,"upright",1.15],[6.75,9.5,"flowering",.73],
   [17.12,6.55,"spreading",1.10],[8.15,-6.2,"upright",.88],[13.2,-10.65,"spreading",1.08],
-  [-8.65,7.6,"upright",.67],[-5.8,9.7,"spreading",.64],[-5.0,13.1,"flowering",.67],
-  [5.0,13.05,"upright",.64],[3.85,-10.65,"flowering",.94],[-8.7,-12.1,"spreading",1.01],
+  [-8.65,7.6,"upright",.67],[-5.8,9.7,"spreading",.64],[-7.3,13.02,"flowering",.67],
+  [6.94,12.46,"upright",.64],[3.85,-10.65,"flowering",.94],[-8.7,-12.1,"spreading",1.01],
   [5.9,-12.05,"spreading",.96],[-14,-9.85,"spreading",.95],[18.7,2.9,"upright",.70],
   [8.44,11.69,"spreading",.65],[-18.4,2.7,"spreading",.77],[5.48,-4.49,"flowering",.76],
 ] as const satisfies readonly TreeSite[];
