@@ -55,7 +55,7 @@
 }
 .island-header { top: 0; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: 38px; align-items: flex-start; background: linear-gradient(#102b4cbd, transparent); }
 .island-controls { bottom: 0; padding-top: 24px; padding-bottom: max(13px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #08172bb5); }
-.island-header a, .island-header button, .island-controls button, .island-controls select { pointer-events: auto; }
+.island-header a, .island-header button, .island-controls button { pointer-events: auto; }
 .island-brand { display: flex; align-items: center; gap: 12px; }
 .island-brand .wordmark { color: #fff; line-height: 1; }
 .island-brand .wordmark span { color: #ffd38f; }
@@ -63,53 +63,57 @@
 .island-brand > div > span { font-size: .75rem; color: #fff5e2; }
 .island-intro {
   position: absolute; z-index: 2; pointer-events: none;
-  inset-block-start: calc(max(16px, env(safe-area-inset-top)) + 52px);
+  inset-block-start: calc(max(16px, env(safe-area-inset-top)) + clamp(56px, 4.4vw, 72px));
   inset-inline-start: max(18px, env(safe-area-inset-left));
   width: min(38vw, 460px);
   text-shadow: 0 1px 6px #071c32, 0 0 20px #0a2942;
 }
 .island-intro h1 {
   margin: 0; color: #fff; font-size: clamp(1.4rem, 2.25vw, 2.7rem);
-  line-height: 1.08; font-weight: 450; letter-spacing: -.035em;
+  line-height: 1.12; font-weight: 450; letter-spacing: -.035em;
 }
 .island-intro h1 > span { display: block; }
-.island-intro h1 strong { color: #ffd08a; font-weight: 650; }
-.island-intro p { margin: .6rem 0 0; max-width: 42ch; color: #fff; font-size: clamp(.8rem, 1.05vw, .98rem); line-height: 1.42; }
+.island-intro h1 strong { color: #ffa013; font-weight: 650; }
+.island-intro p { margin: .85rem 0 0; max-width: 42ch; color: #fff; font-size: clamp(.8rem, 1.05vw, .98rem); line-height: 1.5; }
 .island-intro-compact { display: none; }
 .island-intro::before {
   content: ""; position: absolute; z-index: -1; inset: -.85rem -2rem -1rem;
   background: radial-gradient(ellipse at 30% 50%, #0b253c99, transparent 74%);
 }
-.island-intro::after { content: ""; display: block; width: 44px; height: 2px; margin-top: .75rem; background: #ffd08a; }
+.island-intro::after { content: ""; display: block; width: 44px; height: 2px; margin-top: .75rem; background: #ffa013; }
 .island-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .island .hq-mode, html[data-home-presentation="classic"] .site-header .hq-mode.office-mode {
-  display: flex; gap: 7px; padding: 0; background: transparent; border: 0; box-shadow: none;
+  display: inline-flex; gap: 2px; padding: 3px; border: 1px solid #a8bdce66;
+  background: #111d29; border-radius: 999px; box-shadow: 0 3px 12px #07172c42;
 }
 .island .hq-mode button, html[data-home-presentation="classic"] .site-header .hq-mode.office-mode button {
-  color: #fff8ef; background: #111d29; border: 1px solid #7090a7; min-height: 44px; padding: 5px 14px; font-size: .84rem; border-radius: 23px;
+  color: #e3ebf1; background: transparent; border: 0; min-height: 32px;
+  padding: 4px 10px; font-size: .73rem; font-weight: 600; border-radius: 999px;
 }
 .island .hq-mode button[aria-pressed="true"], html[data-home-presentation="classic"] .site-header .hq-mode.office-mode button[aria-pressed="true"] {
-  color: #14202c; background: #fff; border-color: #fff;
+  color: #14202c; background: #f7f4ed;
 }
 .island-labels { pointer-events: none; }
 .island-label {
   position: absolute; left: var(--poster-x); top: var(--poster-y); display: inline-flex;
   align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-  color: #f5ebd7; font-size: .84rem; font-weight: 400; letter-spacing: .035em; white-space: nowrap;
+  color: #f5ebd7; font-size: .7rem; font-weight: 500; letter-spacing: .07em; white-space: nowrap;
+  text-transform: uppercase; text-align: center;
   pointer-events: auto; transform: translate(-50%, -50%); border-radius: 3px;
 }
 .island[data-scene="ready"] .island-label { left: var(--live-x, var(--poster-x)); top: var(--live-y, var(--poster-y)); }
 .island-label > span { padding: 4px 8px; opacity: 0; }
-.island[data-selected]:not([data-selected=""]) .island-label:focus-visible > span {
-  opacity: 1; background: #25272a; border-radius: 4px;
-}
 .island :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.island .island-label:focus-visible { outline-offset: 0; }
+.island .island-label:focus-visible { outline: none; }
+.island:not([data-pointer-navigation]) .island-label:focus-visible::after {
+  content: ""; position: absolute; inset-block-end: 7px;
+  width: 22px; height: 3px; border-radius: 2px;
+  background: #ffd89c; box-shadow: 0 0 0 1px #14202c;
+}
 .island-dialog :focus-visible { outline-color: #227568; }
-.island-controls > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; margin-left: auto; }
 .island-controls p, .island-copyright { margin: 0; font-size: .8rem; color: #fff5e2; text-shadow: 0 1px 4px #021328; }
 .island-fallback-notice { position: absolute; bottom: calc(max(13px, env(safe-area-inset-bottom)) + 43px); inset-inline-end: max(18px, env(safe-area-inset-right)); }
-.island-controls button, .island-controls select, .island-dialog-back {
+.island-controls button, .island-dialog-back {
   display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 5px 12px;
   color: #fff9f0; background: #121e2de8; border: 1px solid #fff0d559; border-radius: 24px;
   font: inherit; font-size: .78rem; cursor: pointer;
@@ -122,17 +126,19 @@
   .island-brand .wordmark { font-size: 1.6rem; }
   .island-brand > div { max-width: 96px; font-size: .75rem; }
   .island-brand > div > span { display: none; }
-  .island .hq-mode button { padding-inline: 8px; }
+  .island .hq-mode button, html[data-home-presentation="classic"] .site-header .hq-mode.office-mode button {
+    min-height: 36px; padding-inline: 9px;
+  }
   .island-intro { inset-inline-start: max(10px, env(safe-area-inset-left)); width: min(80vw, 325px); }
   .island-intro h1 { font-size: clamp(1.24rem, 5.45vw, 1.72rem); }
   .island-intro p { font-size: .8rem; }
-  .island-label { font-size: .76rem; }
+  .island-label { font-size: .69rem; }
   .island-label > span {
-    opacity: 1; padding: 3px 6px; border-radius: 4px;
+    opacity: 1; padding: 3px 6px; border-radius: 4px; line-height: 1.1;
     background: #25272a; border: 1px solid #b68b58;
     box-shadow: 0 1px 3px #0b142766;
   }
-  .island[data-scene="ready"][data-selected]:not([data-selected=""]) .island-label:not(:focus-visible) > span { opacity: 0; }
+  .island[data-scene="ready"][data-selected]:not([data-selected=""]) .island-label > span { opacity: 0; }
   .island-dialog { margin: auto; }
 }
 @media (max-width: 899px) and (orientation: portrait) {

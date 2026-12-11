@@ -60,8 +60,9 @@ async function screenshot(locator, file) {
       assert.match(await page.locator(".island-copyright").innerText(), /^\u00a9 \d{4} John Semblante$/);
       const toggle = await page.getByRole("group", { name: "Homepage presentation" }).boundingBox();
       assert(toggle.x + toggle.width / 2 > device.width / 2 && toggle.x + toggle.width <= device.width && toggle.y < 50);
+      assert(toggle.height <= 44, "the mode switch fits the compact header");
       await page.getByRole("heading", { level: 1, name: "Welcome to My Interactive Portfolio" }).waitFor();
-      assert.equal(await page.locator(".island-controls :is(button, select)").count(), 1);
+      assert.equal(await page.locator(".island-controls :is(button, select)").count(), 0);
       assert.equal(await page.locator(".island-preloader, .island-poster").count(), 0);
       assert.deepEqual(posterRequests, []);
       const canvas = page.locator(".island-renderer canvas");
@@ -82,6 +83,8 @@ async function screenshot(locator, file) {
         for (const b of layout.slice(i + 1)) assert(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, `${a.id} collides with ${b.id}`);
       }
       const performance = await canvas.evaluate(node => ({ draws: Number(node.dataset.drawCalls), triangles: Number(node.dataset.triangles), width: node.width, height: node.height, quality: node.dataset.quality }));
+      assert.equal(performance.quality, "high");
+      assert(performance.width * performance.height <= 2073600);
       assert(performance.draws > 0 && performance.triangles > 0);
       metrics[name] = { readyMs, ...performance, anchors: Object.fromEntries(layout.map(({ id, left, top }) => [id, [left, top]])) };
       await screenshot(page.locator(".island"), `${output}/interactive-world-${name}.webp`);
@@ -103,9 +106,41 @@ async function screenshot(locator, file) {
         for (const id of destinations) {
           const link = page.locator(`.island-label[data-destination="${id}"]`);
           if (touch) await link.tap();
-          else { await link.focus(); await link.press("Enter"); }
+          else {
+            await link.focus();
+            if (id === "work") {
+              await page.locator('.island-label[data-destination="home"]').focus();
+              await page.keyboard.press("Tab");
+              assert(await link.evaluate(node => document.activeElement === node));
+              assert.equal(await link.evaluate(node => getComputedStyle(node).outlineStyle), "none");
+              assert.equal(await link.locator("span").evaluate(node => getComputedStyle(node).opacity), "0");
+              assert.equal(await link.evaluate(node => getComputedStyle(node, "::after").content), '""');
+            }
+            await link.press("Enter");
+          }
           await page.getByRole("dialog").waitFor();
           assert.equal(await page.locator(".island").getAttribute("data-selected"), id);
+          if (id === "home") {
+            const dialog = page.getByRole("dialog");
+            const frame = await dialog.boundingBox();
+            assert(Math.abs(frame.width - device.width * (touch ? 1 : .52)) < 1);
+            assert(Math.abs(frame.y - device.height * (touch ? .39 : 0)) < 1);
+            assert.equal(await page.locator(".island-intro").isVisible(), false);
+            const portfolio = dialog.locator(".island-home-scroll");
+            for (const selector of [".portrait-hero", "#services-title", ".home-works", "#home-tools-title", ".home-directory", ".process-grid", ".home-notes", "#project-questions-title"]) {
+              assert.equal(await portfolio.locator(selector).count(), 1, selector);
+            }
+            assert(await portfolio.evaluate(node => node.scrollHeight > node.clientHeight && node.scrollWidth <= node.clientWidth));
+            const portrait = portfolio.locator(".hero-portrait");
+            assert(await portrait.evaluate(node => {
+              const style = getComputedStyle(node);
+              return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+            }), "the Home portrait has a transparent surround");
+            await screenshot(page.locator(".island"), `${output}/interactive-world-home-panel-${name}.webp`);
+            const question = portfolio.locator(".venture-faq summary").first();
+            await question.click();
+            assert(await question.evaluate(node => node.parentElement.open));
+          }
           if (id === "contact") {
             await page.getByRole("dialog").locator("form").waitFor();
             const form = page.getByRole("dialog").locator("form");
@@ -141,12 +176,6 @@ async function screenshot(locator, file) {
           await page.locator(".island-renderer canvas:not([data-travel])").waitFor();
         }
         if (!touch) {
-          const quality = page.getByRole("combobox", { name: "Scene quality" });
-          await quality.selectOption("high");
-          await page.locator('canvas[data-quality="high"]').waitFor();
-          await quality.selectOption("low");
-          await page.locator('canvas[data-quality="low"]').waitFor();
-          await quality.selectOption("auto");
           await page.locator('[data-destination="work"]').press("Enter");
           await page.locator('[data-destination="blog"]').press("Enter");
           await page.getByRole("dialog").getByRole("heading", { name: "Blog" }).waitFor();
@@ -192,7 +221,6 @@ async function screenshot(locator, file) {
       } finally { releaseScripts(); }
       await startup.locator('.island[data-scene="ready"]').waitFor({ timeout: 60000 });
       assert.deepEqual(fallbackDownloads, []);
-      await startup.getByRole("combobox", { name: "Scene quality" }).selectOption("high");
       const highCanvas = startup.locator('canvas[data-quality="high"]');
       await highCanvas.waitFor();
       assert.deepEqual(await highCanvas.evaluate(node => [node.width, node.height]), [1920, 1080]);
@@ -236,6 +264,13 @@ async function screenshot(locator, file) {
       await reduced.keyboard.press("Escape");
       await reduced.getByRole("dialog").waitFor({ state: "hidden" });
       await reduced.addStyleTag({ content: ".island-label {pointer-events:none!important}" });
+      const reducedCanvas = reduced.locator('canvas[data-assets="5"][data-sailboat="ready"][data-terrain-maps="2"][data-architecture-maps="3"][data-architecture-props="2"]');
+      await reducedCanvas.waitFor();
+      const workSign = await reduced.locator('.island-label[data-destination="work"]').boundingBox();
+      const beforeHover = await reducedCanvas.screenshot();
+      await reduced.mouse.move(workSign.x + workSign.width / 2, workSign.y + workSign.height / 2);
+      await reduced.waitForFunction(() => document.querySelector(".island-renderer canvas")?.style.cursor === "pointer");
+      assert((await reducedCanvas.screenshot()).equals(beforeHover), "hover must leave the ground and road unchanged");
       for (const id of destinations) {
         const bounds = await reduced.locator(`.island-label[data-destination="${id}"]`).boundingBox();
         const x = bounds.x + bounds.width/2, y = bounds.y + bounds.height/2;
@@ -247,6 +282,9 @@ async function screenshot(locator, file) {
         await reduced.keyboard.press("Escape");
         await reduced.getByRole("dialog").waitFor({ state: "hidden" });
         await reduced.waitForFunction(id => document.activeElement?.dataset.destination === id, id);
+        const restored = reduced.locator(`.island-label[data-destination="${id}"]`);
+        assert.equal(await restored.evaluate(node => getComputedStyle(node, "::after").content), "none");
+        assert.equal(await restored.locator("span").evaluate(node => getComputedStyle(node).opacity), "0");
         await reduced.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       }
       const homeSign = await reduced.locator('.island-label[data-destination="home"]').boundingBox();

@@ -22,7 +22,7 @@ function surfaceGrain() {
   return texture;
 }
 
-function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boolean) {
+function surfaceMaterial(grain: T.Texture, cliff: boolean) {
   const material = new T.MeshStandardMaterial({
     color: "#ffffff", roughness: .91, vertexColors: true, flatShading: cliff,
     side: cliff ? T.DoubleSide : T.FrontSide,
@@ -56,7 +56,6 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
     runoff = max(runoff, (1.-smoothstep(${(width*.40).toFixed(3)}, ${(width*.95).toFixed(3)}, bank${i})) * (1.-smoothstep(.65, 2.25, lip${i})));
   `).join("");
   material.onBeforeCompile = shader => {
-    shader.uniforms.terrainDetail=level;
     shader.uniforms.terrainGrain={value:grain};
     shader.uniforms.photograph=photograph;
     shader.uniforms.photographReady=photographReady;
@@ -70,7 +69,7 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
         landPosition=(modelMatrix*localLandPosition).xyz;
       `);
     shader.fragmentShader=shader.fragmentShader.replace("#include <common>", `#include <common>
-      uniform float terrainDetail, photographReady;
+      uniform float photographReady;
       uniform sampler2D terrainGrain, photograph;
       varying vec3 landPosition;
       float coarseNoise(vec2 p) {
@@ -99,7 +98,7 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
         float surfaceHeight=mix(stoneCloud,dot(photo.rgb,vec3(.50,.36,.14)),photographReady);
         float surfaceRoughness=mix(.91,photo.a,photographReady);
         float relief=(fine-.5)*.28;
-        if (terrainDetail>1.5) relief+=(texture2D(terrainGrain,p.xz*.28+p.y*.13).g-.5)*.12;
+        relief+=(texture2D(terrainGrain,p.xz*.28+p.y*.13).g-.5)*.12;
         diffuseColor.rgb*= .74 + stoneCloud*.31 + relief - seam*.20 + bedding*.072;
         diffuseColor.rgb*=mix(vec3(1.),clamp(.43+photo.rgb*1.55,.44,1.34),photographReady*.94);
         const float below=${waterLevel.toFixed(2)};
@@ -118,17 +117,17 @@ function surfaceMaterial(grain: T.Texture, level: T.IUniform<number>, cliff: boo
           max(.0001,length(dFdx(p))+length(dFdy(p))),0.,.7);
         grass=mix(grass,vec3(.34,.239,.093),smoothstep(.38,.67,mottling+grade*.55)*.43);
         float grain=texture2D(terrainGrain,p*.081).r;
-        if(terrainDetail>.5) grain=mix(grain,texture2D(terrainGrain,mat2(.82,-.57,.57,.82)*p*.194).g,.47);
+        grain=mix(grain,texture2D(terrainGrain,mat2(.82,-.57,.57,.82)*p*.194).g,.47);
         vec2 tile=mat2(.88,-.47,.47,.88)*p*.27+(mottling-.5)*.083;
         vec4 photo=texture2D(photograph,tile);
-        if(terrainDetail>.5) photo=mix(photo,texture2D(photograph,p*.43+vec2(.18,.49)),.32);
+        photo=mix(photo,texture2D(photograph,p*.43+vec2(.18,.49)),.32);
         float surfaceHeight=mix(grain,dot(photo.rgb,vec3(.35,.52,.13)),photographReady);
         float surfaceRoughness=mix(.93,photo.a,photographReady);
         diffuseColor.rgb=grass*(.85+grain*.28)*mix(vec3(1.),clamp(.58+photo.rgb*1.98,.56,1.38),photographReady*.86);
         `)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,surfaceRoughness,.55);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-        if(terrainDetail>.5 && photographReady>.5) {
+        if(photographReady>.5) {
           vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
           vec3 tangentX=cross(dy,normal),tangentY=cross(normal,dx);
           float det=dot(dx,tangentX);
@@ -211,16 +210,15 @@ export function cliffGeometry() {
 }
 
 export function createLandform(root:T.Group) {
-  const detail={value:1};
   const grain=surfaceGrain();
-  const grass=surfaceMaterial(grain,detail,false);
-  const stone=surfaceMaterial(grain,detail,true);
+  const grass=surfaceMaterial(grain,false);
+  const stone=surfaceMaterial(grain,true);
   const cliff=cliffGeometry();
   mesh(root,capGeometry(),grass.material).receiveShadow=true;
   const rock=mesh(root,cliff,stone.material);
   rock.receiveShadow=true;
   // Cliff faces ground existing props and water contacts without another pass.
-  return {cliff,detail,stone:stone.material,loadSurfaceMaps:(onLoad:()=>void)=>{grass.load(onLoad);stone.load(onLoad);}};
+  return {cliff,stone:stone.material,loadSurfaceMaps:(onLoad:()=>void)=>{grass.load(onLoad);stone.load(onLoad);}};
 }
 
 export function createIslets(root:T.Group, stone:T.MeshStandardMaterial){

@@ -36,12 +36,12 @@ function finishes(stoneMap: T.Texture, ready: () => void) {
   masonry.bumpMap = masonry.map;
   masonry.bumpScale = .027;
   const glass = new T.MeshStandardMaterial({
-    color: "#a7d1e5", metalness: .40, roughness: .15, envMapIntensity: 1.45,
-    transparent: true, opacity: .16, depthWrite: false,
+    color: "#a7d1e5", metalness: .40, roughness: .15, envMapIntensity: 1.65,
+    transparent: true, opacity: .19, depthWrite: false,
   });
   const hqGlass = new T.MeshStandardMaterial({
-    color: "#9acddd", roughness: .13, metalness: .38, envMapIntensity: 1.35,
-    transparent: true, opacity: .14, depthWrite: false,
+    color: "#9acddd", roughness: .13, metalness: .38, envMapIntensity: 1.65,
+    transparent: true, opacity: .21, depthWrite: false,
   });
   glass.onBeforeCompile = hqGlass.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,daylightUniforms);
@@ -168,9 +168,11 @@ function station(group: T.Group, f: Finishes, x: number, z: number, wide = false
   box(group,f.ivory,.07,.03,.10,x+.29,1.056,z+.14,.013);
   taskChair(group,f,x,z+.61);
 }
-function landscapeLot(group: T.Group, f: Finishes, width: number, depth: number, front: number) {
+function landscapeLot(group: T.Group, f: Finishes, width: number, depth: number, front: number, roadThreshold = false) {
   box(group, f.paving, width + .58, .13, depth + .64, 0, .066, 0, .055);
-  porticoStairs(group, f.ivory, 0, front * (depth / 2 + .26), front, 1.58, .24);
+  const stairZ = front * (depth / 2 + .26);
+  if (roadThreshold) porticoStairs(group, f.paving, 0, stairZ, front, 1.68, .12, { count: 2, base: .135 });
+  else porticoStairs(group, f.ivory, 0, stairZ, front, 1.58, .24);
   for (const side of [-1, 1]) {
     const x = side * (width / 2 - .34), z = front * (depth / 2 + .26);
     box(group, f.masonry, .74, .29, .38, x, .25, z, .055);
@@ -413,7 +415,7 @@ function planter(group:T.Group,f:Finishes,x:number,z:number,y:number,scale:numbe
 }
 
 function work(group: T.Group, f: Finishes) {
-  landscapeLot(group, f, 6.25, 4.7, 1);
+  landscapeLot(group, f, 6.25, 4.7, 1, true);
   facade(group, f, 6.17, 4.6, 2.76, f.steel, 1, false, roomFloor(f, "work", "#62c6ff", [-2.26, 1.04, 2.24, 1.04]));
   box(group,f.steel,6.58,.22,4.98,0,3.095,0,.095);
   box(group,f.plaster,6.65,.12,5.02,0,3.226,0,.048);
@@ -806,7 +808,6 @@ function furnishingDetails(group:T.Group,f:Finishes,id:DestinationId) {
 export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () => void) {
   const f = finishes(stoneMap,ready);
   const buildings = new Map<DestinationId, T.Group>();
-  const details = new Map<DestinationId, T.Group>();
   const retired = new Set<T.BufferGeometry>();
   const hitboxes: T.Mesh[] = [];
   const hitMaterial = new T.MeshBasicMaterial({ visible: false });
@@ -817,9 +818,7 @@ export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () =>
     const detail = new T.Group();
     detail.userData.castShadow = false;
     furnishingDetails(detail,f,destination.id);
-    detail.visible = false;
     group.add(detail);
-    details.set(destination.id,detail);
     group.traverse(object => {
       if(object instanceof T.Group) batch(object,f,retired);
     });
@@ -838,5 +837,5 @@ export function createBuildings(root: T.Group, stoneMap: T.Texture, ready: () =>
   root.traverse(object => { if (object instanceof T.Mesh) live.add(object.geometry); });
   clearBoxCache(live);
   for(const geometry of retired) if(!live.has(geometry)) geometry.dispose();
-  return { buildings, hitboxes, details, glass:f.glass, hqGlass:f.hqGlass };
+  return { buildings, hitboxes };
 }

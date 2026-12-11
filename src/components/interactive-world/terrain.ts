@@ -127,8 +127,8 @@ export function landscape(root: T.Group, paths: Map<DestinationId, T.CatmullRomC
     shoreRock.setColorAt(i, new T.Color().setScalar(.57 + random() * .43));
   }
   root.add(shoreRock);
-  const groundCover = addGroundCover(root, points.filter((p,i)=>i%3===0 && groundSlope(p.x,p.z)<.57
+  addGroundCover(root, points.filter((p,i)=>i%3===0 && groundSlope(p.x,p.z)<.57
     && pathDistance(p.x,p.z) > 1.68 && destinations.every(d=>foundationDistance(d,p.x,p.z)>.22)));
   const offshoreRocks = createIslets(root,stone);
-  return { shoreRock, offshoreRocks, groundCover, pathDistance };
+  return { shoreRock, offshoreRocks, pathDistance };
 }

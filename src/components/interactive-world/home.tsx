@@ -10,9 +10,10 @@ import { HQIcon } from "../digital-hq/icon";
 import { HomeModeToggle, usePortfolioMode } from "../digital-hq/mode";
 import type { HQContent } from "../digital-hq/objects";
 import { destinations, type DestinationId } from "./destinations";
-import type { IslandHandle, IslandQuality } from "./renderer";
+import type { IslandHandle } from "./renderer";
 import "../digital-hq/digital-hq.css";
 import "./island.css";
+import "./home-panel.css";
 
 const IslandRenderer = dynamic(() => import("./renderer"), { ssr: false });
 const poster = "/images/interactive-world/island";
@@ -20,7 +21,7 @@ const anchors = {
   home: [[49.34, 48.87], [49.82, 50.06]],
   work: [[25.30, 34.99], [24.85, 45.76]],
   about: [[50.63, 26.07], [49.53, 42.52]],
-  ventures: [[75.37, 37.81], [75.05, 46.10]],
+  ventures: [[75.37, 37.42], [75.05, 45.99]],
   blog: [[22.87, 56.10], [24.10, 52.92]],
   contact: [[72.72, 56.99], [74.09, 52.75]],
 };
@@ -45,22 +46,22 @@ export function WorldHome({ classic, content, contact }: { classic: ReactNode; c
     document.documentElement.dataset.homePresentation = mode;
     return () => { delete document.documentElement.dataset.homePresentation; };
   }, [mode]);
-  return mode === "classic" ? classic : <Island content={content} contact={contact} />;
+  return mode === "classic" ? classic : <Island content={content} contact={contact} portfolio={classic} />;
 }
 
-function Island({ content, contact }: { content: HQContent; contact: ReactNode }) {
+function Island({ content, contact, portfolio }: { content: HQContent; contact: ReactNode; portfolio: ReactNode }) {
   const [scene, setScene] = useState<"loading" | "ready" | "poster">("loading");
   const [mounted, setMounted] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<DestinationId | null>(null);
   const [arrived, setArrived] = useState(false);
-  const [quality, setQuality] = useState<IslandQuality>("auto");
   const selectedRef = useRef<DestinationId | null>(null);
   const api = useRef<IslandHandle>(null);
   const returning = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const links = useRef(new Map<DestinationId, HTMLAnchorElement>());
   const focus = useRef<HTMLElement | null>(null);
+  const island = useRef<HTMLElement>(null);
   const pendingFocus = useRef<HTMLElement | null>(null);
   const watchdog = useRef<ReturnType<typeof setTimeout>>(null);
 
@@ -132,6 +133,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   }, [reset, scene]);
   useEffect(() => {
     function key(event: KeyboardEvent) {
+      if (event.key === "Tab") island.current?.removeAttribute("data-pointer-navigation");
       if (event.key === "Escape" && selectedRef.current && !dialog.current?.open) reset();
     }
     document.addEventListener("keydown", key);
@@ -151,7 +153,8 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
   ] : destination?.id === "about" ? [...content.about.cards, ...content.skills.cards] : panel?.cards ?? [];
 
 
-  return <section className="island" aria-labelledby="home-hero-title" data-scene={scene} data-selected={selected ?? ""}>
+  return <section ref={island} className="island" aria-label="Interactive portfolio island" data-scene={scene} data-selected={selected ?? ""}
+    onPointerDownCapture={event => event.currentTarget.setAttribute("data-pointer-navigation", "")}>
     <header className="island-header">
       <div className="island-brand">
         <SiteWordmark onClick={event => {
@@ -162,7 +165,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
       <HomeModeToggle />
     </header>
     <div className="island-intro">
-      <h1 id="home-hero-title">Welcome to My <span><strong>Interactive</strong> Portfolio</span></h1>
+      <h1>Welcome to My <span><strong>Interactive</strong> Portfolio</span></h1>
       <p id="island-guide">
         <span data-island-service="true"><PageText scope="home_3" fallback="Cebu Web Developer" /></span>
         <span className="island-intro-detail"> · Choose a building to explore my work, ventures, and writing.</span>
@@ -180,7 +183,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
         <IslandPoster />
       </noscript>
       {mounted && scene !== "poster" && <GraphicsBoundary key={attempt} onError={fallback}>
-        <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} quality={quality} paused={arrived} />
+        <IslandRenderer api={api} onReady={ready} onFailure={fallback} onSelect={select} project={project} paused={arrived} />
       </GraphicsBoundary>}
       <nav className="island-labels" aria-label="Island destinations">
         {destinations.map(item => <a key={item.id} ref={element => { if (element) links.current.set(item.id, element); else links.current.delete(item.id); }}
@@ -189,9 +192,7 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
           style={{
             "--poster-x": anchors[item.id][0][0] + "%", "--poster-y": anchors[item.id][0][1] + "%",
             "--mobile-x": anchors[item.id][1][0] + "%", "--mobile-y": anchors[item.id][1][1] + "%",
-          } as CSSProperties}
-          onFocus={() => api.current?.highlight(item.id)} onBlur={() => api.current?.highlight(null)}
-          onPointerEnter={() => api.current?.highlight(item.id)} onPointerLeave={() => api.current?.highlight(null)}>
+          } as CSSProperties}>
           <span>{item.label}</span>
         </a>)}
       </nav>
@@ -201,27 +202,29 @@ function Island({ content, contact }: { content: HQContent; contact: ReactNode }
       <p className={scene === "poster" ? "island-fallback-notice" : "island-visually-hidden"} aria-live="polite">
         {selected && !arrived ? `Traveling to ${destination?.label}…` : scene === "poster" ? "Static map · all destinations available" : ""}
       </p>
-      <div>
-        {scene === "poster" && <button type="button" onClick={() => { setAttempt(value => value + 1); setScene("loading"); }}>Retry 3D</button>}
-        {scene === "ready" &&
-          <select aria-label="Scene quality" value={quality} onChange={event => setQuality(event.target.value as IslandQuality)}>
-            <option value="auto">Quality · Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
-          </select>
-        }
-      </div>
+      {scene === "poster" && <button type="button" onClick={() => { setAttempt(value => value + 1); setScene("loading"); }}>Retry 3D</button>}
     </footer>
-    <dialog className="island-dialog" id="island-destination" ref={dialog} aria-labelledby="island-dialog-title" onCancel={event => { event.preventDefault(); reset(); }}>
-      {destination && arrived && <>
+    <dialog className={selected === "home" ? "island-dialog island-home-panel" : "island-dialog"} id="island-destination" ref={dialog}
+      aria-labelledby={selected === "home" ? "home-hero-title" : "island-dialog-title"} onCancel={event => { event.preventDefault(); reset(); }}>
+      {selected === "home" && arrived && <>
+        <button className="island-dialog-back island-home-back" type="button" onClick={reset} autoFocus>
+          <span aria-hidden="true">←</span> Back to island
+        </button>
+        <div className="island-home-scroll">
+          <div className="island-home-toolbar"><span>Digital HQ</span><HomeModeToggle /></div>
+          {portfolio}
+        </div>
+      </>}
+      {destination && destination.id !== "home" && arrived && <>
         <button className="island-dialog-back" type="button" onClick={reset} autoFocus><HQIcon name="close" size={18} /> Back to island</button>
         <p className="island-destination-name">{destination.name}</p>
-        <h2 id="island-dialog-title">{destination.id === "home" ? <PageText scope="home_1" fallback={profile.fullName} /> : destination.label}</h2>
-        {destination.id === "home" ? <><p><PageText scope="home_4" fallback={profile.title} /></p><p><PageText scope="home_5" fallback={profile.homeSummary} /></p><Link className="island-route" href="/about/">More about me</Link></>
-          : destination.id === "contact" ? contact
+        <h2 id="island-dialog-title">{destination.label}</h2>
+        {destination.id === "contact" ? contact
           : <><p>{panel?.description}</p><div className="island-cards">{cards.map(card => <Link key={`${card.href}-${card.title}`} href={card.href} prefetch={false}>
             {"image" in card && card.image && <img src={card.image} alt="" width={88} height={66} loading="lazy" />}
             <span><strong>{card.title}</strong><small>{card.description}</small></span>
           </Link>)}</div></>}
-        {destination.id !== "home" && <Link className="island-route" href={destination.href} prefetch={false}>Open {destination.label} page</Link>}
+        <Link className="island-route" href={destination.href} prefetch={false}>Open {destination.label} page</Link>
       </>}
     </dialog>
   </section>;

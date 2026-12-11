@@ -27,9 +27,9 @@ export function monitorAtlas() {
   return texture;
 }
 
-export function porticoStairs(group: T.Group, finish: T.Material, x: number, z: number, direction: number, width: number, rise = .32) {
-  for (let i = 0; i < 3; i++) {
-    const height = rise * (3 - i) / 3;
+export function porticoStairs(group: T.Group, finish: T.Material, x: number, z: number, direction: number, width: number, rise = .32, { count = 3, base = 0 } = {}) {
+  for (let i = 0; i < count; i++) {
+    const height = base + rise * (count - i) / count;
     box(group, finish, width + .13 * i, height, .29, x, height / 2, z + direction * i * .24, .025);
   }
 }

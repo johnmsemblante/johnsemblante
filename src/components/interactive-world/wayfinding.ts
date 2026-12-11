@@ -10,19 +10,10 @@ const mounts = {
   home: [2.39, 3.99],
   work: [2.94, 2.48],
   about: [2.70, 2.54],
-  ventures: [2.76, 2.51],
+  ventures: [2.89, 2.51],
   blog: [2.50, 2.51],
   contact: [2.87, 2.46],
 } as const satisfies Record<DestinationId, readonly [number, number]>;
-
-const icons = {
-  home: "M3 11 12 3l9 8m-2-2v12h-5v-6h-4v6H5V9",
-  code: "m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16",
-  person: "M15.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 21v-2a8 7 0 0 1 16 0v2",
-  rocket: "M13 4c3-2 6-2 8-2 0 2 0 5-2 8l-7 7-5-5 6-8Zm-5 6-4 1-2 5 6-1m7 1-1 5-5 1 1-6m-5 3-2 3 3-2m10-13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z",
-  book: "M12 7c-3-3-7-3-10-2v14c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2v14",
-  mail: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-1 2 9 7 9-7",
-};
 
 export function createWayfinding(root: T.Group) {
   const group = new T.Group();
@@ -74,7 +65,7 @@ export function createWayfinding(root: T.Group) {
   }
 
   destinations.forEach((destination, index) => {
-    const { id, label, icon, x, z } = destination;
+    const { id, label, x, z } = destination;
     const [y, front] = mounts[id];
     const center = new T.Vector3(x, lotElevation(destination) + y, z + front);
     const width = 1.37 + label.length * .194;
@@ -83,21 +74,14 @@ export function createWayfinding(root: T.Group) {
     const { span, tall } = panel(center, width, height, slotX, slotY);
 
     ink.fillStyle = "#fff4df";
-    ink.font = "500 32px system-ui, sans-serif";
+    ink.font = "500 26px system-ui, sans-serif";
     ink.textAlign = "left";
     ink.textBaseline = "alphabetic";
-    const text = ink.measureText(label);
+    const lettering = label.toUpperCase();
+    const text = ink.measureText(lettering);
     const baseline = slotY + (tall + text.actualBoundingBoxAscent - text.actualBoundingBoxDescent) / 2;
-    const start = slotX + (span - text.width - 35) / 2;
-    ink.save();
-    ink.translate(start, slotY + (tall - 25) / 2);
-    ink.scale(25 / 24, 25 / 24);
-    ink.strokeStyle = "#ffe1aa";
-    ink.lineJoin = ink.lineCap = "round";
-    ink.lineWidth = 1.65;
-    ink.stroke(new Path2D(icons[icon]));
-    ink.restore();
-    ink.fillText(label, start + 35, baseline);
+    const centerX = slotX + (span + text.actualBoundingBoxLeft - text.actualBoundingBoxRight) / 2;
+    ink.fillText(lettering, centerX, baseline);
 
     anchors.set(id, new T.Vector3(center.x, center.y, center.z + .09));
     const hit = mesh(group, new T.BoxGeometry(width, height + .16, .18), hitMaterial, center.x, center.y, center.z + .075);

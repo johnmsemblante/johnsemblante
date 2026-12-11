@@ -66,7 +66,7 @@ html[data-theme="dark"] .theme-toggle svg { transform: rotate(180deg); }
 @media screen {
   /* The graphite cutout has transparent highlights inside the face. Back those
      highlights with paper while keeping the silhouette and shoulders transparent. */
-  html[data-theme="dark"] .hero-portrait-art::before {
+  :is(html[data-theme="dark"], .island-home-panel) .hero-portrait-art::before {
     content: "";
     position: absolute;
     inset: 0;

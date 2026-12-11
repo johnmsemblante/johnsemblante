@@ -137,6 +137,26 @@ test("island arrivals fit portrait screens and remain above terrain along their 
   }
 });
 
+test("Home arrival frames HQ inside the visible pane and recenters on return", () => {
+  const { IslandCamera } = load("camera");
+  const { destinations } = load("destinations");
+  const { lotElevation } = load("ground");
+  const [home] = destinations;
+  const controls = new IslandCamera();
+  const target = new T.Vector3(home.x, lotElevation(home) + 1.26, home.z + 2.45);
+  for (const [width, height, x, y] of [[1440, 900, -.52, 0], [390, 844, 0, .61], [667, 375, 0, .61]]) {
+    controls.fit(width, height);
+    controls.move(0, home, undefined, true);
+    controls.camera.updateMatrixWorld();
+    const projected = target.clone().project(controls.camera);
+    assert.ok(Math.abs(projected.x - x) < .001 && Math.abs(projected.y - y) < .001);
+    controls.move(0, null, undefined, false);
+    controls.tick(760, .016);
+    assert.ok(Math.abs(controls.camera.left + controls.camera.right) < .001);
+    assert.ok(Math.abs(controls.camera.top + controls.camera.bottom) < .001);
+  }
+});
+
 test("the overview keeps the island in frame from narrow phones to ultrawide monitors", () => {
   const { IslandCamera } = load("camera");
   const { cliffGeometry } = load("landform");

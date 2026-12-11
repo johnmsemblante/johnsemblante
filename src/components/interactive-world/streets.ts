@@ -225,31 +225,9 @@ export function createStreets(root: T.Group, ready: () => void) {
   lightSeat.emissiveIntensity = .32;
 
   const routes = roadRoutes();
-  const paths = new Map<DestinationId,T.CatmullRomCurve3>();
-  const highlights = new Map<DestinationId,T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>>();
+  const paths = new Map(Object.entries(routes) as [DestinationId,T.CatmullRomCurve3][]);
   const base: T.BufferGeometry[] = [], road: T.BufferGeometry[] = [], edges: T.BufferGeometry[] = [];
   const rails: T.BufferGeometry[] = [], stripe: T.BufferGeometry[] = [], spill: T.BufferGeometry[] = [];
-  for (const [id, path] of Object.entries(routes) as [DestinationId,T.CatmullRomCurve3][]) {
-    paths.set(id,path);
-    const focusShape = ribbon(path,id === "home" ? 1.1 : 1.48,.163,{acrossUv:true});
-    const uv = focusShape.getAttribute("uv");
-    const colors = new Float32Array(uv.count * 4).fill(1);
-    const length = path.getLength();
-    for (let i = 0; i < uv.count; i++) {
-      const distance = uv.getY(i) * length;
-      const edge = Math.min(uv.getX(i), 1 - uv.getX(i));
-      colors[i * 4 + 3] = T.MathUtils.smoothstep(distance,.46,1.65)
-        * T.MathUtils.smoothstep(length - distance,0,.37) * T.MathUtils.smoothstep(edge,0,.22);
-    }
-    focusShape.setAttribute("color", new T.BufferAttribute(colors,4));
-    const focus = new T.Mesh(focusShape,new T.MeshBasicMaterial({
-      color: destinations.find(site=>site.id===id)!.accent, opacity:.26, vertexColors:true,
-      transparent:true, depthWrite:false, side:T.DoubleSide,
-    }));
-    focus.visible=false;
-    group.add(focus);
-    highlights.set(id,focus);
-  }
   const streets = [islandDrive, routes.work, routes.about, routes.ventures, routes.blog, routes.contact];
   const centerlines = streets.map(path => path.getSpacedPoints(Math.ceil(path.getLength() / .16)));
   const walkSamples = footpaths.flatMap(path => path.getSpacedPoints(75));
@@ -315,7 +293,7 @@ export function createStreets(root: T.Group, ready: () => void) {
   joined(group,edges,lightSeat);
   joined(group,rails,light);
   const spillMat = new T.ShaderMaterial({
-    uniforms:{ warmth:{value:new T.Color("#ffb369")}, intensity:{value:.34} },
+    uniforms:{ warmth:{value:new T.Color("#ffb369")}, intensity:{value:.52} },
     transparent:true, depthWrite:false, side:T.DoubleSide, forceSinglePass:true,
     vertexShader:`varying float across;
       void main() { across=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -326,13 +304,13 @@ export function createStreets(root: T.Group, ready: () => void) {
         #include <colorspace_fragment>
       }`,
   });
-  const borderSpill=joined(group,spill,spillMat);
+  joined(group,spill,spillMat);
   const paint=material("#fff1d9",.89);
   paint.side=T.DoubleSide;
   joined(group,stripe,paint);
   const fountainTime = radialPaving(group,stone,brass);
   lamps(group,routes);
-  return { paths, highlights, stoneMap, borderSpill, spillMat, fountainTime };
+  return { paths, stoneMap, fountainTime };
 }
 
 function joined(group:T.Group, pieces:T.BufferGeometry[], finish:T.Material) {

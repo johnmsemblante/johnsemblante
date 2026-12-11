@@ -56,7 +56,7 @@ const worldVertex = /* glsl */ `
 export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mesh[], islets: T.Mesh[], sun: T.DirectionalLight) {
   const coast = createCoastField(cliff, islets);
   coast.setRocks(rocks);
-  const time = { value: 0 }, tier = { value: 1 };
+  const time = { value: 0 };
   const ripples = { value: rippleTexture() };
   const boat = { value: new T.Vector4(0, 0, 0, 0) };
   const falls = waterfallChannels.map(channel => {
@@ -65,7 +65,7 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
   });
   const colorUniforms = Object.fromEntries(Object.entries(palette).map(([key,color]) => [key,{ value: new T.Color(color) }]));
   const ocean = new T.ShaderMaterial({
-    uniforms: { ...colorUniforms, ...daylightUniforms, time, tier, ripples, boat, falls: { value: falls }, coast: { value: coast.texture },
+    uniforms: { ...colorUniforms, ...daylightUniforms, time, ripples, boat, falls: { value: falls }, coast: { value: coast.texture },
       sunTint: { value: sun.color } },
     vertexShader: `
       uniform float time;
@@ -78,7 +78,7 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
       }
     `,
     fragmentShader: `
-      uniform float time, tier;
+      uniform float time;
       uniform vec3 shallows, lagoon, openSea, deep, sand, foam, trough, sunTint;
       uniform sampler2D ripples, coast;
       uniform vec4 boat;
@@ -119,8 +119,8 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         vec3 fine = texture2D(ripples, mat2(.66,-.75,.75,.66)*p*.072 - drift*.37).rgb;
         vec2 slope = swellField(p,time).yz;
         slope += (coarse.rg-.5)*.117;
-        if (tier > .5) slope += (fine.rg-.5)*.14*detail;
-        if (tier > 1.5) slope += (texture2D(ripples,p*.167+vec2(-.02,.024)*time).rg-.5)*.062*detail;
+        slope += (fine.rg-.5)*.14*detail;
+        slope += (texture2D(ripples,p*.167+vec2(-.02,.024)*time).rg-.5)*.062*detail;
         vec3 n = normalize(vec3(-slope.x,1.,-slope.y));
         // isOrthographic makes the view ray independent of world position.
         vec3 view = isOrthographic ? normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)) : normalize(cameraPosition-world);
@@ -138,16 +138,14 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
         base = mix(base,trough,shelf);
         float shoal = 1.-smoothstep(.15,1.9,islet+(fine.r-.5)*.32);
         base = mix(base,sand,shoal*(.14+.26*coarse.b));
-        if (tier > 1.5) {
-          float caustic = 1.-smoothstep(.013,.072,abs(fine.r-fine.g));
-          base += caustic*.031*(1.-smoothstep(.45,2.4,depth))*vec3(.39,.89,.83);
-        }
+        float caustic = 1.-smoothstep(.013,.072,abs(fine.r-fine.g));
+        base += caustic*.031*(1.-smoothstep(.45,2.4,depth))*vec3(.39,.89,.83);
         vec3 color = mix(base,sky,clamp(fresnel*.87+.065,0.,.61));
         vec3 halfVector = normalize(daylightSun+view);
         // High roughness lobe for the sun and a narrow, broken highlight on crests.
         float align = max(0.,dot(n,halfVector));
         float gleam = pow(align,40.)*.10;
-        if (tier > .5) gleam += pow(align,112.)*smoothstep(.48,.86,fine.b)*.30;
+        gleam += pow(align,112.)*smoothstep(.48,.86,fine.b)*.30;
         float skyGlint = smoothstep(.60,.88,fine.r*.61+coarse.g*.39) * smoothstep(.025,.107,slope.y);
         color += (sunTint*gleam + sky*skyGlint*.13)*detail;
 
@@ -189,11 +187,10 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
   while (vertices.getZ((firstRow+1)*(segments+1)) < farWater) firstRow++;
   surface.setDrawRange(firstRow*segments*6,(segments-firstRow)*segments*6);
   mesh(root,surface,ocean,0,waterLevel,0);
-  const spray = addFalls(root,time,tier,ripples,colorUniforms.foam);
+  addFalls(root,time,ripples,colorUniforms.foam);
 
   return {
     time, setRocks: coast.setRocks,
-    setQuality(level: number) { tier.value=level; spray.visible=level>0; },
     updateBoat(model: T.Group, seconds: number) {
       const x = 18.9 + Math.sin(seconds*.12)*1.25, z = 15.8 + Math.sin(seconds*.084)*.32;
       const height = Math.sin(.97*x+.57*z-.82*seconds)*.048
@@ -207,13 +204,13 @@ export function createWater(root: T.Group, cliff: T.BufferGeometry, rocks: T.Mes
   };
 }
 
-function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<number>, ripples: T.IUniform<T.DataTexture>, foam: T.IUniform<T.Color>) {
+function addFalls(root: T.Group, time: T.IUniform<number>, ripples: T.IUniform<T.DataTexture>, foam: T.IUniform<T.Color>) {
   const fall = new T.ShaderMaterial({
-    uniforms: { time, ripples, tier, foam, pool: {value:new T.Color("#269dc7")} },
+    uniforms: { time, ripples, foam, pool: {value:new T.Color("#269dc7")} },
     side: T.DoubleSide, transparent: true, depthWrite: false, forceSinglePass: true,
     vertexShader: worldVertex,
     fragmentShader: `
-      uniform float time, tier;
+      uniform float time;
       uniform sampler2D ripples;
       uniform vec3 foam,pool;
       varying vec2 uvSurface;
@@ -227,7 +224,7 @@ function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<numb
         vec2 flowUv = vec2(uv.x*.117+world.x*.031,flow);
         vec3 noise = texture2D(ripples, flowUv).rgb;
         float secondary = texture2D(ripples,vec2(uv.x*.151+world.z*.02,flow*.64+time*.041)).g;
-        float filaments = tier > .5 ? texture2D(ripples,vec2(uv.x*.224+world.x*.016,.26+flow*.13)).b : noise.g;
+        float filaments = texture2D(ripples,vec2(uv.x*.224+world.x*.016,.26+flow*.13)).b;
         float ribbons = smoothstep(.22,.79,noise.r*.42+secondary*.25+filaments*.33);
         float edge = min(uv.x,1.-uv.x);
         float feather = smoothstep(.015,.16,edge+(noise.b-.52)*.095);
@@ -262,19 +259,19 @@ function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<numb
 
   const sprayGeometry = new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(spraySites,3));
   const droplets = new T.Points(sprayGeometry,new T.ShaderMaterial({
-    uniforms:{ time,tier, foam, level:{value:waterLevel} },
+    uniforms:{ time, foam, level:{value:waterLevel} },
     transparent: true, depthWrite: false,
     vertexShader: `
-      uniform float time,tier,level;
+      uniform float time,level;
       varying float strength;
       void main(){
         float seed=position.y;
         float cycle=fract(seed+time*(.79+seed*.5));
         vec3 p=vec3(position.x,level+.12+cycle*(1.-cycle)*(.9+seed*3.1),position.z);
         p.xz+=cycle*vec2(sin(seed*127.),cos(seed*172.))*.83;
-        strength=(1.-cycle)*smoothstep(0.,.20,cycle)*(tier>.5 ? .68 : 0.);
+        strength=(1.-cycle)*smoothstep(0.,.20,cycle)*.68;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize=(1.5+seed*3.5)*(tier>1.5 ? 1.24 : 1.);
+        gl_PointSize=(1.5+seed*3.5)*1.24;
       }
     `,
     fragmentShader: `
@@ -290,5 +287,4 @@ function addFalls(root: T.Group, time: T.IUniform<number>, tier: T.IUniform<numb
   droplets.frustumCulled=false;
   droplets.renderOrder=5;
   root.add(droplets);
-  return droplets;
 }
