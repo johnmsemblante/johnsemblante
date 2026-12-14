@@ -26,13 +26,16 @@ const { SiteShell } = load('src/components/site-shell.tsx', {
   './visitor-chat': { VisitorChat: () => React.createElement('button', { type: 'button' }, 'Chat') },
 });
 const { HomeShell } = load('src/components/home/home-shell.tsx', {
-  '@/components/site-shell': { SiteShell },
+  'next/link': { __esModule: true, default: ({ children, ...props }) => React.createElement('a', props, children) },
+  './home-header': { HomeHeader: () => React.createElement('header', null, React.createElement('a', { href: '/work/' }, 'Work')) },
+  './home-navigation': { HomeDock: () => React.createElement('nav', { 'aria-label': 'Quick navigation' }) },
+  '@/components/visitor-chat': { VisitorChat: () => React.createElement('button', { type: 'button' }, 'Chat') },
   './homepage.module.css': { __esModule: true, default: { homepage: 'scoped-homepage' } },
 });
 const HomeLayout = load('src/app/(home)/layout.tsx', { '@/components/home/home-shell': { HomeShell } }).default;
 const PortfolioLayout = load('src/app/(portfolio)/layout.tsx', { '@/components/site-shell': { SiteShell } }).default;
 
-test('home layout scopes its presentation while preserving one main landmark, skip link and existing controls', () => {
+test('home layout scopes its dashboard while preserving one main landmark, skip link and chat', () => {
   const html = renderToStaticMarkup(React.createElement(HomeLayout, null, React.createElement('h1', null, 'Home content')));
   assert.ok(html.includes('class="portfolio-shell scoped-homepage"'));
   assert.equal((html.match(/<main\b/g) ?? []).length, 1);

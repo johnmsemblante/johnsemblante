@@ -4,7 +4,7 @@ As of 27 November 2026, production uses the original Classic portrait homepage. 
 
 ## Keep development separate
 
-The iOS-inspired redesign has a separate local branch, `feature/ios-homepage`, starting from the patched production baseline. Its phase 1 isolates the homepage route/layout and styles while retaining the current content and navigation. It is independent of the older office preview. Use [the phase plan](ios-homepage-phases.md) for bounded checkpoints and [the foundation note](ios-homepage-foundation.md) for source/field mappings. Neither preview is a production release; main continues serving Classic until a redesign release is requested and verified.
+The iOS-inspired redesign has a separate local branch, `feature/ios-homepage`, starting from the patched production baseline. Phase 1 isolates the homepage route/layout and styles; phase 2 adds the upper dashboard, app links and dock while preserving content fields and ordinary navigation. It is independent of the older office preview. Use [the phase plan](ios-homepage-phases.md) for bounded checkpoints, [the foundation note](ios-homepage-foundation.md) for field mappings and [the dashboard note](ios-homepage-dashboard.md) for current editing limits. Neither preview is a production release; main continues serving Classic until a redesign release is requested and verified.
 
 - `main` is the production source. Its pushes and manual publishing runs build and deploy to Firebase Hosting; scheduled content publishing also uses `main`.
 - `interactive-office-wip` is a local preview branch. Keep unfinished refinements there and do not merge or push them to `main` until the owner approves the final layout.

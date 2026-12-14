@@ -2,7 +2,7 @@
 
 Prepared: 14 December 2026. Branch: `feature/ios-homepage`, based on production commit `0623a1e`.
 
-Status: phase 1 foundation implemented locally on the redesign branch; the dashboard and app-style interactions remain pending. This document records the target design using the owner's attached mockup. Production has not been changed by this work.
+Status: phases 1–2 implemented locally on the redesign branch. The upper dashboard is in place with ordinary links; lower widget restyling and app-style interactions remain pending. This document records the target design using the owner's attached mockup. Production has not been changed by this work.
 
 ## Design direction
 
@@ -72,7 +72,7 @@ Clickable project, tool and venture rows should have a matching press response a
 
 The homepage, moved in phase 1 to `src/app/(home)/page.tsx`, composes `PageContent`, metadata/JSON-LD, published work, writing and ventures. Reuse these data paths and the existing public refresh behavior rather than introducing a second content store. See the [foundation decision and field map](ios-homepage-foundation.md).
 
-`SiteShell` provides a shared header, main element, footer and visitor chat. Phase 1 adds a homepage-only route group/layout and scoped `HomeShell`, currently reusing those controls. Later homepage cards, typography and header must remain isolated from Blog, Work, About, tools, ventures and the admin dashboard. Evaluate a shared route-transition layer during the app prototype phase: keep the public URL `/` and preserve interior content/layouts. Coordinate app-navigation chrome with the existing interior header rather than stacking duplicate navigation. Avoid nested main elements or replacing server-rendered content after hydration. Admin routes are outside the app-launch presentation.
+`SiteShell` provides the interior header, main element, footer and visitor chat. The homepage-only route group/layout established in phase 1 now uses phase 2's `HomeShell` with its own header, dashboard, footer and dock while retaining the existing visitor chat. Its styles remain isolated from Blog, Work, About, tools, ventures and the admin dashboard. Evaluate a shared route-transition layer during the app prototype phase: keep the public URL `/` and preserve interior content/layouts. Coordinate app-navigation chrome with the existing interior header rather than stacking duplicate navigation. Avoid nested main elements or replacing server-rendered content after hydration. Admin routes are outside the app-launch presentation.
 
 Suggested component boundaries are a homepage shell/header, app launcher, introduction, status widgets, service strip, featured work, directory and dock. Scope styles beneath one homepage root class; avoid broad changes to global heading, card or button rules.
 

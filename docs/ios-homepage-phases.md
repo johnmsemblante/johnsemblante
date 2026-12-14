@@ -2,9 +2,9 @@
 
 Prepared: 14 December 2026. Implementation branch: `feature/ios-homepage`.
 
-Status: phase 1 complete locally; phases 2–9 remain pending. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
+Status: phases 1–2 complete locally; phases 3–9 remain pending. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
 
-Reference alignment: use [aleksandrov.cv](https://aleksandrov.cv/) for app-opening/return behavior and the approved mockup for John's composition. Read the [source findings, adaptations and runtime-review checklist](ios-reference-aleksandrov.md) before the relevant phase. This plan update does not reopen phase 1 or start phase 2.
+Reference alignment: use [aleksandrov.cv](https://aleksandrov.cv/) for app-opening/return behavior and the approved mockup for John's composition. Read the [source findings, adaptations and runtime-review checklist](ios-reference-aleksandrov.md) before the relevant phase. The reference update does not expand the active phase's scope.
 
 ## Usage-conscious working agreement
 
@@ -51,7 +51,8 @@ Update the table below in every phase commit. Include exact validation commands/
 | Design and implementation plan | Complete | Revised graphite portrait/Montserrat concept and app-style behavior documented. |
 | Reference alignment | Plan updated, 14 December 2026 | Public source of aleksandrov.cv inspected; live browser comparison remains pending. Phase 5 split into 5A lifecycle and 5B motion. |
 | 1 — Foundation | Complete, 14 December 2026 | Separate home route/layout, scoped style tokens, field/source inventory, handbook updates and focused verification. See checkpoint below. |
-| 2–9 | Not started | Next task is phase 2 only, when requested; do not deploy. |
+| 2 — Main dashboard | Complete, 14 December 2026 | Compact header, editable graphite hero, six app links, status cards, dock and scoped responsive foundations. See checkpoint below. |
+| 3–9 | Not started | Next task is phase 3 only, when requested; do not deploy. |
 
 ### Phase 1 handoff
 
@@ -61,7 +62,17 @@ Update the table below in every phase commit. Include exact validation commands/
 - Validation: `node --test tests/home-foundation.test.cjs tests/pages.test.cjs tests/seo.test.cjs tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` — all 30 tests passed. `npm.cmd run typecheck` — passed.
 - Build: `npm.cmd run build` synced public content and compiled, but initially failed on a stale `.next/dev/types/app/(portfolio)/page.ts` referencing the moved source. Removed that generated file only, then `npm.cmd run build:prepared` and `node scripts/content-deployment.cjs write` passed, exporting all 64 pages. No compiler exclusions or source checks were disabled.
 - A temporary local static-artifact check (`node tmp/verify-ios-phase1.cjs`) passed: homepage-only scope, one main/H1, graphite asset, metadata, both palette definitions, and no homepage class on nine interior/admin/404 exports. It is a local verification helper, not a committed runtime dependency. No signed-in production session, browser visual/device review or deployment was used; responsive visual review remains phase 4.
-- Next bounded task: phase 2's compact header, graphite hero, six app links, status cards and floating dock using the existing field map. Keep links ordinary and prepare stable launch-origin targets per the reference note; app-launch navigation remains phases 5A/5B. Stop after phase 2 checks and its handoff.
+- Phase 1's next task was phase 2; that checkpoint is recorded below. App-launch navigation remains phases 5A/5B.
+
+### Phase 2 handoff
+
+- Added `HomeHeader`, `HomeDashboard`, `HomeLauncher` and `HomeDock`; `HomeShell` now owns the homepage presentation independently of interior `SiteShell`. Reused the graphite artwork, Montserrat, theme control and chat. There are no new dependencies or routing interception.
+- All 72 existing Home editor keys still render. Name is the H1, headline is the blue pill, and craft/location/experience/footer/scroll fields appear in the context strip. Header identity and the new status cards are source-maintained; phase 3 owns new editing controls. See [dashboard operation and component contracts](ios-homepage-dashboard.md).
+- Shared `homeApps` destinations and SVGs serve the grid/dock. Unique link IDs, app markers and measurable origin elements prepare future transitions while preserving actual hrefs. Desktop has seven dock links; narrow screens have five, with all six apps still in the launcher.
+- Validation: `node --test tests/home-foundation.test.cjs tests/home-dashboard.test.cjs tests/pages.test.cjs tests/seo.test.cjs tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` passed all 33 tests. `npm.cmd run typecheck` passed. The local production build exported all 64 pages.
+- A temporary local check, `node tmp/verify-ios-phase2.cjs`, verifies real destination exports, one main/H1, graphite assets, theme control, unique IDs, 18 launch-origin markers, responsive/theme CSS and dashboard isolation on nine interior/admin/404 routes. It is not a committed runtime dependency.
+- The local preview at `http://localhost:3000/` returned HTTP 200 with the new dashboard, dock and graphite asset. Pill text color contrast was checked at 5.25:1 in light mode and 4.95:1 in dark mode. Browser preview was attempted but its access host was unavailable. No rendered screenshots, live theme/touch/zoom review or signed-in owner session were available in this phase. Responsive visual review remains phase 4; source/HTML/CSS assertions are not a substitute for it. No production deployment occurred.
+- Next bounded task: phase 3's compact services/work/directory widgets and necessary public status editing fields, preserving live readers and existing overrides. Keep app links ordinary; do not begin motion phases 5A/5B or deploy.
 
 Each completed implementation checkpoint should record:
 
@@ -74,6 +85,6 @@ Git provides the checkpoint commit ID; avoid putting a commit's own hash inside 
 
 ## Suggested request
 
-> Implement phase 1 only from docs/ios-homepage-phases.md on feature/ios-homepage. Stop after its checks, documentation, local commit and handoff. Do not begin phase 2 or deploy.
+> Implement phase 3 only from docs/ios-homepage-phases.md on feature/ios-homepage. Stop after its checks, documentation, local commit and handoff. Do not begin phase 4 or deploy.
 
 For later phases, replace the phase number (including 5A, 5B, 6A or 6B). The owner can use this request in the same conversation or a fresh one after checking available usage.

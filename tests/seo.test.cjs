@@ -33,6 +33,7 @@ test('homepage includes managed and source article previews in publication order
     '@/components/development-services': { DevelopmentServices: noop }, '@/components/hero-portrait': { HeroPortrait: noop },
     '@/components/workflow': { Workflow: noop }, '@/components/project-grid': { ProjectGrid: noop },
     '@/components/home-tools-showcase': { HomeToolsShowcase: noop },
+    '@/components/home/home-dashboard': { HomeDashboard: noop },
     '@/ventures/cards': { VentureCards: noop }, '@/components/project-questions': { ProjectQuestions: noop },
   };
   mocks['@/components/live-home-content'] = load('src/components/live-home-content.tsx', {

@@ -1,16 +1,16 @@
 # iOS homepage foundation
 
-Phase 1, reviewed 14 December 2026. Local branch: `feature/ios-homepage`. Production still uses `main`; this phase is not a production release.
+Foundation established in phase 1 and extended in phase 2, reviewed 14 December 2026. Local branch: `feature/ios-homepage`. Production still uses `main`; this preview is not a production release.
 
 ## Architecture decision
 
 The homepage moved from `src/app/(portfolio)/page.tsx` to `src/app/(home)/page.tsx` without changing its content, metadata or URL. The sibling `(home)` group has its own layout and `HomeShell`. Both groups still share `src/app/layout.tsx`, including Montserrat, the existing theme bootstrap and refresh/cursor infrastructure. This is not a second root layout and introduces no extra public route.
 
-`HomeShell` currently reuses `SiteShell` through its optional `className` prop. It preserves one main landmark, skip link, existing header/navigation, footer and visitor chat. The default `SiteShell` output for interior pages and the 404 is unchanged. Admin layouts do not use the homepage shell. Phase 2 can replace the homepage presentation inside this boundary without a pathname-dependent switch or copying the interior shell now.
+`HomeShell` owns the homepage's compact header, one main landmark, skip link, footer, dock and visitor chat. Phase 1 initially reused `SiteShell`; phase 2 replaced that homepage presentation inside the established route boundary. The default `SiteShell` output for interior pages and the 404 is unchanged. Admin layouts do not use the homepage shell. No pathname-dependent shell switch is needed.
 
-The homepage CSS Module defines local `--home-*` values for Montserrat, a 4px spacing scale, card/icon/pill radii, surfaces, text, accent/focus colors, yellow branding, shadow and dock material. It bridges the existing `--paper`, `--ink`, `--muted`, `--line` and `--accent` values only below the homepage root. The existing `html[data-theme]` choice selects a scoped dark palette. Global styles remain available to the legacy content while the later dashboard phases are pending. Some tokens are intentionally prepared for those phases rather than applied to new widgets yet.
+The homepage CSS Module defines local `--home-*` values for Montserrat, a 4px spacing scale, card/icon/pill radii, surfaces, text, accent/focus colors, yellow branding, shadow and dock material. It bridges the existing `--paper`, `--ink`, `--muted`, `--line` and `--accent` values only below the homepage root. The existing `html[data-theme]` choice selects a scoped dark palette. Phase 2 applies these to the upper dashboard; global styles remain available to the lower content pending phase 3.
 
-There are no app-opening animations, new widgets, editor fields, data collections, dependencies or navigation APIs in this phase. Browser Back and normal links continue to use their existing behavior. The approved mockup is the target for later phases; the current preview still has the Classic composition with the scoped foundation palette.
+Phase 2 adds the upper dashboard and source-maintained status cards, but no new editor fields, data collections, dependencies or navigation APIs. Browser Back and normal links continue to use their existing behavior; app-opening motion remains a later phase. See [the dashboard note](ios-homepage-dashboard.md) for current presentation and editing limits.
 
 ## Homepage data and asset map
 
@@ -27,7 +27,7 @@ There are no app-opening animations, new widgets, editor fields, data collection
 | Ventures | `buildVentures(true)` / `LiveVentureCards` | Same published merge and destination handling |
 | Writing | `publishedPosts()`, `buildBlogPosts()` and `LiveHomeWriting` | Same date ordering and two-preview selection |
 | Workflow and questions | `Workflow` / `ProjectQuestions` | Same lower-page content and editable keys |
-| Shell/navigation/chat | `SiteShell`, `buildNavigation`, `SiteNavigation`, `VisitorChat` | Existing behavior reused in scoped homepage layout |
+| Shell/navigation/chat | `HomeShell`, `HomeHeader`, `homeApps`, `HomeDock`, `VisitorChat` | Homepage presentation isolated; interior `SiteShell` unchanged |
 
 ## Editing and troubleshooting
 
@@ -35,7 +35,7 @@ Continue using **Pages → Home** in the admin dashboard. The public path remain
 
 Field keys are derived from both scope and fallback string and may be remapped through `page-field-aliases.json`. Rewording a fallback during later phases requires checking that saved overrides still resolve. The existing `tests/pages.test.cjs` verifies that every catalogue field's saved override appears in the rendered homepage. Keep that check when the layout changes.
 
-If the local preview still looks mostly Classic, that is expected for phase 1. A route-group name must not appear in the browser URL. If a later change affects the blog or admin palette, check for unscoped selectors or variables applied above the homepage root. If an edited label disappears, compare its current scope/default with the field map before changing saved content.
+The upper preview now follows the dashboard composition, while lower sections retain their original presentation until phase 3. A route-group name must not appear in the browser URL. If a later change affects the blog or admin palette, check for unscoped selectors or variables applied above the homepage root. If an edited label disappears, compare its current scope/default with the field map before changing saved content.
 
 Preview from the redesign branch using the existing development command. Do not push this unfinished branch into `main` or manually deploy its `out/` directory. Keep the separate office branch independent. See [phases and resume record](ios-homepage-phases.md) and [production separation](production-classic.md).
 

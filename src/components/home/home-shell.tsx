@@ -1,9 +1,17 @@
 import type { ReactNode } from "react";
-import { SiteShell } from "@/components/site-shell";
+import Link from "next/link";
+import { VisitorChat } from "@/components/visitor-chat";
+import { HomeHeader } from "./home-header";
+import { HomeDock } from "./home-navigation";
 import styles from "./homepage.module.css";
 
-// Keep the existing landmarks and controls until the dashboard phase replaces
-// the homepage presentation. The route group keeps this scope off other pages.
 export function HomeShell({ children }: { children: ReactNode }) {
-  return <SiteShell className={styles.homepage}>{children}</SiteShell>;
+  return <div className={`portfolio-shell ${styles.homepage}`}>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <HomeHeader />
+    <main id="main" tabIndex={-1} className={styles.main}>{children}</main>
+    <footer className={styles.footer}><Link href="/">John Semblante</Link><Link href="/contact/">Let’s talk about your website <span aria-hidden="true">↗</span></Link></footer>
+    <HomeDock />
+    <div className={styles.chatSlot}><VisitorChat /></div>
+  </div>;
 }

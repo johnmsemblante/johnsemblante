@@ -48,4 +48,4 @@ Save the result and any deliberate differences in the phase handoff. Source insp
 
 ## Validation of this planning update
 
-`node --test tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` passed all seven tests, and `npm.cmd run typecheck` passed. This update changes plans and handbook content only; no new runtime interaction or production deployment was performed. The next implementation request remains phase 2 only.
+`node --test tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` passed all seven tests, and `npm.cmd run typecheck` passed for the reference-planning update. That update changed plans and handbook content only; no new runtime interaction or production deployment was performed. Its next task was phase 2; consult [the phase checkpoints](ios-homepage-phases.md) for current progress.
