@@ -89,11 +89,9 @@ Keep the initial HTML meaningful: introduction, navigation, project links and me
 
 ## Delivery sequence
 
-1. Establish the homepage-only shell and style tokens. Build the desktop composition with existing real content and a responsive foundation. Review its likeness to the mockup before adding polish.
-2. Prototype one complete app launch/return flow with real route history, then apply it to app links, dock navigation and supported internal cards. Connect existing content refresh, work selection and the tools/ventures directory. Add editable status content and verify saved homepage overrides.
-3. Refine phone/tablet layouts, theme support, portrait treatment, motion, focus states and dock/chat positioning.
-4. Update the affected owner handbook and technical guides alongside the implementation. Validate the branch and provide a local preview with desktop and mobile screenshots for review.
-5. Keep the redesign on this branch through review. Merge and production deployment are a later, separately requested release; the current Classic production homepage continues to be served from `main` in the meantime.
+Follow the [phased implementation plan](ios-homepage-phases.md). It separates the foundation, dashboard, content integration, responsive review, single-app prototype, navigation rollout, polish, release checks and publication into bounded requests. Complete one requested phase and its handoff, then stop; do not automatically consume the next phase's work in the same usage window.
+
+Keep the redesign on this branch through review. Maintain the affected owner handbook and technical notes alongside each implementation change. Merge and production deployment are a later, separately requested release; the current Classic production homepage continues to be served from `main` in the meantime.
 
 ## Acceptance checks for implementation
 
