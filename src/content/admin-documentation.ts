@@ -9,6 +9,17 @@ export type DocumentationGuide = {
 const reviewed = "2026-11-13";
 export const documentationGuides: DocumentationGuide[] = [
   {
+    id: "ios-homepage-preview", title: "Review the iOS homepage redesign in phases", category: "Publishing & SEO", updated: "2026-12-14",
+    summary: "Understand the separate design preview and keep existing homepage edits working.",
+    tags: ["homepage", "iOS", "preview", "phases", "editor", "publishing"],
+    sources: ["docs/ios-homepage-foundation.md", "docs/ios-homepage-phases.md", "src/content/page-fields.json"],
+    sections: [
+      { heading: "Current preview stage", paragraphs: ["The iOS-inspired redesign is being developed on the separate feature/ios-homepage branch. Phase 1 establishes its layout and color foundation. The preview still uses the familiar homepage content and navigation; the dashboard, app icons and app-opening animations are later phases.", "The live website continues using the Classic homepage from main. A local preview or completed phase does not publish the redesign."] },
+      { heading: "Continue editing content", steps: ["Use Pages, then Home, to edit the existing homepage text, links, SEO values and additional page images.", "Continue editing projects, articles and ventures in their existing dashboard sections. The redesign uses those same published sources.", "Review one requested phase at a time. Expect a validation summary and saved checkpoint before proceeding to the next phase."] },
+      { heading: "If something looks wrong", paragraphs: ["A mostly Classic layout is expected in phase 1. If a saved label is missing in the preview, report which label changed so the maintainer can check its field mapping. Avoid deleting and recreating content to repair a layout issue.", "Request production publication only after the later release checks and final review. The maintainer must build from the approved source, rather than upload an unfinished preview export."] },
+    ],
+  },
+  {
     id: "framework-security", title: "Keep framework security updates current", category: "Maintenance", updated: "2026-12-14",
     summary: "Recognize dependency warnings, request a tested update and verify its release.",
     tags: ["Next.js", "security", "upgrade", "dependencies", "build", "maintenance"],
@@ -21,11 +32,11 @@ export const documentationGuides: DocumentationGuide[] = [
     sources: ["docs/framework-security.md", "package.json", "package-lock.json", "next.config.ts"],
   },
   {
-    id: "production-homepage", title: "Keep the Classic homepage live while previewing the redesign", category: "Publishing & SEO", updated: "2026-11-27",
+    id: "production-homepage", title: "Keep the Classic homepage live while previewing the redesign", category: "Publishing & SEO", updated: "2026-12-14",
     summary: "Keep unfinished interactive office work separate from the production website.",
-    tags: ["homepage", "Classic", "interactive", "preview", "branch", "production"], sources: ["docs/production-classic.md", "docs/automatic-publishing.md"],
+    tags: ["homepage", "Classic", "interactive", "iOS", "preview", "branch", "production"], sources: ["docs/production-classic.md", "docs/automatic-publishing.md", "docs/ios-homepage-foundation.md"],
     sections: [
-      { heading: "Current public homepage", paragraphs: ["Production serves the original Classic portrait homepage. The unfinished interactive office is kept on the local interactive-office-wip development branch. Visitors should not see an Interactive switch or an office renderer on the public site.", "A browser presentation preference does not roll back the site for other visitors. The production source must remain Classic, including its initial HTML."] },
+      { heading: "Current public homepage", paragraphs: ["Production serves the original Classic portrait homepage. The unfinished interactive office is kept on the local interactive-office-wip development branch. The separate iOS-inspired homepage is being developed in phases on feature/ios-homepage; its first phase only establishes an isolated layout and style foundation. Visitors should not see unfinished redesign controls on the public site.", "A browser presentation preference does not roll back the site for other visitors. The production source must remain Classic, including its initial HTML."] },
       { heading: "Keep the preview local", steps: ["Continue office design work on the local preview branch and review it locally.", "Keep unfinished office changes off main. A push to main can publish automatically, and scheduled content builds also use main.", "Use the existing production workflow for approved fixes. Do not upload a development export left in the local out folder.", "Publish the office only after the final design and release checks are explicitly approved."] },
       { heading: "Confirm a production update", paragraphs: ["Wait for a successful publishing run, then reload the live homepage. It should display the portrait and the original navigation without office mode controls. A queued or failed run has not restored production."] },
     ], links: [{ label: "Open production", href: "https://johnsemblante.com/" }, { label: "Publishing runs", href: "https://github.com/johnmsemblante/johnsemblante/actions/workflows/publish-site.yml" }],

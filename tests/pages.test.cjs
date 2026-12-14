@@ -158,7 +158,7 @@ test('every Home editor field changes its intended public text or link', () => {
     '@/content/blog': { publishedPosts: () => [] },
     '@/lib/build-blog': { buildBlogPosts: () => [] },
   });
-  const Home = loadHome('src/app/(portfolio)/page.tsx').default;
+  const Home = loadHome('src/app/(home)/page.tsx').default;
   const html = renderToStaticMarkup(React.createElement(Home));
   for (const field of fields.home) assert.ok(html.includes(record.values[field.key]), field.key);
 });

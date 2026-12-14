@@ -41,7 +41,7 @@ test('homepage includes managed and source article previews in publication order
   });
   mocks['@/components/live-ventures'] = { LiveVentureCards: noop };
   mocks['@/lib/build-ventures'] = { buildVentures: () => [] };
-  const Home = load('src/app/(portfolio)/page.tsx', mocks).default;
+  const Home = load('src/app/(home)/page.tsx', mocks).default;
   const html = renderToStaticMarkup(React.createElement(Home));
   assert.ok(html.includes('href="/blog/latest-managed/"'));
   assert.ok(html.includes('href="/blog/older-source/"'));

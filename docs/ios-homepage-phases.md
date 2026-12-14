@@ -2,7 +2,7 @@
 
 Prepared: 14 December 2026. Implementation branch: `feature/ios-homepage`.
 
-Status: plan only; implementation has not started. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
+Status: phase 1 complete locally; phases 2–9 remain pending. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
 
 ## Usage-conscious working agreement
 
@@ -46,7 +46,18 @@ Update the table below in every phase commit. Include exact validation commands/
 | Checkpoint | Status | Evidence / next action |
 | --- | --- | --- |
 | Design and implementation plan | Complete | Revised graphite portrait/Montserrat concept and app-style behavior documented. |
-| 1–9 | Not started | Start phase 1 only when requested. |
+| 1 — Foundation | Complete, 14 December 2026 | Separate home route/layout, scoped style tokens, field/source inventory, handbook updates and focused verification. See checkpoint below. |
+| 2–9 | Not started | Next task is phase 2 only, when requested; do not deploy. |
+
+### Phase 1 handoff
+
+- Homepage source moved unchanged to `src/app/(home)/page.tsx`; the public URL remains `/`. `HomeShell` reuses `SiteShell` with an optional scoped class. Interior layout and root font/theme remain unchanged.
+- Added local typography, spacing, radius, surface, focus and light/dark color tokens in `src/components/home/homepage.module.css`. The legacy composition remains visible. No dashboard widgets or app-launch transitions have been built.
+- [Foundation notes](ios-homepage-foundation.md) inventory all 72 unchanged editor keys and the existing content sources. Owner and technical handbook guides were updated in the same phase.
+- Validation: `node --test tests/home-foundation.test.cjs tests/pages.test.cjs tests/seo.test.cjs tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` — all 30 tests passed. `npm.cmd run typecheck` — passed.
+- Build: `npm.cmd run build` synced public content and compiled, but initially failed on a stale `.next/dev/types/app/(portfolio)/page.ts` referencing the moved source. Removed that generated file only, then `npm.cmd run build:prepared` and `node scripts/content-deployment.cjs write` passed, exporting all 64 pages. No compiler exclusions or source checks were disabled.
+- A temporary local static-artifact check (`node tmp/verify-ios-phase1.cjs`) passed: homepage-only scope, one main/H1, graphite asset, metadata, both palette definitions, and no homepage class on nine interior/admin/404 exports. It is a local verification helper, not a committed runtime dependency. No signed-in production session, browser visual/device review or deployment was used; responsive visual review remains phase 4.
+- Next bounded task: phase 2's compact header, graphite hero, six app links, status cards and floating dock using the existing field map. Keep links ordinary; app-launch navigation remains phase 5. Stop after phase 2 checks and its handoff.
 
 Each completed implementation checkpoint should record:
 

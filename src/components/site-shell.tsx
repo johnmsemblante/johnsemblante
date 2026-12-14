@@ -6,9 +6,9 @@ import { buildNavigation } from "@/lib/build-navigation";
 import { PortfolioBreadcrumbs } from "./portfolio-breadcrumbs";
 import { VisitorChat } from "./visitor-chat";
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({ children, className }: { children: ReactNode; className?: string }) {
   const { ventureLinks, breadcrumbRoutes } = buildNavigation();
-  return <div className="portfolio-shell">
+  return <div className={className ? `portfolio-shell ${className}` : "portfolio-shell"}>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <Link href="/" className="wordmark" aria-label="John Semblante home">js<span>.</span></Link>

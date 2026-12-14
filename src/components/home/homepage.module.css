@@ -1,0 +1,56 @@
+.homepage {
+  --home-font: var(--font-montserrat), Arial, sans-serif;
+  --home-space-1: 4px;
+  --home-space-2: 8px;
+  --home-space-3: 12px;
+  --home-space-4: 16px;
+  --home-space-5: 24px;
+  --home-space-6: 32px;
+  --home-space-7: 48px;
+  --home-radius-card: 24px;
+  --home-radius-icon: 20px;
+  --home-radius-pill: 999px;
+  --home-page: #f3f5fb;
+  --home-surface: #ffffff;
+  --home-raised: #f8faff;
+  --home-text: #1d2330;
+  --home-muted: #596273;
+  --home-line: #dce1ec;
+  --home-accent: #0969da;
+  --home-selection: #cfe3ff;
+  --home-focus: #0969da;
+  --home-brand: #f4c400;
+  --home-shadow: 0 4px 18px rgb(28 42 74 / 6%);
+  --home-dock: rgb(255 255 255 / 82%);
+
+  /* Bridge the existing content to the scoped palette during phase 1. */
+  --paper: var(--home-page);
+  --ink: var(--home-text);
+  --muted: var(--home-muted);
+  --line: var(--home-line);
+  --accent: var(--home-selection);
+  min-height: 100svh;
+  font-family: var(--home-font);
+  background: var(--home-page);
+  color: var(--home-text);
+}
+
+.homepage :is(a, button, summary):focus-visible {
+  outline-color: var(--home-focus);
+}
+
+@media screen {
+  :global(html[data-theme="dark"]) .homepage {
+    --home-page: #141720;
+    --home-surface: #1e2430;
+    --home-raised: #293141;
+    --home-text: #f2f5fb;
+    --home-muted: #b0bbcd;
+    --home-line: #414d62;
+    --home-accent: #80b6ff;
+    --home-selection: #244d7c;
+    --home-focus: #9cc7ff;
+    --home-shadow: 0 4px 18px rgb(0 0 0 / 20%);
+    --home-dock: rgb(30 36 48 / 88%);
+  }
+}

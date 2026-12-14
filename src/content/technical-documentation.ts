@@ -4,6 +4,16 @@ const updated = "2026-11-19";
 
 export const technicalGuides: DocumentationGuide[] = [
   {
+    id: "ios-homepage-foundation", title: "How the homepage redesign stays isolated", category: "Interface", updated: "2026-12-14",
+    summary: "Trace the homepage route group, scoped palette and preserved content bindings.",
+    tags: ["homepage", "route groups", "CSS Modules", "Montserrat", "field keys", "iOS"],
+    sections: [
+      { heading: "Layout and style boundary", paragraphs: ["The homepage is src/app/(home)/page.tsx at the unchanged public URL /. Its layout wraps HomeShell, which currently reuses SiteShell with a local CSS Module class. Interior portfolio pages retain their existing layout. Both groups share the root layout, font and theme bootstrap; there is one main landmark and no additional root layout.", "Scoped --home-* values define typography, spacing, radii, surfaces, accent/focus colors and a dark palette selected by the existing data-theme attribute. The legacy palette bridge is confined to the homepage root. The current composition remains Classic until later phases."] },
+      { heading: "Preserved sources and verification", paragraphs: ["The 72 existing homepage catalogue keys, PageContent provider, metadata, published content readers and graphite portrait remain unchanged. Tests render all saved field overrides and check homepage/interior shell landmarks. The technical note inventories the keys and source ownership for subsequent phases.", "Use the phased plan and record validation at each checkpoint. This phase introduces no navigation animations, schema changes or production deployment. Future route transitions require their own prototype and history/focus checks."] },
+    ],
+    sources: ["docs/ios-homepage-foundation.md", "docs/ios-homepage-phases.md", "src/app/(home)/layout.tsx", "src/app/(home)/page.tsx", "src/components/home/home-shell.tsx", "src/components/home/homepage.module.css", "tests/home-foundation.test.cjs"],
+  },
+  {
     id: "chat-storage", title: "How visitor chat and the inbox work", category: "Integrations", updated: "2026-11-24",
     summary: "Review anonymous chat sessions, private threads, delivery and availability.",
     tags: ["Firestore", "Firebase Auth", "chat", "rules", "Spark"],
