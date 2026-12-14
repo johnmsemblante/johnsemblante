@@ -12,6 +12,8 @@ Use the available browser space rather than rendering the mockup's device bezel,
 
 The mockup is the primary visual reference for desktop/tablet composition. Content, icon spacing and card heights should adapt to the actual published data and viewport.
 
+Owner refinements after the first visual concept: use the current homepage's graphite portrait, retain Montserrat typography, and make launcher interactions feel like opening and closing apps on a mobile device. These refinements supersede the first concept's colored portrait and system-font proposal.
+
 ## Homepage composition
 
 | Area | Proposed treatment | Content and action |
@@ -44,19 +46,33 @@ Allow room for safe-area insets and the dock at the bottom. Coordinate it with t
 
 ## Visual and interaction rules
 
-- Use a scoped system font stack for the homepage to achieve the mockup's familiar Apple-like typography; retain other pages' current typography.
+- Reuse the site's existing Montserrat font for the homepage. Create the iOS-inspired hierarchy through weight, spacing and sizing rather than adding a second downloaded typeface.
 - Establish a small set of shared values for card radii, spacing, shadows, surfaces and icon sizes. Use subtle gradients on app icons, with recognizable white symbols and consistent proportions.
 - Keep light mode close to the supplied mockup. Respect the site's existing saved/system theme with an equivalent dark palette; check contrast on translucent surfaces in both modes.
 - Keep the dock as the main glass element. Use mostly solid cards so blur does not undermine readability or rendering performance. Supply a solid fallback for transparency effects.
-- Use short, restrained hover and press transitions. Respect reduced-motion preferences. No required dragging, elaborate launch animations or custom scrolling.
+- Use short, restrained hover and press transitions plus app-style launch/return motion as described below. Respect reduced-motion preferences. Gestures are optional enhancements; retain ordinary scrolling and visible controls.
 - Use real links, visible keyboard focus, descriptive accessible names and a skip link. Mark the current navigation destination with `aria-current`.
 - Prefer normal pointer behavior for this presentation. Review the existing global custom cursor so it does not conflict with the homepage's controls.
+
+## App-style opening and returning
+
+Treat the six launcher icons and dock destinations as entry points to apps. On a normal tap/click, briefly compress the selected icon, then expand a rounded surface from its position into the destination view. Use a restrained spring-like transition, approximately 250–350ms as an initial tuning target. A subtle backdrop fade can help connect the destination to the home screen.
+
+On phones, the destination should feel like a full-screen app with a compact title/back area. On larger screens, use the same expanding-surface idea with more breathing room. Content retains its existing layouts and functionality inside the destination; this scope adds navigation presentation, not a full redesign of every interior page.
+
+Provide a visible Home/close control to return to the launcher, reverse the transition when possible, and restore the homepage's previous scroll position and focus to the launching icon. Browser Back/Forward must behave naturally, including navigation within an opened section. Optional swipe-to-dismiss can be evaluated after the basic interactions work, without overriding the browser's edge-back gesture, forms or ordinary page scrolling. Do not require swiping or drag gestures.
+
+Retain actual destination URLs, direct links, refresh support, normal new-tab behavior and server-rendered HTML. Prefer a shared route-transition layer and small app-navigation chrome over iframes or copies of page content inside homepage-only modals. Never fetch entire destination HTML into an overlay. A direct visit must work independently of having opened the homepage first.
+
+Prototype this flow with one destination before applying it across the launcher: tap, loading state, destination content, nested navigation, Home, Back and Forward. Determine the exact route/layout integration from the installed Next.js documentation during implementation. Add a reduced-motion path with immediate navigation or a minimal fade, safe behavior on slow/failed navigation, cancellation of rapid repeated taps, and appropriate focus/announcement handling. Form state and history must not be lost merely to play an animation.
+
+Clickable project, tool and venture rows should have a matching press response and use the same launch treatment for supported internal destinations. External sites keep standard browser link behavior. Ordinary service/info cards remain non-interactive unless they have a defined destination.
 
 ## Reuse and implementation boundaries
 
 The existing homepage at `src/app/(portfolio)/page.tsx` already composes `PageContent`, metadata/JSON-LD, published work, writing and ventures. Reuse these data paths and the existing public refresh behavior rather than introducing a second content store.
 
-`SiteShell` currently provides a shared header, main element, footer and visitor chat for all portfolio pages. Isolate the homepage shell so its dock, typography and header do not restyle Blog, Work, About, tools, ventures or the admin dashboard. A homepage-only route group/layout is the preferred structural approach to evaluate first: keep the public URL `/`, preserve the remaining portfolio layout, and update the few tests that reference the homepage's source path. Avoid duplicate navigation, nested main elements or replacing server-rendered content after hydration.
+`SiteShell` currently provides a shared header, main element, footer and visitor chat for all portfolio pages. Isolate the homepage's visual shell so its cards, typography and header do not restyle Blog, Work, About, tools, ventures or the admin dashboard. Evaluate a shared route-transition layer for app-style navigation alongside a homepage-only route group/layout: keep the public URL `/`, preserve interior content/layouts, and update the few tests that reference the homepage's source path if it moves. Coordinate app-navigation chrome with the existing interior header rather than stacking duplicate navigation. Avoid nested main elements or replacing server-rendered content after hydration. Admin routes are outside the app-launch presentation.
 
 Suggested component boundaries are a homepage shell/header, app launcher, introduction, status widgets, service strip, featured work, directory and dock. Scope styles beneath one homepage root class; avoid broad changes to global heading, card or button rules.
 
@@ -68,13 +84,13 @@ Keep the initial HTML meaningful: introduction, navigation, project links and me
 - Keep the existing home page identity and editor workflow. Add catalogued public text/link fields for the updates and availability widgets as needed; verify validation, preview and persistence together.
 - Document which old fields remain visible, which are relocated, and any fields being retired. Never discard saved content silently.
 - Reuse existing work thumbnail variants, published venture assets and tool icons. Do not hardcode the mockup's selection over the existing publication rules without an explicit selection decision.
-- Review the available professional portraits from `src/content/profile.ts` against the mockup. Create a suitable optimized crop/cutout from an approved source image during implementation if necessary; reserve its dimensions to prevent layout shifts.
+- Use the current homepage graphite portrait from `HeroPortrait`: `/images/profile/john-doodle-sketch.webp`, with its existing 400px/640px AVIF alternatives. Preserve its sketch appearance and recognizable crop; do not substitute the colored blazer photograph from the first concept. Reserve dimensions to prevent layout shifts. Use a crop of the same graphite portrait for the small header avatar if shown.
 - Treat the mockup's year, 70% progress, badge and availability copy as illustrative. Publish supplied current wording, and omit unsupported values.
 
 ## Delivery sequence
 
 1. Establish the homepage-only shell and style tokens. Build the desktop composition with existing real content and a responsive foundation. Review its likeness to the mockup before adding polish.
-2. Connect app links, dock navigation, existing content refresh, work selection and the tools/ventures directory. Add editable status content and verify saved homepage overrides.
+2. Prototype one complete app launch/return flow with real route history, then apply it to app links, dock navigation and supported internal cards. Connect existing content refresh, work selection and the tools/ventures directory. Add editable status content and verify saved homepage overrides.
 3. Refine phone/tablet layouts, theme support, portrait treatment, motion, focus states and dock/chat positioning.
 4. Update the affected owner handbook and technical guides alongside the implementation. Validate the branch and provide a local preview with desktop and mobile screenshots for review.
 5. Keep the redesign on this branch through review. Merge and production deployment are a later, separately requested release; the current Classic production homepage continues to be served from `main` in the meantime.
@@ -83,6 +99,7 @@ Keep the initial HTML meaningful: introduction, navigation, project links and me
 
 - The main desktop composition clearly follows the supplied mockup's hierarchy, spacing and icon/widget treatment.
 - All six launcher destinations and every dock/CTA link resolve correctly; active, focus and press states work with keyboard and touch.
+- Verify launch/return transitions, rapid taps, loading/failure recovery, nested navigation, direct URL visits, refresh, open-in-new-tab, browser Back/Forward and restored homepage scroll/focus. Reduced motion must provide complete navigation without zoom effects.
 - Check 320, 390, 768, 1024 and 1440px widths, portrait/landscape orientations and 200% zoom. No horizontal page overflow, clipped copy, inaccessible lower content or dock/chat overlap.
 - Existing saved homepage text still appears; new status copy can be edited and persists. Published projects, posts and ventures refresh correctly, including empty and failed-refresh states.
 - Verify light/dark themes, reduced motion, contrast, image alternatives and a usable page with JavaScript disabled.
