@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript'),React=require('react');
 const {renderToStaticMarkup}=require('react-dom/server');
-function loader(mocks={}){const cache={};return function load(file){file=path.resolve(file);if(cache[file])return cache[file];const out={};cache[file]=out;new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText)(name=>{if(name in mocks)return mocks[name];if(name.startsWith('@/')||name.startsWith('.')){const base=name.startsWith('@/')?path.resolve('src',name.slice(2)):path.resolve(path.dirname(file),name);return load(['.ts','.tsx'].map(ext=>base+ext).find(fs.existsSync));}return require(name);},out);return out;};}
+function loader(mocks={}){const cache={};return function load(file){file=path.resolve(file);if(cache[file])return cache[file];const out={};cache[file]=out;new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText)(name=>{if(name in mocks)return mocks[name];if(name.startsWith('@/')||name.startsWith('.')){const base=name.startsWith('@/')?path.resolve('src',name.slice(2)):path.resolve(path.dirname(file),name);if(base.endsWith('.json'))return JSON.parse(fs.readFileSync(base,'utf8'));return load(['.ts','.tsx'].map(ext=>base+ext).find(fs.existsSync));}return require(name);},out);return out;};}
 const load=loader(),model=load('src/lib/venture-model.ts'),{ventures}=load('src/ventures/registry.ts');
 const fixture=()=>({...ventures[0],slug:'test-venture',name:'Test venture'});
 test('all source ventures validate without changing their images, and unsafe nested input is rejected',()=>{
@@ -49,7 +49,7 @@ test('live venture pages server-render edited content and original image paths w
   const html=renderToStaticMarkup(React.createElement(LiveVentureDetail,{initial:[v]}));assert.match(html,/<h1>Updated venture name<\/h1>/);assert.match(html,/Updated story/);assert.ok(html.includes(v.hero.src));
 });
 test('sidebar uses the requested order and permits only known admin destinations',()=>{
-  const nav=load('src/lib/admin-navigation.ts');assert.deepEqual(nav.adminLinks.map(v=>v.label),['Overview','Pages','Blog','Works','Ventures','Job Finder','R\u00e9sum\u00e9 Generator','Documentation','Technical Documentation']);assert.equal(nav.safeAdminDestination('/adminauth/ventures'),'/adminauth/ventures/');
+  const nav=load('src/lib/admin-navigation.ts');assert.deepEqual(nav.adminLinks.map(v=>v.label),['Overview','Messages','Pages','Blog','Works','Ventures','Job Finder','R\u00e9sum\u00e9 Generator','Documentation','Technical Documentation']);assert.equal(nav.safeAdminDestination('/adminauth/ventures'),'/adminauth/ventures/');
 });
 test('site-wide refresh reaches page and blog subscribers, preserves unrelated storage and cleans up',()=>{
   const prior=global.window,events=new EventTarget(),writes=[];

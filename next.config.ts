@@ -5,5 +5,6 @@ const config: NextConfig = {
   output: process.env.NODE_ENV === "production" ? "export" : undefined,
   trailingSlash: true,
   images: { unoptimized: true },
+  experimental: { agentUpgrade: "security" },
 };
 export default config;

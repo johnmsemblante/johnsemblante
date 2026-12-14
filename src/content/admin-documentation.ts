@@ -9,6 +9,18 @@ export type DocumentationGuide = {
 const reviewed = "2026-11-13";
 export const documentationGuides: DocumentationGuide[] = [
   {
+    id: "framework-security", title: "Keep framework security updates current", category: "Maintenance", updated: "2026-12-14",
+    summary: "Recognize dependency warnings, request a tested update and verify its release.",
+    tags: ["Next.js", "security", "upgrade", "dependencies", "build", "maintenance"],
+    sections: [
+      { heading: "When a security warning appears", steps: ["Check the latest publishing run and note which package/version the warning names.", "Ask the site maintainer to apply the security upgrade policy, review the affected dependencies and test the website in an isolated checkout.", "Wait for the normal production build and Hosting deployment to succeed. Reload the public website and check the blog, navigation, tools and admin sign-in."] },
+      { heading: "Current maintenance policy", paragraphs: ["Next.js is pinned to version 16.5.1 for reproducible installations. The security policy checks for known advisories and selects a patched stable release; it does not install updates automatically. The maintainer also checks the dependency audit for related findings.", "Framework maintenance is a source-code release. Saving a blog post or page does not update these packages. Content records remain in the existing database while the website is rebuilt. A failed build leaves the previous production release live until a successful deployment."] },
+      { heading: "If verification fails", paragraphs: ["The maintainer should repair the isolated update and rerun the affected checks before publishing. New security warnings can appear after a successful update; use this same maintenance process to review them."] },
+    ],
+    links: [{ label: "Check publishing runs", href: "https://github.com/johnmsemblante/johnsemblante/actions/workflows/publish-site.yml" }],
+    sources: ["docs/framework-security.md", "package.json", "package-lock.json", "next.config.ts"],
+  },
+  {
     id: "production-homepage", title: "Keep the Classic homepage live while previewing the redesign", category: "Publishing & SEO", updated: "2026-11-27",
     summary: "Keep unfinished interactive office work separate from the production website.",
     tags: ["homepage", "Classic", "interactive", "preview", "branch", "production"], sources: ["docs/production-classic.md", "docs/automatic-publishing.md"],

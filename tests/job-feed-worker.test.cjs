@@ -18,7 +18,7 @@ const context = { waitUntil(promise) { return promise; } };
 test('Himalayas country and UTC+8 restrictions are independently checked, including worldwide jobs', () => {
   const job = model.himalayasJobFromApi(listing);
   assert.equal(job.source, 'Himalayas'); assert.equal(job.sourceId, 'himalayas-7-example-wordpress-developer');
-  assert.equal(job.url, listing.applicationLink); assert.equal(job.salary, 'USD 1,200–2,400 / monthly');
+  assert.equal(job.url, listing.applicationLink); assert.equal(job.salary, 'USD 1,200 to 2,400 / monthly');
   assert.equal(job.description, undefined); assert.equal(job.expiresAt, listing.expiryDate * 1000);
   assert.deepEqual(model.jobFromSaved(job), job);
   assert.equal(model.himalayasJobFromApi(listing, true), null);

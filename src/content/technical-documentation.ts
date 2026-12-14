@@ -62,14 +62,15 @@ export const technicalGuides: DocumentationGuide[] = [
     sources: ["src/app/layout.tsx", "src/components/portfolio-cursor.tsx", "src/components/portfolio-cursor.css"],
   },
   {
-    id: "static-publishing", title: "From source and published content to Firebase Hosting", category: "Architecture", updated: "2026-11-27",
+    id: "static-publishing", title: "From source and published content to Firebase Hosting", category: "Architecture", updated: "2026-12-14",
     summary: "Trace the Next.js static export through the production workflow.",
     tags: ["App Router", "GitHub Actions", "snapshots", "deployment", "SEO"],
     sections: [
       { heading: "Build inputs", paragraphs: ["The App Router defines layouts and pages in src/app. The content sync scripts read published Blog, Works, Pages and Ventures data before Next.js builds. The export includes initial page HTML and metadata that can be read by crawlers before browser JavaScript runs."] },
+      { heading: "Framework security baseline", paragraphs: ["Next.js is pinned to 16.5.1 with the security upgrade policy enabled in next.config.ts. React/React DOM remain 19.3.1. npm installs the committed dependency graph for local and GitHub builds; a compatible websocket-driver lockfile update removes the transitive advisory found during this maintenance.", "Read the installed migration guides and check duplicate branches/pull requests before a future update. Verify the dependency audit, regression suites, TypeScript and static export in an isolated worktree, then publish through the same Hosting workflow. See docs/framework-security.md for the operator procedure."] },
       { heading: "Release and verification", paragraphs: ["A push to main runs the publish workflow. It validates configuration, installs dependencies, syncs content, builds the static site, writes a public deployment receipt and deploys to the live Firebase Hosting channel. Scheduled runs compare a content fingerprint to avoid redundant builds.", "Production currently uses the Classic portrait homepage. Unfinished office work stays on the local interactive-office-wip branch. Main contains the production rollback, so later scheduled content builds cannot reintroduce that unfinished layout. A future office release must deliberately account for the reverted commit and integrate reviewed changes.", "When a content change appears in the browser but the initial HTML still shows the old value, check the sync, build and deployment steps for the same run. Run the live SEO audit to check the sitemap, redirects and canonical pages."] },
     ],
-    sources: ["next.config.ts", ".github/workflows/publish-site.yml", "scripts/content-deployment.cjs", "scripts/check-live-seo.mjs", "docs/production-classic.md"],
+    sources: ["next.config.ts", "package.json", "package-lock.json", ".github/workflows/publish-site.yml", "scripts/content-deployment.cjs", "scripts/check-live-seo.mjs", "docs/production-classic.md", "docs/framework-security.md"],
   },
   {
     id: "dashboard-access", title: "How admin routes share navigation and access control", category: "Architecture", updated,

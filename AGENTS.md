@@ -13,3 +13,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 For every change that affects a feature, editor, integration, configuration, publishing/deployment workflow, or operational behavior, update the relevant guides in `src/content/admin-documentation.ts` and the corresponding technical notes in `docs/` in the same change. Add a guide for a new workflow. Update only the affected guides' `updated` dates after verifying their instructions against the implementation. Ordinary content-only edits need a guide update only when usage or maintenance changes.
 
 The handbook is available at `/adminauth/documentation/`. Write practical owner-facing steps, explain how the feature works, document limits and troubleshooting, and keep current instructions separate from historical release notes. Follow `docs/admin-documentation.md` for maintenance and validation. Never include secrets, credential values, service-account JSON, private records or draft content: the site's static bundles are publicly downloadable even though the dashboard UI uses the existing admin gate.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
