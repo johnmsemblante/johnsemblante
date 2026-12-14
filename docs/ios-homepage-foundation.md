@@ -2,6 +2,8 @@
 
 Foundation established in phase 1 and extended in phase 2, reviewed 14 December 2026. Local branch: `feature/ios-homepage`. Production still uses `main`; this preview is not a production release.
 
+The owner has since clarified the target as a full-height, non-scrolling Home screen. The next phase, 3A, changes the current scrolling composition and field display contract without deleting stored data. See [the viewport requirement](ios-home-screen-viewport.md); the inventory below records the existing 72-field baseline, not a promise to keep every old section rendered on Home indefinitely.
+
 ## Architecture decision
 
 The homepage moved from `src/app/(portfolio)/page.tsx` to `src/app/(home)/page.tsx` without changing its content, metadata or URL. The sibling `(home)` group has its own layout and `HomeShell`. Both groups still share `src/app/layout.tsx`, including Montserrat, the existing theme bootstrap and refresh/cursor infrastructure. This is not a second root layout and introduces no extra public route.
