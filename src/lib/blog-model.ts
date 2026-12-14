@@ -6,7 +6,7 @@ export type PostInput = {
 };
 export type ManagedPost = PostInput & { revision: number; publishedAt: string; schemaVersion: number };
 
-export const emptyPost = (): PostInput => ({ slug: "", title: "", excerpt: "", categories: ["Notes"], tags: [], content: "", status: "draft", scheduledFor: "", seoTitle: "", seoDescription: "", featuredImage: "", featuredImageAlt: "" });
+export const emptyPost = (): PostInput => ({ slug: "", title: "", excerpt: "", categories: [], tags: [], content: "", status: "draft", scheduledFor: "", seoTitle: "", seoDescription: "", featuredImage: "", featuredImageAlt: "" });
 
 export function slugForTitle(title: string) {
   return title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90).replace(/-$/, "") || "post";
@@ -89,6 +89,38 @@ export function safeAssetUrl(value: string): boolean {
   try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; } catch { return false; }
 }
 export type ArticleBlock = { type: "paragraph" | "heading" | "quote" | "list" | "ordered-list" | "image" | "asset"; text?: string; items?: string[]; url?: string; level?: 3 };
+export type ArticleHeading = { id: string; text: string; level: 2 | 3; index: number };
+
+/** A rounded-up estimate from visible body text, excluding link destinations and markup. */
+export function articleReadingMinutes(content: string | ReadonlyArray<{ text?: string; items?: string[] }>): number {
+  const blocks = typeof content === "string" ? articleBlocks(content) : content;
+  const text = blocks.flatMap(block => [block.text ?? "", ...(block.items ?? [])]).map(value => headingLabel(value)).join(" ");
+  return Math.max(1, Math.ceil((text.match(/\S+/g)?.length ?? 0) / 200));
+}
+
+/** Match the inline renderer's visible labels without copying links or markup into navigation. */
+function headingLabel(text: string, depth = 0): string {
+  if (depth > 4) return text;
+  return text.replace(/`([^`\n]+)`|\[([^\]\n]+)\]\(([^\s()]+)\)|\*\*([^\n]+?)\*\*|\*([^*\n]+)\*/g,
+    (_match, code, link, _url, bold, italic) => code ?? headingLabel(link ?? bold ?? italic, depth + 1));
+}
+
+/** Stable heading targets shared by the article and its automatically generated navigation. */
+export function articleHeadings(blocks: ReadonlyArray<{ type: string; text?: string; level?: number }>): ArticleHeading[] {
+  const used = new Set<string>();
+  return blocks.flatMap((block, index) => {
+    if (block.type !== "heading") return [];
+    const text = headingLabel(block.text ?? "").trim();
+    if (!text) return [];
+    const slug = text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "section";
+    const base = `article-${slug}`;
+    let id = base;
+    for (let suffix = 2; used.has(id); suffix++) id = `${base}-${suffix}`;
+    used.add(id);
+    return [{ id, text, level: block.level === 3 ? 3 : 2, index }];
+  });
+}
+
 export function articleBlocks(content: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = [];
   const lines = content.replace(/\r\n/g, "\n").split("\n");

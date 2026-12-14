@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
-import { articleBlocks, safeAssetUrl } from "@/lib/blog-model";
+import { articleBlocks, articleHeadings, safeAssetUrl, type ArticleHeading } from "@/lib/blog-model";
 import { site } from "@/content/site";
+import { ArticleTableOfContents } from "./article-table-of-contents";
 
 /** Render a small Markdown subset as React nodes; never interpret stored HTML. */
 function inline(text = "", depth = 0): ReactNode {
@@ -27,14 +28,26 @@ function inline(text = "", depth = 0): ReactNode {
   return parts;
 }
 
+export function BlogArticleBody({ headings, children }: { headings: ArticleHeading[]; children: ReactNode }) {
+  if (!headings.length) return <>{children}</>;
+  return <div className="blog-article-layout">
+    <ArticleTableOfContents headings={headings} />
+    {children}
+  </div>;
+}
+
 export function BlogArticleContent({ content }: { content: string }) {
-  return <div className="blog-prose managed-prose">{articleBlocks(content).map((block, index) => {
+  const blocks = articleBlocks(content);
+  const headings = articleHeadings(blocks);
+  const targets = new Map(headings.map(heading => [heading.index, heading.id]));
+  const prose = <div className="blog-prose managed-prose">{blocks.map((block, index) => {
     if (block.type === "image") return <figure className="article-media" key={index}><img src={block.url} alt={block.text} loading="lazy" referrerPolicy="no-referrer" /><figcaption>{block.text}</figcaption></figure>;
     if (block.type === "asset") return <p key={index}><a className="article-asset" href={block.url} target="_blank" rel="noopener noreferrer">{block.text} <span aria-hidden="true">↗</span></a></p>;
-    if (block.type === "heading") return block.level === 3 ? <h3 key={index}>{inline(block.text)}</h3> : <h2 key={index}>{inline(block.text)}</h2>;
+    if (block.type === "heading") return block.level === 3 ? <h3 key={index} id={targets.get(index)} tabIndex={-1}>{inline(block.text)}</h3> : <h2 key={index} id={targets.get(index)} tabIndex={-1}>{inline(block.text)}</h2>;
     if (block.type === "quote") return <blockquote key={index}><p>{inline(block.text)}</p></blockquote>;
     if (block.type === "list") return <ul key={index}>{block.items?.map((item, i) => <li key={i}>{inline(item)}</li>)}</ul>;
     if (block.type === "ordered-list") return <ol key={index}>{block.items?.map((item, i) => <li key={i}>{inline(item)}</li>)}</ol>;
     return <p key={index}>{inline(block.text)}</p>;
   })}</div>;
+  return prose;
 }

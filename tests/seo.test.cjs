@@ -11,12 +11,13 @@ function load(file, mocks = {}) {
 }
 const site = { name: 'John Semblante', searchName: 'John Clark Semblante', url: 'https://johnmsemblanteapp.web.app', description: 'Developer in Cebu', socialImage: '/images/seo/john-semblante-social.png' };
 const model = load('src/lib/blog-model.ts');
+const toc = load('src/components/article-table-of-contents.tsx');
 const profile = load('src/content/profile.ts');
 const metadata = load('src/lib/metadata.ts', { '@/content/site': { site }, '@/content/profile': profile });
 const seo = load('src/lib/seo.ts', { '@/content/site': { site }, '@/content/profile': profile });
 const { fetchPublicBlogSnapshot } = load('src/lib/public-blog-snapshot.ts', { './blog-model': model });
 const now = Date.parse('2026-11-06T04:00:00Z');
-const post = { ...model.emptyPost(), slug: 'seo-post', title: 'Article title', excerpt: 'An introduction', content: '## A section\n\n**Useful** article content.', status: 'published', publishedAt: '2026-11-05T04:00:00.000Z', revision: 1, schemaVersion: 2 };
+const post = { ...model.emptyPost(), categories: ['Notes'], slug: 'seo-post', title: 'Article title', excerpt: 'An introduction', content: '## A section\n\n**Useful** article content.', status: 'published', publishedAt: '2026-11-05T04:00:00.000Z', revision: 1, schemaVersion: 2 };
 function wire(value) { if (value === null) return { nullValue: null }; if (Array.isArray(value)) return { arrayValue: { values: value.map(wire) } }; return typeof value === 'number' ? { integerValue: String(value) } : { stringValue: value }; }
 function document(value) { return { document: { name: 'projects/demo-site/databases/(default)/documents/blogPosts/' + value.slug, fields: Object.fromEntries(Object.entries(value).map(([key, item]) => [key, wire(item)])) } }; }
 
@@ -93,7 +94,7 @@ test('export never includes drafts or future schedules and stops on provider/rec
 });
 
 test('published managed articles render content, one H1 and JSON-LD without JavaScript', () => {
-  const content = load('src/components/blog-article-content.tsx', { '@/lib/blog-model': model, '@/content/site': { site } });
+  const content = load('src/components/blog-article-content.tsx', { './article-table-of-contents': toc, '@/lib/blog-model': model, '@/content/site': { site } });
   const image = load('src/components/blog-featured-image.tsx', { '@/lib/blog-model': model });
   const { PublishedBlogArticle } = load('src/components/published-blog-article.tsx', { 'next/link': { default: ({ children, ...props }) => React.createElement('a', props, children) }, '@/content/site': { site }, '@/lib/blog-model': model, '@/lib/seo': seo, './blog-article-content': content, './blog-featured-image': image, './article-share-link': load('src/components/article-share-link.tsx') });
   const html = renderToStaticMarkup(React.createElement(PublishedBlogArticle, { post }));
@@ -101,16 +102,26 @@ test('published managed articles render content, one H1 and JSON-LD without Java
   assert.ok(html.includes('<strong>Useful</strong>'));
   assert.ok(html.includes('application/ld+json'));
   assert.ok(html.includes(site.url + '/blog/seo-post/'));
+  assert.ok(html.includes('aria-label="Table of contents"'));
+  assert.ok(html.includes('href="#article-a-section"'));
+  assert.ok(html.includes('1 min read'));
+  assert.ok(html.indexOf('class="article-toc"') < html.indexOf('<article class="blog-article"'));
+  assert.ok(html.includes('<h2 id="article-a-section" tabindex="-1">A section</h2>'));
 });
 
 test('managed article routes use admin SEO values and only published snapshot slugs', async () => {
-  const source = { slug: 'source-post', title: 'Source title', excerpt: 'Source excerpt', category: 'Notes', publishedAt: '2026-11-04', body: [] };
-  const route = load('src/app/(portfolio)/blog/[[...slug]]/page.tsx', { '@/components/blog-card': {}, '@/components/managed-blog': {}, 'next/link': {}, 'next/navigation': { notFound() { throw Error('404'); } }, '@/content/blog': { publishedPosts: () => [source] }, '@/components/ui': {}, '@/lib/build-blog': { buildBlogPosts: () => [{ ...post, seoTitle: 'Custom SEO title', seoDescription: 'Custom SEO description' }] }, '@/lib/blog-model': model, '@/components/live-published-blog-article': {}, '@/lib/seo': seo, '@/content/site': { site }, '@/lib/metadata': metadata });
+  const source = { slug: 'source-post', title: 'Source title', excerpt: 'Source excerpt', category: 'Notes', publishedAt: '2026-11-04', body: [{ type: 'heading', text: 'Source section' }, { type: 'paragraph', text: 'Source body' }] };
+  const content = load('src/components/blog-article-content.tsx', { './article-table-of-contents': toc, '@/lib/blog-model': model, '@/content/site': { site } });
+  const route = load('src/app/(portfolio)/blog/[[...slug]]/page.tsx', { '@/components/blog-card': {}, '@/components/blog-listing': {}, '@/components/blog-article-content': content, '@/components/managed-blog': {}, 'next/link': {}, 'next/navigation': { notFound() { throw Error('404'); } }, '@/content/blog': { publishedPosts: () => [source], formatPostDate: value => value }, '@/components/ui': {}, '@/lib/build-blog': { buildBlogPosts: () => [{ ...post, seoTitle: 'Custom SEO title', seoDescription: 'Custom SEO description' }] }, '@/lib/blog-model': model, '@/components/live-published-blog-article': {}, '@/lib/seo': seo, '@/content/site': { site }, '@/lib/metadata': metadata });
   assert.deepEqual(route.generateStaticParams().map(value => value.slug), [[], ['source-post'], ['seo-post']]);
   const result = await route.generateMetadata({ params: Promise.resolve({ slug: ['seo-post'] }) });
   assert.equal(result.title, 'Custom SEO title'); assert.equal(result.description, 'Custom SEO description');
   assert.equal(result.alternates.canonical, site.url + '/blog/seo-post/');
   await assert.rejects(route.generateMetadata({ params: Promise.resolve({ slug: ['draft'] }) }), /404/);
+  const html = renderToStaticMarkup(await route.default({ params: Promise.resolve({ slug: ['source-post'] }) }));
+  assert.ok(html.includes('href="#article-source-section"'));
+  assert.ok(html.includes('1 min read'));
+  assert.ok(html.includes('<h2 id="article-source-section" tabindex="-1">Source section</h2>'));
 });
 
 

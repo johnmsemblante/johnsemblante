@@ -205,6 +205,7 @@ function BlogEditor({ reservedSlugs, exportedSlugs }: { reservedSlugs: string[];
           <label htmlFor="post-featured-image-alt">Featured image description (optional)</label><input id="post-featured-image-alt" value={input.featuredImageAlt} maxLength={200} placeholder={input.title || "Describe the image"} onChange={e => field("featuredImageAlt", e.target.value)} />
           {input.featuredImage && safeAssetUrl(input.featuredImage) && <img className="work-editor-preview" src={input.featuredImage} alt={input.featuredImageAlt || input.title || "Featured image preview"} />}
           <TokenInput key={`categories-${saved?.slug ?? "new"}`} id="post-categories" label="Categories" values={input.categories} maximum={10} onChange={values => field("categories", values)} />
+          <p className="form-note">Add at least one category before saving.</p>
           <TokenInput key={`tags-${saved?.slug ?? "new"}`} id="post-tags" label="Tags" values={input.tags} maximum={20} onChange={values => field("tags", values)} />
           <label htmlFor="post-content">Article</label><ArticleEditor value={input.content} onChange={value => field("content", value)} textareaRef={textarea} onImage={openImagePanel} onSelectionChange={position => { mediaCaret.current = position; }} />
           <details ref={mediaPanel} className="article-insert"><summary>Insert an image or file</summary>

@@ -3,12 +3,14 @@ import { buildPage, withPageMetadata } from "@/lib/build-pages";
 
 import { PageText, PageLink } from "@/components/page-content";
 import { BlogCard } from "@/components/blog-card";
+import { BlogListing } from "@/components/blog-listing";
 import { ManagedBlog } from "@/components/managed-blog";
 import { notFound } from "next/navigation";
 import { publishedPosts, formatPostDate } from "@/content/blog";
 import { PageIntro, Arrow } from "@/components/ui";
 import { buildBlogPosts } from "@/lib/build-blog";
-import { articleBlocks, postMetadata } from "@/lib/blog-model";
+import { articleBlocks, articleHeadings, articleReadingMinutes, postMetadata } from "@/lib/blog-model";
+import { BlogArticleBody } from "@/components/blog-article-content";
 import { LivePublishedBlogArticle } from "@/components/live-published-blog-article";
 import { articleSchema, jsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -42,23 +44,25 @@ export default async function Blog({ params }: Props) {
   const managed = buildBlogPosts();
   if (!slug?.length) return <PageContent id="blog" initial={buildPage("blog")}><ManagedBlog hasStaticPosts={posts.length > 0} initialPosts={managed}>
     <PageIntro eyebrow={<PageText scope="blog_1" fallback={"Notes from the work"} />} title={<PageText scope="blog_2" fallback={"Development notes & lessons learned."} />}><p><PageText scope="blog_3" fallback={"Notes from my work as a web developer in Cebu: how I got started, what I’m learning, and the decisions behind the websites I build. For project screenshots and details, you can also explore my portfolio."} /></p></PageIntro>
-    <section className="section" aria-label="Blog posts">{posts.length ? <div className="blog-list">{posts.map(post => <BlogCard key={post.slug} title={post.title} excerpt={post.excerpt} href={`/blog/${post.slug}/`} image={post.featuredImage} imageAlt={post.featuredImageAlt} date={<time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>}><ul className="article-categories" aria-label="Categories"><li>{post.category}</li></ul></BlogCard>)}</div> : <div className="empty-state"><p className="eyebrow"><PageText scope="blog_4" fallback={"A fresh page"} /></p><h2><PageText scope="blog_5" fallback={"The first article is in progress."} /></h2><p><PageText scope="blog_6" fallback={"In the meantime, explore my projects or get in touch about a website you want to build or improve."} /></p></div>}</section>
+    <section className="section" aria-label="Blog posts">{posts.length ? <BlogListing>{posts.map(post => <BlogCard key={post.slug} title={post.title} excerpt={post.excerpt} href={`/blog/${post.slug}/`} image={post.featuredImage} imageAlt={post.featuredImageAlt} date={<><time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time><span>{articleReadingMinutes(post.body)} min read</span></>}><ul className="article-categories" aria-label="Categories"><li>{post.category}</li></ul></BlogCard>)}</BlogListing> : <div className="empty-state"><p className="eyebrow"><PageText scope="blog_4" fallback={"A fresh page"} /></p><h2><PageText scope="blog_5" fallback={"The first article is in progress."} /></h2><p><PageText scope="blog_6" fallback={"In the meantime, explore my projects or get in touch about a website you want to build or improve."} /></p></div>}</section>
   </ManagedBlog></PageContent>;
   const managedPost = managed.find(post => slug.length === 1 && post.slug === slug[0]);
   if (managedPost) return <LivePublishedBlogArticle key={managedPost.slug} initialPost={managedPost} />;
   const post = posts.find(post => slug.length === 1 && post.slug === slug[0]);
   if (!post) notFound();
-  return <article className="blog-article">
+  const headings = articleHeadings(post.body);
+  const targets = new Map(headings.map(heading => [heading.index, heading.id]));
+  return <BlogArticleBody headings={headings}><article className="blog-article">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema({ title: post.title, description: post.seoDescription?.trim() || post.excerpt, publishedAt: `${post.publishedAt}T00:00:00Z`, url: `${site.url}/blog/${post.slug}/`, image: post.featuredImage, categories: [post.category] })) }} />
     <PageLink scope="blog_7" className="text-link" href="/blog/"><PageText scope="blog_8" fallback={"← All posts"} /></PageLink>
-    <header><p className="eyebrow">{post.category}</p><h1>{post.title}</h1><p className="lede">{post.excerpt}</p><div className="blog-meta"><span><PageText scope="blog_9" fallback={"John Semblante"} /></span><time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time></div></header>
+    <header><p className="eyebrow">{post.category}</p><h1>{post.title}</h1><p className="lede">{post.excerpt}</p><div className="blog-meta"><span><PageText scope="blog_9" fallback={"John Semblante"} /></span><time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time><span>{articleReadingMinutes(post.body)} min read</span></div></header>
     <div className="blog-prose">{post.body.map((block, index) => {
       switch (block.type) {
-        case "heading": return <h2 key={index}>{block.text}</h2>;
+        case "heading": return <h2 key={index} id={targets.get(index)} tabIndex={-1}>{block.text}</h2>;
         case "quote": return <blockquote key={index}><p>{block.text}</p></blockquote>;
         case "list": return <ul key={index}>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
         default: return <p key={index}>{block.text}</p>;
       }
     })}</div><footer><PageLink scope="blog_10" className="text-link" href="/blog/"><PageText scope="blog_11" fallback={"← Back to the blog"} /></PageLink></footer>
-  </article>;
+  </article></BlogArticleBody>;
 }

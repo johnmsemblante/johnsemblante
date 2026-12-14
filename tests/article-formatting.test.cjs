@@ -13,8 +13,12 @@ function load(file, mocks = {}) {
 const model = load('src/lib/blog-model.ts');
 const { formatArticle } = load('src/lib/article-formatting.ts', { './blog-model': model });
 const { insertArticleMedia } = load('src/lib/article-media.ts', { './blog-model': model });
-const { BlogArticleContent } = load('src/components/blog-article-content.tsx', { '@/lib/blog-model': model, '@/content/site': { site: { url: 'https://johnsemblante.com' } } });
-const render = content => renderToStaticMarkup(React.createElement(BlogArticleContent, { content }));
+const toc = load('src/components/article-table-of-contents.tsx');
+const { BlogArticleBody, BlogArticleContent } = load('src/components/blog-article-content.tsx', { './article-table-of-contents': toc, '@/lib/blog-model': model, '@/content/site': { site: { url: 'https://johnsemblante.com' } } });
+const render = (content, withNavigation = false) => {
+  const prose = React.createElement(BlogArticleContent, { content });
+  return renderToStaticMarkup(withNavigation ? React.createElement(BlogArticleBody, { headings: model.articleHeadings(model.articleBlocks(content)) }, React.createElement('article', { className: 'blog-article' }, prose)) : prose);
+};
 
 test('external inline article links open securely in new tabs across all text formatting', () => {
   const html = render('Read [outside](https://example.com/read?x=1&y=2).\n## Heading [reference](https://docs.example.com)\n- List [source](https://example.com/list)\n> Quote [source](https://example.com/quote)');
@@ -89,7 +93,7 @@ test('link insertion preserves selected text and rejects unsafe destinations', (
 
 test('preview and public renderer support adjacent headings, inline formatting and both list kinds', () => {
   const html = render('Intro **bold** and *italic* with `code`.\n## Main heading\n### Detail\nA [safe link](https://example.com).\n- Bullet **one**\n- Bullet two\n1. First\n2. Second\n> A *quote*');
-  for (const part of ['<strong>bold</strong>', '<em>italic</em>', '<code>code</code>', '<h2>Main heading</h2>', '<h3>Detail</h3>', 'href="https://example.com"', '<ul>', '<ol>', '<blockquote>']) assert.ok(html.includes(part), part);
+  for (const part of ['<strong>bold</strong>', '<em>italic</em>', '<code>code</code>', '<h2 id="article-main-heading" tabindex="-1">Main heading</h2>', '<h3 id="article-detail" tabindex="-1">Detail</h3>', 'href="https://example.com"', '<ul>', '<ol>', '<blockquote>']) assert.ok(html.includes(part), part);
   assert.ok(!html.includes('<h1>'));
 });
 
@@ -104,5 +108,31 @@ test('formatted content stays safe against stored HTML, scripts and unsafe links
 
 test('legacy media, paragraphs, H2 headings and lists remain compatible', () => {
   const html = render('Old paragraph\nwith a line break\n\n## Old heading\n\n- First\n- Second\n\n![Cebu coast](https://example.com/coast.webp)\n\n[Download](/files/guide.pdf)');
-  for (const part of ['Old paragraph\nwith a line break', '<h2>Old heading</h2>', '<li>First</li>', 'alt="Cebu coast"', 'href="/files/guide.pdf"']) assert.ok(html.includes(part), part);
+  for (const part of ['Old paragraph\nwith a line break', '<h2 id="article-old-heading" tabindex="-1">Old heading</h2>', '<li>First</li>', 'alt="Cebu coast"', 'href="/files/guide.pdf"']) assert.ok(html.includes(part), part);
+});
+
+test('automatic navigation matches every H2/H3 target and keeps duplicate headings unique', () => {
+  const content = '## Overview\nText\n### **Details** with [reference](https://example.com)\n## Overview\n## Overview 2\n## !!!\n## !!!\n## Café 中文';
+  const html = render(content, true);
+  const ids = [...html.matchAll(/<h[23] id="([^"]+)"/g)].map(match => match[1]);
+  const links = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(links, ids);
+  assert.equal(new Set(ids).size, 7);
+  assert.deepEqual(ids, ['article-overview', 'article-details-with-reference', 'article-overview-2', 'article-overview-2-2', 'article-section', 'article-section-2', 'article-cafe-中文']);
+  assert.ok(html.includes('data-level="3"'));
+  assert.ok(html.includes('>Details with reference</a>'));
+  assert.ok(html.indexOf('aria-label="Table of contents"') < html.indexOf('class="blog-prose'));
+});
+
+test('navigation omits empty headings and paragraphs, stays safe, and regenerates after edits', () => {
+  assert.ok(!render('Just a paragraph.', true).includes('article-toc'));
+  assert.ok(!render('## ', true).includes('article-toc'));
+  assert.ok(!render('## Preview section').includes('article-toc'));
+  const html = render('## **<script>bad</script>**\n### `a*b`', true);
+  assert.ok(!html.includes('<script>'));
+  assert.ok(html.includes('&lt;script&gt;bad&lt;/script&gt;</a>'));
+  assert.ok(html.includes('>a*b</a>'));
+  const edited = render('## Renamed section', true);
+  assert.ok(edited.includes('href="#article-renamed-section"'));
+  assert.ok(!edited.includes('article-preview-section'));
 });

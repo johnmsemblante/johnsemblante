@@ -8,7 +8,7 @@ const file = path.resolve('src/lib/blog-model.ts');
 const loaded = new Module(file, module);
 loaded._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }).outputText, file);
 const { emptyPost, validatePost, validDate, postFromData, articleBlocks, slugForTitle, slugCandidate, normalizeLabels, scheduleMillis, manilaDateTime, effectiveStatus, safeAssetUrl, postMetadata } = loaded.exports;
-const post = { ...emptyPost(), slug: 'first-article', title: 'An article', excerpt: 'An introduction', content: 'Hello\n\n## A heading\n\n- First\n- Second' };
+const post = { ...emptyPost(), categories: ['Notes'], slug: 'first-article', title: 'An article', excerpt: 'An introduction', content: 'Hello\n\n## A heading\n\n- First\n- Second' };
 
 test('slugs are generated from titles, normalized and suffixed for collisions', () => {
   assert.equal(slugForTitle('  Café & WordPress: A Guide! '), 'cafe-wordpress-a-guide');
@@ -18,6 +18,8 @@ test('slugs are generated from titles, normalized and suffixed for collisions', 
   assert.ok(slugForTitle('x'.repeat(300)).length <= 90);
 });
 test('categories and tags normalize duplicates and enforce limits', () => {
+  assert.deepEqual(emptyPost().categories, []);
+  assert.deepEqual(emptyPost().tags, []);
   assert.deepEqual(normalizeLabels(['Web', ' web ', 'Travel']), ['Web', 'Travel']);
   assert.equal(validatePost(post), null);
   assert.ok(validatePost({ ...post, categories: [] }));
@@ -56,10 +58,10 @@ test('SEO fields fall back independently to title and introduction', () => {
 test('article rendering escapes HTML and supports safe images and asset links', () => {
   const React = require('react'); const { renderToStaticMarkup } = require('react-dom/server');
   const renderer = ts.transpileModule(fs.readFileSync('src/components/blog-article-content.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  const exported = {}; new Function('require', 'exports', renderer)(name => name === '@/lib/blog-model' ? loaded.exports : name === '@/content/site' ? { site: { url: 'https://johnsemblante.com' } } : require(name), exported);
+  const exported = {}; new Function('require', 'exports', renderer)(name => name === '@/lib/blog-model' ? loaded.exports : name === './article-table-of-contents' ? {} : name === '@/content/site' ? { site: { url: 'https://johnsemblante.com' } } : require(name), exported);
   const html = renderToStaticMarkup(React.createElement(exported.BlogArticleContent, { content: '<script>alert(1)</script>\n\n## Heading\n\n![A photo](https://example.com/photo.webp)\n\n[Document](/files/info.pdf)\n\n![Bad](javascript:alert)' }));
   assert.ok(!html.includes('<script>')); assert.ok(html.includes('&lt;script&gt;'));
-  assert.ok(html.includes('<h2>Heading</h2>')); assert.ok(html.includes('alt="A photo"'));
+  assert.ok(html.includes('<h2 id="article-heading" tabindex="-1">Heading</h2>')); assert.ok(html.includes('alt="A photo"'));
   assert.ok(html.includes('href="/files/info.pdf"')); assert.ok(!html.includes('src="javascript:'));
   assert.equal(safeAssetUrl('//evil.example/file'), false);
   assert.equal(safeAssetUrl('data:image/png;base64,x'), false);
@@ -78,4 +80,13 @@ test('featured images survive editing and older records default to the logo fall
   for (const url of ['javascript:alert(1)', '//evil.example/a', 'http://example.com/a', 'x'.repeat(2001)]) assert.ok(validatePost({ ...post, featuredImage: url }));
   assert.equal(validatePost({ ...post, featuredImage: '/images/cover.webp' }), null);
   assert.ok(validatePost({ ...post, featuredImageAlt: 'x'.repeat(201) }));
+});
+
+test('reading time rounds visible article text up at 200 words per minute for managed and source posts', () => {
+  const minutes = loaded.exports.articleReadingMinutes;
+  assert.equal(minutes(''), 1);
+  assert.equal(minutes('word '.repeat(200)), 1);
+  assert.equal(minutes('word '.repeat(201)), 2);
+  assert.equal(minutes('word '.repeat(199) + '[two words](https://example.com/a-long-url)'), 2);
+  assert.equal(minutes([{ type: 'paragraph', text: 'word '.repeat(199) }, { type: 'list', items: ['two words'] }]), 2);
 });

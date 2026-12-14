@@ -205,7 +205,7 @@ test('only enabled, verified admins can write or delete; clients cannot approve 
   await assertFails(getDoc(doc(adminDb(), 'blogPosts', 'an-article')));
 });
 test('automatic slugs handle collisions; publishing uses server time and editing preserves it', async () => {
-  const db = adminDb(); const input = { ...emptyPost(), slug: 'wrong', title: 'Café travel', excerpt: 'An intro', content: 'A paragraph' };
+  const db = adminDb(); const input = { ...emptyPost(), categories: ['Notes'], slug: 'wrong', title: 'Café travel', excerpt: 'An intro', content: 'A paragraph' };
   const first = await saveManagedPost(db, input, null, ['cafe-travel']);
   const second = await saveManagedPost(db, input, null, ['cafe-travel']);
   if (first.slug !== 'cafe-travel-2' || second.slug !== 'cafe-travel-3') throw new Error('Slug collisions were not resolved');
@@ -246,9 +246,9 @@ test('existing legacy articles upgrade when edited; unpublishing and deletion re
   const db = adminDb();
   const { postFromData } = await import(modelUrl);
   const old = postFromData('legacy', (await getDocFromServer(doc(db, 'blogPosts', 'legacy'))).data());
-  const updated = await saveManagedPost(db, { ...emptyPost(), slug: old.slug, title: old.title, excerpt: old.excerpt, content: old.content, status: 'published' }, old, []);
+  const updated = await saveManagedPost(db, { ...emptyPost(), categories: old.categories, slug: old.slug, title: old.title, excerpt: old.excerpt, content: old.content, status: 'published' }, old, []);
   if (updated.schemaVersion !== 2 || updated.publishedAt !== old.publishedAt) throw new Error('Legacy migration lost publication date');
-  const draft = await saveManagedPost(db, { ...emptyPost(), slug: updated.slug, title: updated.title, excerpt: updated.excerpt, content: updated.content }, updated, []);
+  const draft = await saveManagedPost(db, { ...emptyPost(), categories: updated.categories, slug: updated.slug, title: updated.title, excerpt: updated.excerpt, content: updated.content }, updated, []);
   await assertFails(getDocFromServer(doc(environment.unauthenticatedContext().firestore(), 'blogPosts', 'legacy')));
   await assertSucceeds(deleteManagedPost(db, draft));
 });
@@ -300,7 +300,7 @@ test('saved jobs reject unsafe URLs, extra fields and forged timestamps; revocat
 
 test('featured image fields are optional, validated, and persist through editor saves', async () => {
   const db = adminDb();
-  const input = { ...emptyPost(), title: 'Image post', excerpt: 'Intro', content: 'Body', featuredImage: 'https://example.com/cover.webp', featuredImageAlt: 'Cover description' };
+  const input = { ...emptyPost(), categories: ['Notes'], title: 'Image post', excerpt: 'Intro', content: 'Body', featuredImage: 'https://example.com/cover.webp', featuredImageAlt: 'Cover description' };
   const saved = await saveManagedPost(db, input, null, []);
   assert.equal(saved.featuredImage, input.featuredImage);
   assert.equal(saved.featuredImageAlt, input.featuredImageAlt);
@@ -353,7 +353,7 @@ test('blog rename preserves timestamps, content and privacy across published, dr
   const db = adminDb();
   for (const status of ['published', 'draft', 'scheduled']) {
     const schedule = new Date(Date.now() + 86400000).toISOString().slice(0,16);
-    const original = await saveManagedPost(db, { ...emptyPost(), title: 'Rename ' + status, excerpt: 'Intro', content: '## Keep this content', status, scheduledFor: schedule, tags: ['Keep'], featuredImage: '/images/keep.webp' }, null, []);
+    const original = await saveManagedPost(db, { ...emptyPost(), categories: ['Notes'], title: 'Rename ' + status, excerpt: 'Intro', content: '## Keep this content', status, scheduledFor: schedule, tags: ['Keep'], featuredImage: '/images/keep.webp' }, null, []);
     const oldData = (await getDocFromServer(doc(db,'blogPosts',original.slug))).data();
     const moved = await saveManagedPost(db, { ...editablePost(original), title: 'New title' }, original, [], {slug: original.slug + '-new'});
     const newData = (await getDocFromServer(doc(db,'blogPosts',moved.slug))).data();
@@ -378,7 +378,7 @@ test('blog explicit slugs reject collisions, reserved source URLs and invalid va
     assert.equal((await getDocFromServer(doc(db,'blogPosts',original.slug))).data().revision,original.revision);
   }
   for(const slug of ['','UPPER','with spaces','../bad','double--dash','x'.repeat(101)]) await assert.rejects(saveManagedPost(db,editablePost(original),original,[],{slug}),/URL slug/);
-  const custom=await saveManagedPost(db,{...emptyPost(),title:'A different title',excerpt:'Intro',content:'Body'},null,[],{slug:'chosen-slug'});
+  const custom=await saveManagedPost(db,{...emptyPost(),categories:['Notes'],title:'A different title',excerpt:'Intro',content:'Body'},null,[],{slug:'chosen-slug'});
   assert.equal(custom.slug,'chosen-slug');
   await assert.rejects(saveManagedPost(db,editablePost(custom),null,[],{slug:'chosen-slug'}),/slug-in-use/);
 });

@@ -12,6 +12,8 @@ As of 27 November 2026, production uses the original Classic portrait homepage. 
 
 The rollback uses a normal Git revert of the office commit, rather than rewriting shared history or deleting the local work. It preserves other production features and leaves content records, admin permissions, contact settings and game saves unchanged. No local build is needed for this rollback; the existing production workflow builds the Classic source remotely.
 
+`tsconfig.json` excludes the ignored `tmp/` scratch directory from TypeScript project discovery. Archived office previews there can reference components absent on `main` without blocking its normal type check or production build. This does not bypass checking imported files: production source must not import the archived preview. Keep the source and branch separation above; excluding scratch files does not approve an office deployment.
+
 ## Release the office later
 
 Review the local design, accessibility, device coverage, performance and security findings before authorizing publication. The original office commit remains in Git history and was reverted on `main`; a future release must deliberately restore that change and integrate the reviewed refinements. An ordinary merge should not be assumed to undo a revert. Check the resulting production diff carefully and deploy only the approved version.

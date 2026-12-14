@@ -5,12 +5,13 @@ import { PageText, PageLink } from "@/components/page-content";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { collection, getDocsFromServer, limit, orderBy, query, startAfter, where, type QueryDocumentSnapshot } from "firebase/firestore";
 import { firebaseConfigured, getFirebase } from "@/lib/firebase-client";
-import { effectiveStatus, postFromData, type ManagedPost } from "@/lib/blog-model";
+import { articleBlocks, articleHeadings, articleReadingMinutes, effectiveStatus, postFromData, type ManagedPost } from "@/lib/blog-model";
 import { readPublicArticle } from "@/lib/public-blog-store";
 import { articleRefresher, subscribeBlogRefresh } from "@/lib/blog-refresh";
-import { BlogArticleContent } from "./blog-article-content";
+import { BlogArticleBody, BlogArticleContent } from "./blog-article-content";
 import { BlogPostMetadata } from "./blog-post-metadata";
 import { BlogCard } from "./blog-card";
+import { BlogListing } from "./blog-listing";
 import { BlogFeaturedImage } from "./blog-featured-image";
 import { ArticleShareLink } from "./article-share-link";
 import { site } from "@/content/site";
@@ -31,7 +32,7 @@ function Tags({ post }: { post: ManagedPost }) {
 }
 function Labels({ post }: { post: ManagedPost }) { return <><Categories post={post} /><Tags post={post} /></>; }
 function BlogCards({ posts, staticSlugs }: { posts: ManagedPost[]; staticSlugs: string[] }) {
-  return <div className="blog-list">{posts.map(post => <BlogCard key={post.slug} title={post.title} excerpt={post.excerpt} href={staticSlugs.includes(post.slug) ? `/blog/${post.slug}/` : `/blog/?post=${encodeURIComponent(post.slug)}`} image={post.featuredImage} imageAlt={post.featuredImageAlt} date={<time dateTime={post.publishedAt}>{dateLabel(post.publishedAt)} <PageText scope="managed_blog_5" fallback={"(Cebu)"} /></time>} tags={<Tags post={post} />}><Categories post={post} /></BlogCard>)}</div>;
+  return posts.length > 0 ? <BlogListing>{posts.map(post => <BlogCard key={post.slug} title={post.title} excerpt={post.excerpt} href={staticSlugs.includes(post.slug) ? `/blog/${post.slug}/` : `/blog/?post=${encodeURIComponent(post.slug)}`} image={post.featuredImage} imageAlt={post.featuredImageAlt} date={<><time dateTime={post.publishedAt}>{dateLabel(post.publishedAt)} <PageText scope="managed_blog_5" fallback={"(Cebu)"} /></time><span>{articleReadingMinutes(post.content)} min read</span></>} tags={<Tags post={post} />}><Categories post={post} /></BlogCard>)}</BlogListing> : null;
 }
 export function ManagedBlog({ children, hasStaticPosts, initialPosts = [] }: { children: ReactNode; hasStaticPosts: boolean; initialPosts?: ManagedPost[] }) {
   const staticSlugs = initialPosts.map(post => post.slug);
@@ -55,19 +56,26 @@ export function ManagedBlog({ children, hasStaticPosts, initialPosts = [] }: { c
       const { db } = getFirebase();
       const state = reset ? firstPages() : pages;
       const source = collection(db, "blogPosts");
-      const cutoff = Date.now() - 1000;
+      // Match the build snapshot's clock margin: a slightly fast device clock
+      // must not ask rules for schedules that are still private on the server.
+      const cutoff = Date.now() - 60000;
       const sizes = reset ? { ...requested.current } : { published: 20, scheduled: 20 };
-      const snapshots = await Promise.all((["published", "scheduled"] as const).map(status => {
+      const statuses = ["published", "scheduled"] as const;
+      const results = await Promise.allSettled(statuses.map(status => {
         if (!(status === "published" ? state.morePublished : state.moreScheduled)) return Promise.resolve(null);
         const clauses = [where("status", "==", status), ...(status === "scheduled" ? [where("releaseAt", ">=", 0), where("releaseAt", "<=", cutoff)] : []), orderBy(status === "scheduled" ? "releaseAt" : "publishedAt", "desc"), ...(state[status] ? [startAfter(state[status])] : []), limit(sizes[status])];
         return getDocsFromServer(query(source, ...clauses));
       }));
       if (!alive.current) return;
+      const snapshots = results.map(result => result.status === "fulfilled" ? result.value : null);
+      const failed = statuses.filter((_, index) => results[index].status === "rejected");
       const found = snapshots.flatMap(snapshot => snapshot?.docs.flatMap(item => { const post = postFromData(item.id, item.data()); return post && effectiveStatus(post) === "published" ? [post] : []; }) ?? []);
-      setPosts(existing => [...new Map([...(reset ? [] : existing), ...found].map(post => [post.slug, post])).values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)));
-      setPages({ published: snapshots[0]?.docs.at(-1) ?? state.published, scheduled: snapshots[1]?.docs.at(-1) ?? state.scheduled, morePublished: snapshots[0]?.size === sizes.published, moreScheduled: snapshots[1]?.size === sizes.scheduled });
+      // A failed schedule refresh must not discard a successful published read,
+      // or erase already visible posts from the failed part of the list.
+      setPosts(existing => [...new Map([...existing.filter(post => !reset || failed.some(status => post.status === status)), ...found].map(post => [post.slug, post])).values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)));
+      setPages(current => ({ published: snapshots[0]?.docs.at(-1) ?? (failed.includes("published") ? current.published : state.published), scheduled: snapshots[1]?.docs.at(-1) ?? (failed.includes("scheduled") ? current.scheduled : state.scheduled), morePublished: failed.includes("published") ? true : snapshots[0]?.size === sizes.published, moreScheduled: failed.includes("scheduled") ? true : snapshots[1]?.size === sizes.scheduled }));
       if (!reset) { requested.current.published += snapshots[0]?.size ?? 0; requested.current.scheduled += snapshots[1]?.size ?? 0; }
-      setError("");
+      setError(failed.length ? "Articles could not be loaded. Check your connection and device date/time, then refresh." : "");
     } catch { if (alive.current) setError("Articles could not be loaded. Check your connection and device date/time, then refresh."); }
     finally {
       busy.current = false;
@@ -111,18 +119,18 @@ export function ManagedBlog({ children, hasStaticPosts, initialPosts = [] }: { c
   }, []);
 
   if (firebaseConfigured && !routeReady) return <>{hasStaticPosts ? children : <BlogIntro />}<section className="section" aria-label="Blog" aria-busy="true"><BlogCards posts={initialPosts} staticSlugs={staticSlugs} /><p role="status"><PageText scope="managed_blog_6" fallback={"Loading blog…"} /></p><noscript><p><PageText scope="managed_blog_7" fallback={"JavaScript is needed to load the latest articles."} /></p></noscript></section></>;
-  if (detail) return <article className="blog-article">
+  if (detail) return <BlogArticleBody headings={article ? articleHeadings(articleBlocks(article.content)) : []}><article className="blog-article">
     <PageLink scope="managed_blog_8" className="text-link" href="/blog/"><PageText scope="managed_blog_9" fallback={"← All posts"} /></PageLink>
     {loading && <p role="status"><PageText scope="managed_blog_10" fallback={"Loading article…"} /></p>}
     {error && <>{!article && <h1><PageText scope="managed_blog_11" fallback={"Article unavailable"} /></h1>}<p role="status">{error}</p></>}
-    {article && <><BlogPostMetadata post={article} canonicalPath={staticSlugs.includes(article.slug) ? `/blog/${article.slug}/` : undefined} /><header><Labels post={article} /><h1>{article.title}</h1><p className="lede">{article.excerpt}</p><div className="blog-meta"><span><PageText scope="managed_blog_12" fallback={"John Semblante"} /></span><time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)} <PageText scope="managed_blog_13" fallback={"(Cebu)"} /></time></div></header>{article.featuredImage && <BlogFeaturedImage src={article.featuredImage} alt={article.featuredImageAlt || article.title} />}<BlogArticleContent content={article.content} /></>}
+    {article && <><BlogPostMetadata post={article} canonicalPath={staticSlugs.includes(article.slug) ? `/blog/${article.slug}/` : undefined} /><header><Labels post={article} /><h1>{article.title}</h1><p className="lede">{article.excerpt}</p><div className="blog-meta"><span><PageText scope="managed_blog_12" fallback={"John Semblante"} /></span><time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)} <PageText scope="managed_blog_13" fallback={"(Cebu)"} /></time><span>{articleReadingMinutes(article.content)} min read</span></div></header>{article.featuredImage && <BlogFeaturedImage src={article.featuredImage} alt={article.featuredImageAlt || article.title} />}<BlogArticleContent content={article.content} /></>}
     {article && staticSlugs.includes(article.slug) && <footer><ArticleShareLink url={`${site.url}/blog/${article.slug}/`} /><p className="form-note"><PageText scope="managed_blog_14" fallback={"Use this article link for its own social preview title and image."} /></p></footer>}
-  </article>;
+  </article></BlogArticleBody>;
   return <>
     {hasStaticPosts || (!firebaseConfigured && !initialPosts.length) ? children : <BlogIntro />}
     {(loading || error || posts.length > 0 || (firebaseConfigured && !hasStaticPosts)) && <section className="section" aria-label="Latest blog articles" aria-busy={loading}>
       <BlogCards posts={posts} staticSlugs={staticSlugs} />
-      {loading && <p role="status"><PageText scope="managed_blog_15" fallback={"Loading latest articles…"} /></p>}{error && <p role="status">{error}</p>}
+      {loading && <p role="status"><PageText scope="managed_blog_15" fallback={"Loading latest articles…"} /></p>}{error && <p role="status">{posts.length ? "Some article updates could not be loaded. Showing available articles. Check your connection and device date/time, then refresh." : error}</p>}
       {!loading && !error && !posts.length && !hasStaticPosts && <div className="empty-state"><h2><PageText scope="managed_blog_16" fallback={"No articles published yet."} /></h2><p><PageText scope="managed_blog_17" fallback={"Check back for new notes from the work."} /></p></div>}
       {posts.length > 0 && (pages.morePublished || pages.moreScheduled) && !loading && <button type="button" className="button secondary" onClick={() => loadList(false)}><PageText scope="managed_blog_18" fallback={"Load more articles"} /></button>}
     </section>}
