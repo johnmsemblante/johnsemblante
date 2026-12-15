@@ -43,7 +43,7 @@ test('home layout scopes its dashboard while preserving one main landmark, skip 
   assert.ok(html.includes('<h1>Home content</h1>'));
   assert.ok(html.includes('href="/work/"') && html.includes('Chat'));
   assert.equal((html.match(/<header\b/g) ?? []).length, 1);
-  assert.equal((html.match(/<footer\b/g) ?? []).length, 1);
+  assert.equal((html.match(/<footer\b/g) ?? []).length, 0);
 });
 
 test('interior portfolio layout retains the original shell without the homepage scope', () => {

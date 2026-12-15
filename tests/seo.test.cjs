@@ -21,34 +21,18 @@ const post = { ...model.emptyPost(), categories: ['Notes'], slug: 'seo-post', ti
 function wire(value) { if (value === null) return { nullValue: null }; if (Array.isArray(value)) return { arrayValue: { values: value.map(wire) } }; return typeof value === 'number' ? { integerValue: String(value) } : { stringValue: value }; }
 function document(value) { return { document: { name: 'projects/demo-site/databases/(default)/documents/blogPosts/' + value.slug, fields: Object.fromEntries(Object.entries(value).map(([key, item]) => [key, wire(item)])) } }; }
 
-test('homepage includes managed and source article previews in publication order with clean links', () => {
-  const source = { slug: 'older-source', title: 'Source article', excerpt: 'Source introduction', category: 'Notes', publishedAt: '2026-11-01' };
-  const managed = { ...post, slug: 'latest-managed', title: 'Managed article', categories: ['WordPress', 'Learning'] };
-  const noop = () => null;
-  const mocks = {
-    'next/link': { default: ({ children, ...props }) => React.createElement('a', props, children) },
-    '@/content/profile': profile, '@/content/site': { site }, '@/lib/metadata': metadata, '@/lib/seo': seo,
-    '@/content/blog': { publishedPosts: () => [source] }, '@/lib/build-blog': { buildBlogPosts: () => [managed] },
-    '@/lib/build-works': { buildWorks: () => [] }, '@/components/ui': { Button: noop, Arrow: noop },
-    '@/components/development-services': { DevelopmentServices: noop }, '@/components/hero-portrait': { HeroPortrait: noop },
-    '@/components/workflow': { Workflow: noop }, '@/components/project-grid': { ProjectGrid: noop },
-    '@/components/home-tools-showcase': { HomeToolsShowcase: noop },
-    '@/components/home/home-dashboard': { HomeDashboard: noop },
-    '@/ventures/cards': { VentureCards: noop }, '@/components/project-questions': { ProjectQuestions: noop },
-  };
-  mocks['@/components/live-home-content'] = load('src/components/live-home-content.tsx', {
-    '@/content/site': { projects: [] }, '@/lib/work-model': {}, '@/lib/public-works': {}, '@/lib/public-blog-snapshot': {}, '@/lib/blog-refresh': {}, '@/lib/site-refresh': {},
-    './project-grid': { ProjectGrid: noop }, './ui': { Arrow: noop }, './page-content': require('./page-content-mocks.cjs').content, 'next/link': mocks['next/link'],
+test('fixed homepage preserves canonical metadata and website schema without loading article feeds', () => {
+  const fail=()=>{throw Error('Fixed Home must not load a removed feed')};
+  const route=load('src/app/(home)/page.tsx',{
+    '@/content/profile':profile,'@/content/site':{site},'@/lib/metadata':metadata,'@/lib/seo':seo,
+    '@/components/home/home-dashboard':{HomeDashboard:()=>React.createElement('h1',null,'John Clark Semblante')},
+    '@/content/blog':{publishedPosts:fail},'@/lib/build-blog':{buildBlogPosts:fail},'@/lib/build-works':{buildWorks:fail},
   });
-  mocks['@/components/live-ventures'] = { LiveVentureCards: noop };
-  mocks['@/lib/build-ventures'] = { buildVentures: () => [] };
-  const Home = load('src/app/(home)/page.tsx', mocks).default;
-  const html = renderToStaticMarkup(React.createElement(Home));
-  assert.ok(html.includes('href="/blog/latest-managed/"'));
-  assert.ok(html.includes('href="/blog/older-source/"'));
-  assert.ok(html.indexOf('Managed article') < html.indexOf('Source article'));
-  assert.ok(html.includes('WordPress / Learning'));
-  assert.ok(!html.includes('Articles are in progress'));
+  const html=renderToStaticMarkup(React.createElement(route.default));
+  assert.ok(html.includes('application/ld+json') && html.includes('WebSite'));
+  assert.equal(route.metadata.alternates.canonical,site.url+'/');
+  assert.equal(route.metadata.title.absolute,profile.homePageTitle);
+  assert.equal((html.match(/<h1/g)||[]).length,1);
 });
 
 test('shared metadata supplies canonical URLs, public images and large Twitter cards', () => {

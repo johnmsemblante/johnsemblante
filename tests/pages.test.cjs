@@ -144,11 +144,14 @@ test('Pages lists six routes, opens the shared drawer on the left and persists e
   assert.equal(h.nodes().find(n => n.props?.id === hero.key).props.value, 'Unsaved conflict edit');
 });
 
-test('every Home editor field changes its intended public text or link', () => {
+test('fixed Home renders retained overrides without mounting legacy sections or gallery or mutating their data', () => {
+  const { isDisplayedHomeField, homeEditorFields } = load('src/lib/home-page-fields.ts');
   const record = model.emptyPage();
   for (const field of fields.home) {
     record.values[field.key] = field.kind === 'url' ? '/check/' + field.key + '/' : 'check-' + field.key;
   }
+  record.images = [{ src: '/legacy-gallery.webp', alt: 'Retained legacy gallery', caption: 'Legacy caption' }];
+  const before = JSON.stringify(record);
   const loadHome = loader({
     'next/link': { __esModule: true, default: ({ href, children }) => React.createElement('a', { href }, children) },
     '@/lib/firebase-client': { firebaseConfigured: false },
@@ -160,5 +163,26 @@ test('every Home editor field changes its intended public text or link', () => {
   });
   const Home = loadHome('src/app/(home)/page.tsx').default;
   const html = renderToStaticMarkup(React.createElement(Home));
-  for (const field of fields.home) assert.ok(html.includes(record.values[field.key]), field.key);
+  for (const field of fields.home) assert.equal(html.includes(record.values[field.key]), isDisplayedHomeField(field.key), field.key);
+  assert.ok(!html.includes('legacy-gallery.webp') && !html.includes('#services-title'));
+  assert.equal(JSON.stringify(record), before);
+  const edited = homeEditorFields(fields.home);
+  assert.equal(edited.filter(field => !field.group.startsWith('Legacy Home')).length, 8);
+  assert.equal(edited.filter(field => field.group.startsWith('Legacy Home')).length, 64);
+  assert.deepEqual(edited.map(({key,value,kind})=>({key,value,kind})), fields.home.map(({key,value,kind})=>({key,value,kind})));
+});
+
+test('Home screen presentation suppresses only its appended gallery; default page rendering remains unchanged', () => {
+  const record = model.emptyPage();
+  record.images = [{ src:'/saved-photo.webp', alt:'Saved artwork', caption:'Preserved' }];
+  const fixed = renderToStaticMarkup(React.createElement(PageContent,{id:'home',initial:record,presentation:'home-screen'},'Home content'));
+  assert.ok(fixed.includes('home-screen-content') && !fixed.includes('saved-photo.webp'));
+  assert.ok(render(record,'Page content').includes('saved-photo.webp'));
+});
+
+test('Home refresh failure retains a retry in its bounded content presentation', () => {
+  const isolated = loader({react:{...React,useState:initial=>[initial===false?true:initial,()=>{}],useEffect:()=>{}}});
+  const {PageContent:WithFailure}=isolated('src/components/page-content.tsx');
+  const html=renderToStaticMarkup(React.createElement(WithFailure,{id:'home',initial:model.emptyPage(),presentation:'home-screen'},'Dashboard'));
+  assert.ok(html.includes('role="status"')&&html.includes('home-refresh-notice')&&html.includes('Try again')&&html.includes('Dashboard'));
 });

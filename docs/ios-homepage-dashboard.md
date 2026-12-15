@@ -2,7 +2,7 @@
 
 Reviewed 14 December 2026 on `feature/ios-homepage`. This is a local preview checkpoint; production remains on `main`.
 
-Subsequent owner clarification: the final Home must fill the viewport without scrolling. The current phase 2 preview described below still scrolls and retains lower content. [Phase 3A](ios-home-screen-viewport.md) will remove that continuation and fit the frame; phase 3B will integrate only widgets that fit. This is an intentional change to the earlier proposal, not an already-implemented behavior.
+Historical checkpoint: this note describes phase 2's scrolling preview. Phase 3A now replaces that composition with a bounded Home frame and removes its lower continuation. Use [current Home operation](ios-home-screen.md) for up-to-date instructions and [the viewport contract](ios-home-screen-viewport.md) for requirements. Phase 3B remains pending.
 
 ## Current preview
 

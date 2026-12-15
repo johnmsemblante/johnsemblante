@@ -86,7 +86,7 @@ export function AdminPages() {
     <div className="page-admin-list">{pageCatalog.map(p => <button id={`edit-page-${p.id}`} key={p.id} className="page-admin-row" disabled={blocked} onClick={() => void open(p.id)}><span><strong>{p.title}</strong><small>{p.path}</small></span><span>{p.fields.length} fields</span><span>Edit page →</span></button>)}</div>
     {selected && input && page && <BlogEditorDrawer title={`Edit ${page.title}`} editorLabel="page" returnFocusId={`edit-page-${selected}`} side="left" busy={blocked} onClose={close}>
       <form className="work-editor page-editor" onSubmit={save}>
-        <p className="form-note">Fields start with the current code defaults. Reset a field to restore its default. {selected === "home" ? "Home sections follow their order on the public page. Edit project thumbnails in Works, article images in Blog and logos in Ventures. Online tool listings come from the tool registry." : "Blog posts and project records are edited in Blog and Works."}</p>
+        <p className="form-note">Fields start with the current code defaults. Reset a field to restore its default. {selected === "home" ? "Home is a fixed screen in the redesign preview. Hero fields control its introduction and actions. Legacy Home groups are retained but not displayed in this preview; Classic production may still use them until release. Longer hero copy is a compact preview; About is edited separately. Work, Blog, Tools and Ventures open through the app links." : "Blog posts and project records are edited in Blog and Works."}</p>
         <a className="text-link" href={page.path} target="_blank" rel="noopener noreferrer">View public page ↗</a>
         <fieldset disabled={blocked}>
           <h3>Search metadata</h3>
@@ -107,7 +107,7 @@ export function AdminPages() {
           </details>;
         })}
         <fieldset disabled={blocked}>
-          <h3>Additional images</h3><p className="form-note">Insert images in a gallery after this page’s content. Existing page images stay in their original sections.</p>
+          <h3>Additional images</h3><p className="form-note">{selected === "home" ? "Home keeps these saved images without appending a gallery to its fixed screen. They may still be used by search/social metadata. Other page images and content are unchanged." : "Insert images in a gallery after this page’s content. Existing page images stay in their original sections."}</p>
           {input.images.map((image, index) => <div className="work-gallery-edit" key={index}>
             <label>Image URL<input required maxLength={2000} value={image.src} onChange={e => setInput({ ...input, images: input.images.map((v,i) => i === index ? { ...v, src: e.target.value } : v) })} /></label>
             <ImageUpload disabled={blocked} onBusy={uploadBusy} onUpload={src => setInput(current => current && ({ ...current, images: current.images.map((v,i) => i === index ? { ...v, src } : v) }))} />

@@ -1,5 +1,13 @@
 # Pages administration
 
+## Fixed Home redesign preview
+
+On `feature/ios-homepage`, phase 3A changes Home to a full-height screen. Eight Hero text/link fields remain displayed as compact previews/actions; 64 earlier fields are retained in **Legacy Home — …** groups with **(retained; not displayed)** labels. Their keys, defaults and saved values remain intact. The fixed preview does not mount the old services, work/directory/writing sections, workflow, FAQ, context strip or footer. No values are copied into other page records. The inventory in [the foundation note](ios-homepage-foundation.md) marks every field's disposition.
+
+Additional Home images remain stored/editable and may supply social metadata, but the fixed preview does not append a gallery. The other landing pages keep their galleries and scrolling. The editor explains this Home-specific behavior. About content is managed separately; longer Home copy is only a preview.
+
+Classic production continues serving `main` until the redesign is released and may still display those legacy fields. The saved Home record is shared, so edits made in a preview editor can also affect the current Classic site. See [current Home behavior and checks](ios-home-screen.md). The Classic layout descriptions below apply to that production presentation, not the fixed preview.
+
 The public Work collection shows full project details and action links inline at every width. It uses three cards per row on desktop, two at 767px and below, and one at 567px and below. This does not change filters, project records, or the homepage grid.
 
 The Home, Work and Contact copy defaults describe services, project examples and what to include in an inquiry. If a saved override still shows older copy, review it in Pages and edit it or choose **Reset to code default**. The audit preserves existing override keys through `src/content/page-field-aliases.json`; it does not rewrite saved content or metadata.

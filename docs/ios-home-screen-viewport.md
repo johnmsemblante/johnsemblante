@@ -1,6 +1,6 @@
 # Full-height, non-scrolling homepage requirement
 
-Owner clarification recorded 14 December 2026 on `feature/ios-homepage`. This is the target for the next implementation checkpoint, not a claim about the existing phase 2 preview.
+Owner clarification recorded 14 December 2026 on `feature/ios-homepage`; implemented locally in phase 3A on 15 December 2026. This document is the target contract; see [current operation and verification](ios-home-screen.md) and [the phase handoff](ios-homepage-phases.md) for implemented details and remaining review limits.
 
 ## Required behavior
 
@@ -8,7 +8,7 @@ The homepage is an iOS-inspired home screen occupying the browser's available vi
 
 Remove the legacy below-dashboard sections from the homepage composition: services, full project listing/previews, tools/ventures directory, writing, workflow, questions, context strip, extra page-image gallery and conventional page footer. Selected service/work/tool snippets may appear as compact widgets inside the screen only when space permits. Their full content belongs in existing destination pages/apps, not a second section beneath Home. Keep routes and published records intact.
 
-This changes the earlier proposal's scrolling-page direction. It does not undo the phase 1 route boundary or the completed phase 2 components. Phase 2 is a valid intermediate checkpoint but does not yet satisfy this requirement.
+This changes the earlier proposal's scrolling-page direction while retaining the phase 1 route boundary and phase 2 app components. The phase 2 snapshot is historical; the current phase 3A preview removes its lower continuation.
 
 ## Layout priorities
 
@@ -52,6 +52,6 @@ During phases 3A/3B, produce a field disposition map: still visible on Home, use
 
 **Phase 4:** complete height-aware responsive, text/zoom, theme and safe-area review. **Phase 5A:** establish fixed Home versus internally scrolling app behavior. **Phase 5B:** implement the reference-style launch/return motion.
 
-Each subphase is a separate request and local checkpoint. This clarification updates the plan only; implementation remains a subsequent phase request.
+Each subphase is a separate request and local checkpoint. Phase 3A is complete locally; 3B remains a subsequent request.
 
 Plan/handbook validation: all seven tests in `tests/admin-documentation.test.cjs` and `tests/admin-dashboard.test.cjs` passed, along with `npm.cmd run typecheck`. No runtime layout changes or deployment were performed for this clarification.

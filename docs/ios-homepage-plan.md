@@ -2,7 +2,7 @@
 
 Prepared: 14 December 2026. Branch: `feature/ios-homepage`, based on production commit `0623a1e`.
 
-Status: phases 1–2 implemented locally on the redesign branch. The current preview still scrolls; the next phase converts it into the owner's clarified full-height, non-scrolling home screen. Compact widget integration and app-style interactions remain pending. Production has not been changed by this work.
+Status: phases 1–3A implemented locally on the redesign branch. Home now uses a full-height frame with no lower-page continuation. Eight Hero fields remain displayed and 64 older fields are retained as legacy data. Compact widget/editor integration and app-style interactions remain pending. Production has not been changed by this work.
 
 ## Design direction
 
@@ -70,7 +70,7 @@ Clickable project, tool and venture rows should have a matching press response a
 
 ## Reuse and implementation boundaries
 
-The homepage, moved in phase 1 to `src/app/(home)/page.tsx`, composes `PageContent`, metadata/JSON-LD, published work, writing and ventures. Reuse these data paths and the existing public refresh behavior rather than introducing a second content store. See the [foundation decision and field map](ios-homepage-foundation.md).
+The homepage at `src/app/(home)/page.tsx` composes `PageContent`, metadata/JSON-LD and the bounded dashboard. Phase 3A removes the old lower feed sections; phase 3B can reuse existing published-source utilities for previews that fit the frame, without introducing a second content store. See the [foundation field map](ios-homepage-foundation.md) and [current Home behavior](ios-home-screen.md).
 
 `SiteShell` provides the interior header, main element, footer and visitor chat. The homepage-only route group/layout established in phase 1 now uses phase 2's `HomeShell` with its own header, dashboard, footer and dock while retaining the existing visitor chat. Its styles remain isolated from Blog, Work, About, tools, ventures and the admin dashboard. Evaluate a shared route-transition layer during the app prototype phase: keep the public URL `/` and preserve interior content/layouts. Coordinate app-navigation chrome with the existing interior header rather than stacking duplicate navigation. Avoid nested main elements or replacing server-rendered content after hydration. Admin routes are outside the app-launch presentation.
 

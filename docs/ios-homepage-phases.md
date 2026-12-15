@@ -2,9 +2,9 @@
 
 Prepared: 14 December 2026. Implementation branch: `feature/ios-homepage`.
 
-Status: phases 1–2 complete locally; phases 3–9 remain pending. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
+Status: phases 1–3A complete locally; phases 3B–9 remain pending. Follow the visual and behavior requirements in [the homepage proposal](ios-homepage-plan.md). Use the actual existing graphite portrait and Montserrat.
 
-Owner clarification: Home must fill the browser height and have no scrolling or lower-page continuation. Read [the viewport and content-disposition requirement](ios-home-screen-viewport.md). Phase 2 currently scrolls; phase 3 is now split into 3A (viewport conversion/removal) and 3B (fitting widgets/editing), each a separate request.
+Owner clarification: Home must fill the browser height and have no scrolling or lower-page continuation. Read [the viewport contract](ios-home-screen-viewport.md) and [implemented Home behavior](ios-home-screen.md). Phase 3A now supplies the frame/removal; 3B supplies fitting widgets/editing as a separate request.
 
 Reference alignment: use [aleksandrov.cv](https://aleksandrov.cv/) for app-opening/return behavior and the approved mockup for John's composition. Read the [source findings, adaptations and runtime-review checklist](ios-reference-aleksandrov.md) before the relevant phase. The reference update does not expand the active phase's scope.
 
@@ -56,7 +56,8 @@ Update the table below in every phase commit. Include exact validation commands/
 | Non-scrolling home clarification | Plan updated, 14 December 2026 | Full viewport Home with no lower continuation is required. Phase 3 split into 3A frame/removal and 3B bounded widgets/editing. Current phase 2 preview is not yet converted. |
 | 1 — Foundation | Complete, 14 December 2026 | Separate home route/layout, scoped style tokens, field/source inventory, handbook updates and focused verification. See checkpoint below. |
 | 2 — Main dashboard | Complete, 14 December 2026 | Compact header, editable graphite hero, six app links, status cards, dock and scoped responsive foundations. See checkpoint below. |
-| 3A–9 | Not started | Next task is phase 3A only, when requested; do not deploy. |
+| 3A — Fixed home screen | Complete, 15 December 2026 | Viewport frame, lower-section/footer/gallery removal, eight displayed versus 64 legacy field mappings and measured headless checks. See checkpoint below. |
+| 3B–9 | Not started | Next task is phase 3B only, when requested; do not deploy. |
 
 ### Phase 1 handoff
 
@@ -87,8 +88,19 @@ Each completed implementation checkpoint should record:
 
 Git provides the checkpoint commit ID; avoid putting a commit's own hash inside its content.
 
+### Phase 3A handoff
+
+- Home now mounts only the dashboard and website schema inside `PageContent`'s explicit `home-screen` presentation. Removed lower sections, their feed reads, context strip, old scroll anchor and conventional footer. Stored images remain intact but do not append a Home gallery; default presentation on other pages is unchanged.
+- `HomeShell` reserves header, bounded main and in-flow dock/chat rows. Height-aware layout simplifies optional content while preserving the six app links. The scoped `:has()` overflow rule automatically releases on other routes. Refresh notices occupy reserved space. Chat remains usable without overlap; its open panel may scroll internally.
+- `home-page-fields.ts` classifies eight displayed Hero keys and 64 preserved legacy keys. Pages keeps all keys/defaults/values, labels the retired groups and explains the Home-only gallery behavior. No migration or production write was performed. See the current disposition column in the foundation inventory. About remains separately managed.
+- Focused checks: `node --test tests/home-foundation.test.cjs tests/home-dashboard.test.cjs tests/pages.test.cjs tests/seo.test.cjs tests/admin-documentation.test.cjs tests/admin-dashboard.test.cjs` — all 35 passed. `npm.cmd run build` exported 65 pages; TypeScript and the static artifact checks passed.
+- With the owner's explicit approval, installed Playwright only under ignored `tmp/home-viewport-runtime` using `--no-save --package-lock=false --ignore-scripts`. Production dependencies are unchanged. `scripts/check-home-viewport.cjs` is committed for repeatability; its runtime/test-origin configuration is documented in `docs/ios-home-screen.md`.
+- Headless Edge: all 16 cases passed at 1366×768, 1440×900, 320×568, 390×844, 768×1024, 844×390, 720×450 and 160×284, each with baseline content and a long-text/refresh-notice fixture. Measured zero document overflow, six visible app links with at least 44px targets, no off-screen/overlapping controls and no lower composition. Fixtures modify only the local browser DOM.
+- Verified five direct destination routes release the Home scroll constraint; client Work navigation, Back/Forward, article scrolling and dark mode passed. Captured/reviewed desktop, phone and dark screenshots in ignored `tmp/ios-phase3a-*.png`. Smaller CSS viewports approximate constrained/zoomed layouts; native browser-menu zoom, real-device chrome, touch and safe-area review remain phase 4. The interactive browser host remains unavailable, so headless testing is the verified alternative.
+- Next bounded task: phase 3B only — add fitting compact widgets and necessary public status/summary controls using existing published sources, without reintroducing a lower page or changing stored legacy data. Do not begin app motion or deploy.
+
 ## Suggested request
 
-> Implement phase 3A only from docs/ios-homepage-phases.md on feature/ios-homepage. Stop after its checks, documentation, local commit and handoff. Do not begin phase 3B or deploy.
+> Implement phase 3B only from docs/ios-homepage-phases.md on feature/ios-homepage. Stop after its checks, documentation, local commit and handoff. Do not begin phase 4 or deploy.
 
 For later phases, replace the phase number (including 3A, 3B, 5A, 5B, 6A or 6B). The owner can use this request in the same conversation or a fresh one after checking available usage.
