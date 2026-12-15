@@ -2,7 +2,7 @@
 
 ## Fixed Home redesign preview
 
-On `feature/ios-homepage`, phase 3A changes Home to a full-height screen. Eight Hero text/link fields remain displayed as compact previews/actions; 64 earlier fields are retained in **Legacy Home — …** groups with **(retained; not displayed)** labels. Their keys, defaults and saved values remain intact. The fixed preview does not mount the old services, work/directory/writing sections, workflow, FAQ, context strip or footer. No values are copied into other page records. The inventory in [the foundation note](ios-homepage-foundation.md) marks every field's disposition.
+On `feature/ios-homepage`, phase 3A changes Home to a full-height screen and phase 3B adds rich tablet widgets and phone pages. Seven original Hero fields and 14 new Dashboard controls affect the preview; 65 earlier fields are retained in **Legacy Home — …** groups with **(retained; not displayed)** labels. Their keys, defaults and saved values remain intact. The fixed preview does not mount the old services, work/directory/writing sections, workflow, FAQ, context strip or footer. No values are copied into other page records. The inventory in [the foundation note](ios-homepage-foundation.md) marks every field's disposition.
 
 Additional Home images remain stored/editable and may supply social metadata, but the fixed preview does not append a gallery. The other landing pages keep their galleries and scrolling. The editor explains this Home-specific behavior. About content is managed separately; longer Home copy is only a preview.
 

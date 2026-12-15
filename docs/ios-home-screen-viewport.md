@@ -52,6 +52,6 @@ During phases 3A/3B, produce a field disposition map: still visible on Home, use
 
 **Phase 4:** complete height-aware responsive, text/zoom, theme and safe-area review. **Phase 5A:** establish fixed Home versus internally scrolling app behavior. **Phase 5B:** implement the reference-style launch/return motion.
 
-Each subphase is a separate request and local checkpoint. Phase 3A is complete locally; 3B remains a subsequent request.
+Each subphase is a separate request and local checkpoint. Phases 3A and 3B are complete locally; phase 4 is next. The owner requests no intermediate commits/deployments from 3B onward. See [current widget behavior](ios-home-widgets.md) and the phase handoff before continuing.
 
 Plan/handbook validation: all seven tests in `tests/admin-documentation.test.cjs` and `tests/admin-dashboard.test.cjs` passed, along with `npm.cmd run typecheck`. No runtime layout changes or deployment were performed for this clarification.

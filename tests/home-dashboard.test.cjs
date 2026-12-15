@@ -26,6 +26,8 @@ function load(file) {
 const { HomeLauncher, HomeDock } = load('src/components/home/home-navigation.tsx');
 const { HomeDashboard } = load('src/components/home/home-dashboard.tsx');
 const { HomeHeader } = load('src/components/home/home-header.tsx');
+const { HomeFeaturedWork, HomeDirectory } = load('src/components/home/home-widgets.tsx');
+const { selectHomeWorks, selectHomeVentures } = load('src/lib/home-widget-selection.ts');
 const render = component => renderToStaticMarkup(React.createElement(component));
 
 test('six launcher apps have real public links and individually addressable visual launch origins',()=>{
@@ -36,6 +38,23 @@ test('six launcher apps have real public links and individually addressable visu
   assert.equal((html.match(/data-launch-origin/g)||[]).length,6);
   assert.equal(new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1])).size,6);
   assert.ok(!html.includes('role="button"') && !html.includes('role="dialog"'));
+});
+
+test('featured selection uses only available published works and never restores missing or draft examples',()=>{
+  const published=slug=>({slug,title:slug,publication:'published',image:{src:'/images/projects/edeemonnen.jpg',alt:'Website'}});
+  const items=[published('new-project'),published('impact-hygiene'),published('e-dee-monnen'),{...published('sharon-kramer-books'),publication:'draft'}];
+  assert.deepEqual(selectHomeWorks(items).map(item=>item.slug),['e-dee-monnen','impact-hygiene','new-project']);
+  const html=renderToStaticMarkup(React.createElement(HomeFeaturedWork,{initial:items.filter(item=>item.publication==='published')}));
+  assert.ok(html.includes('edeemonnen-thumb.webp')&&html.includes('href="/work/e-dee-monnen/"'));
+  assert.ok(!html.includes('sharon-kramer-books'));
+});
+
+test('directory uses the published tool registry and available ventures with canonical links',()=>{
+  const items=[{slug:'other',name:'Other venture'},{slug:'lazy-barista',name:'Lazy Barista'}];
+  assert.deepEqual(selectHomeVentures(items).map(item=>item.slug),['lazy-barista','other']);
+  const html=renderToStaticMarkup(React.createElement(HomeDirectory,{initial:items}));
+  for(const text of ['QR Code Generator','Business Startup Calculator','Lazy Barista','Tool','Venture'])assert.ok(html.includes(text));
+  assert.ok(html.includes('/tools/qr-code-generator/')&&html.includes('/tools/business-startup-calculator/')&&html.includes('/ventures/lazy-barista/'));
 });
 
 test('dock has one active Home link and preserves all public destinations',()=>{
@@ -54,6 +73,7 @@ test('dashboard renders the existing graphite image, single name heading and fac
   assert.ok(html.includes('id="home-hero-work"') && html.includes('id="home-hero-contact"'));
   assert.ok(html.includes('id="home-card-tools"') && html.includes('id="home-card-contact"'));
   assert.ok(!html.includes('role="progressbar"') && !html.includes('70%') && !html.includes('Open for Opportunities'));
+  assert.ok(html.includes('Explore the Blog') && html.includes('id="home-card-article"'));
   const header=render(HomeHeader);
   assert.ok(header.includes('john-doodle-sketch-400.avif') && header.includes('Dark mode'));
   assert.ok(!header.includes('<h1') && !header.includes('notification'));

@@ -146,8 +146,9 @@ test('Pages lists six routes, opens the shared drawer on the left and persists e
 
 test('fixed Home renders retained overrides without mounting legacy sections or gallery or mutating their data', () => {
   const { isDisplayedHomeField, homeEditorFields } = load('src/lib/home-page-fields.ts');
+  const editorFields = homeEditorFields(fields.home);
   const record = model.emptyPage();
-  for (const field of fields.home) {
+  for (const field of editorFields) {
     record.values[field.key] = field.kind === 'url' ? '/check/' + field.key + '/' : 'check-' + field.key;
   }
   record.images = [{ src: '/legacy-gallery.webp', alt: 'Retained legacy gallery', caption: 'Legacy caption' }];
@@ -163,13 +164,13 @@ test('fixed Home renders retained overrides without mounting legacy sections or 
   });
   const Home = loadHome('src/app/(home)/page.tsx').default;
   const html = renderToStaticMarkup(React.createElement(Home));
-  for (const field of fields.home) assert.equal(html.includes(record.values[field.key]), isDisplayedHomeField(field.key), field.key);
-  assert.ok(!html.includes('legacy-gallery.webp') && !html.includes('#services-title'));
+  for (const field of editorFields) assert.equal(html.includes(record.values[field.key]), isDisplayedHomeField(field.key), field.key);
+  assert.ok(!html.includes('legacy-gallery.webp') && !html.includes('#services-title') && !html.includes('home-service-wordpress'));
   assert.equal(JSON.stringify(record), before);
   const edited = homeEditorFields(fields.home);
-  assert.equal(edited.filter(field => !field.group.startsWith('Legacy Home')).length, 8);
-  assert.equal(edited.filter(field => field.group.startsWith('Legacy Home')).length, 64);
-  assert.deepEqual(edited.map(({key,value,kind})=>({key,value,kind})), fields.home.map(({key,value,kind})=>({key,value,kind})));
+  assert.equal(edited.filter(field => !field.group.startsWith('Legacy Home')).length, 15);
+  assert.equal(edited.filter(field => field.group.startsWith('Legacy Home')).length, 71);
+  assert.deepEqual(edited.slice(0,fields.home.length).map(({key,value,kind})=>({key,value,kind})), fields.home.map(({key,value,kind})=>({key,value,kind})));
 });
 
 test('Home screen presentation suppresses only its appended gallery; default page rendering remains unchanged', () => {

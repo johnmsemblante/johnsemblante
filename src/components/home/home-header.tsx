@@ -5,7 +5,7 @@ import styles from "./homepage.module.css";
 
 export function HomeHeader() {
   return <header className={styles.header}>
-    <Link href="/" className={styles.wordmark} aria-label="John Semblante home">js<span>.</span></Link>
+    <Link href="/" className={styles.wordmark} aria-label="John Semblante home" data-home-reset>js<span>.</span></Link>
     <div className={styles.identity}><p>{profile.fullName}</p><span>{profile.title}</span></div>
     <div className={styles.headerActions}>
       <ThemeToggle />

@@ -2,7 +2,7 @@
 
 Reviewed 14 December 2026 on `feature/ios-homepage`. This is a local preview checkpoint; production remains on `main`.
 
-Historical checkpoint: this note describes phase 2's scrolling preview. Phase 3A now replaces that composition with a bounded Home frame and removes its lower continuation. Use [current Home operation](ios-home-screen.md) for up-to-date instructions and [the viewport contract](ios-home-screen-viewport.md) for requirements. Phase 3B remains pending.
+Historical checkpoint: this note describes phase 2's scrolling preview. Phase 3A replaces that composition with a bounded Home frame; phase 3B adds rich tablet widgets and selectable phone pages. Use [current Home operation](ios-home-screen.md), [widget behavior](ios-home-widgets.md) and [the viewport contract](ios-home-screen-viewport.md) for current instructions.
 
 ## Current preview
 

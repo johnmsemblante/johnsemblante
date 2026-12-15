@@ -95,3 +95,11 @@
 @media(max-width:700px){.industry-collection-links ul{grid-template-columns:repeat(2,minmax(0,1fr))}.project-facts,.project-gallery{grid-template-columns:1fr}.project-results-summary .text-link{margin-left:0}.industry-context{padding:20px}.project-card-detailed h2,.project-card-detailed h3{font-size:24px}.portfolio-directory-controls{padding:20px}.portfolio-filter-dropdown{flex-basis:calc(50% - 12px)}.portfolio-share{margin-left:0;flex:1}.portfolio-filter-panel{width:100%;min-width:260px}.portfolio-filter-dropdown:nth-child(2) .portfolio-filter-panel{left:auto;right:0}}
 @media(max-width:480px){.industry-collection-links ul{grid-template-columns:1fr}.portfolio-filter-toolbar{gap:10px}.portfolio-filter-dropdown{flex-basis:100%}.portfolio-filter-panel{left:0!important;right:auto!important;min-width:0;max-width:100%;width:100%}.portfolio-search-input{padding:0 12px;gap:9px}.portfolio-search-input input{font-size:16px}.portfolio-clear-all,.portfolio-share{flex:1}.portfolio-directory-controls{padding:16px}}
 @media(prefers-reduced-motion:reduce){.portfolio-filter-trigger svg{transition:none}}
+
+/* The whole portfolio shell scrolls so the original navigation and footer
+   remain accessible within Work as well as the listing and detail content. */
+.portfolio-shell:has(.work-app-bar) { height: 100dvh; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+.portfolio-shell:has(.work-app-bar) > * { flex-shrink: 0; }
+.work-app-bar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 16px; padding: max(4px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); background: var(--paper); color: var(--ink); border-block: 1px solid var(--line); }
+.work-app-bar a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.work-app-bar a:last-child:not(:first-child) { margin-inline-start: auto; }

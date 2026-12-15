@@ -21,15 +21,19 @@ const post = { ...model.emptyPost(), categories: ['Notes'], slug: 'seo-post', ti
 function wire(value) { if (value === null) return { nullValue: null }; if (Array.isArray(value)) return { arrayValue: { values: value.map(wire) } }; return typeof value === 'number' ? { integerValue: String(value) } : { stringValue: value }; }
 function document(value) { return { document: { name: 'projects/demo-site/databases/(default)/documents/blogPosts/' + value.slug, fields: Object.fromEntries(Object.entries(value).map(([key, item]) => [key, wire(item)])) } }; }
 
-test('fixed homepage preserves canonical metadata and website schema without loading article feeds', () => {
-  const fail=()=>{throw Error('Fixed Home must not load a removed feed')};
+test('fixed homepage preserves canonical metadata and website schema with the newest published article', () => {
+  let preview;
   const route=load('src/app/(home)/page.tsx',{
     '@/content/profile':profile,'@/content/site':{site},'@/lib/metadata':metadata,'@/lib/seo':seo,
-    '@/components/home/home-dashboard':{HomeDashboard:()=>React.createElement('h1',null,'John Clark Semblante')},
-    '@/content/blog':{publishedPosts:fail},'@/lib/build-blog':{buildBlogPosts:fail},'@/lib/build-works':{buildWorks:fail},
+    '@/components/home/home-dashboard':{HomeDashboard:({article})=>{preview=article;return React.createElement('h1',null,'John Clark Semblante')}},
+    '@/components/home/home-screens':{HomeScreens:({home})=>home},
+    '@/components/home/home-widgets':{HomeServices:()=>null,HomeFeaturedWork:()=>null,HomeDirectory:()=>null},
+    '@/lib/blog-model':model,'@/content/blog':{publishedPosts:()=>[{...post,publishedAt:'2026-01-01',slug:'older-source',body:[]}]},'@/lib/build-blog':{buildBlogPosts:()=>[post]},'@/lib/build-works':{buildWorks:()=>[]},'@/lib/build-ventures':{buildVentures:()=>[]},
   });
   const html=renderToStaticMarkup(React.createElement(route.default));
   assert.ok(html.includes('application/ld+json') && html.includes('WebSite'));
+  assert.equal(preview.slug,post.slug);
+  assert.equal(preview.minutes,model.articleReadingMinutes(post.content));
   assert.equal(route.metadata.alternates.canonical,site.url+'/');
   assert.equal(route.metadata.title.absolute,profile.homePageTitle);
   assert.equal((html.match(/<h1/g)||[]).length,1);

@@ -9,7 +9,7 @@ export const homeApps = [
   { id: "tools", label: "Tools", href: "/tools/", tone: "tools" },
   { id: "contact", label: "Contact", href: "/contact/", tone: "contact" },
 ] as const;
-type HomeIconName = typeof homeApps[number]["id"] | "home" | "arrow" | "calendar";
+type HomeIconName = typeof homeApps[number]["id"] | "home" | "arrow" | "calendar" | "wordpress" | "stack" | "design" | "image";
 
 export function HomeIcon({ name }: { name: HomeIconName }) {
   return <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -22,6 +22,10 @@ export function HomeIcon({ name }: { name: HomeIconName }) {
     {name === "home" && <><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9" /></>}
     {name === "arrow" && <path d="M5 19 19 5M6 5h13v13" />}
     {name === "calendar" && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v5M17 3v5M3 11h18M8 15h1M14 15h1M8 18h1" /></>}
+    {name === "wordpress" && <><circle cx="12" cy="12" r="10" /><text x="12" y="17" textAnchor="middle" fontFamily="Georgia, serif" fontSize="17" fill="currentColor" stroke="none">W</text></>}
+    {name === "stack" && <><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5" /></>}
+    {name === "design" && <><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></>}
+    {name === "image" && <><rect x="2" y="3" width="20" height="18" rx="2" /><circle cx="8" cy="9" r="2" /><path d="m3 19 6-6 4 4 4-6 4 5" /></>}
   </svg>;
 }
 
@@ -40,7 +44,7 @@ export function HomeDock() {
   const destinations = [{ id: "home", label: "Home", href: "/" }, ...homeApps] as const;
   return <nav className={styles.dock} aria-label="Quick navigation"><ul>
     {destinations.map(app => <li key={app.id} className={app.id === "about" || app.id === "ventures" ? styles.dockExtra : undefined}>
-      <Link href={app.href} id={`home-dock-${app.id}`} className={styles.dockLink} aria-current={app.id === "home" ? "page" : undefined} data-home-app={app.id}>
+      <Link href={app.href} id={`home-dock-${app.id}`} className={styles.dockLink} aria-current={app.id === "home" ? "page" : undefined} data-home-app={app.id} data-home-reset={app.id === "home" || undefined}>
         <span className={styles.dockIcon} data-launch-origin><HomeIcon name={app.id} /></span><span>{app.label}</span>
       </Link>
     </li>)}

@@ -2,27 +2,30 @@
 
 Prepared: 14 December 2026. Branch: `feature/ios-homepage`, based on production commit `0623a1e`.
 
-Status: phases 1–3A implemented locally on the redesign branch. Home now uses a full-height frame with no lower-page continuation. Eight Hero fields remain displayed and 64 older fields are retained as legacy data. Compact widget/editor integration and app-style interactions remain pending. Production has not been changed by this work.
+Status: Phase 5A implements the Work app locally. Phase 5B owns motion.
 
 ## Design direction
 
 Create a portfolio that feels like a personal iPad home screen: a soft neutral background, rounded widgets, colorful app icons, restrained shadows and a floating translucent dock. Keep John’s existing identity and yellow brand accent, using blue for primary interactive states.
 
-Use the available browser space rather than rendering the mockup's device bezel, battery or Wi-Fi indicators. Home must occupy the full browser viewport height without vertical or horizontal document scrolling. Fit the header, main app/widget area and dock inside that frame. Adapt the composition to both width and height; use compact previews and fewer optional widgets on constrained screens rather than scaling down the whole dashboard or creating a long page. Follow the [viewport requirement and content disposition rules](ios-home-screen-viewport.md).
+Use the browser viewport as a borderless canvas. The owner now requests removal of the black outer device frame/bezel added in 3B; phase 4A completes that correction. Tablet/phone describes layout and interaction without simulated hardware, battery or Wi-Fi indicators. Retain useful card separators and keyboard focus outlines. Home occupies the full available browser height without document scrolling. Fit header, content and dock into that space, adapting to width and height with compact previews and selectable phone pages. Follow the [viewport requirement](ios-home-screen-viewport.md).
 
 The mockup is the primary visual reference for desktop/tablet composition. [aleksandrov.cv](https://aleksandrov.cv/) is the owner's reference for app-style interaction and device-like continuity. Follow the [reference findings and adaptation notes](ios-reference-aleksandrov.md); distinguish its inspected public-source behavior from runtime checks still pending. Content, icon spacing and card heights should adapt to the actual published data and viewport.
 
 Owner refinements after the first visual concept: use the current homepage's graphite portrait, retain Montserrat typography, and make launcher interactions feel like opening and closing apps on a mobile device. These refinements supersede the first concept's colored portrait and system-font proposal.
+
+Latest refinements: vertically center the graphite portrait beside the complete right-hand name/location/summary/CTA group. Balance three compact information cards at the right instead of two large cards; the planned third purpose is Latest Article using published Blog content. Add best-effort Home context-menu/inspection-shortcut handling in 7B, with the browser limits below. The third card is implemented. Context-menu changes are scheduled for 7B.
 
 ## Homepage composition
 
 | Area | Proposed treatment | Content and action |
 | --- | --- | --- |
 | Header | Compact `js.` wordmark, divider, name and professional title; small portrait at the right | Existing identity; portrait links to About. Keep the existing theme choice accessible. |
-| Introduction widget | Large portrait beside greeting, name, blue location/specialty pill, short introduction and two buttons | Name as the main H1; retain Cebu Web Developer wording nearby and existing SEO metadata. View My Work links to `/work/`; Contact Me links to `/contact/`. |
+| Introduction widget | Vertically centered graphite portrait to the left of the complete text/CTA group | Name as H1, Cebu Web Developer, “I build websites, web applications and digital tools for real business needs.” and existing CTAs on the right. Preserve saved overrides, image variants and metadata. Avoid bottom anchoring or stretched artwork; 4C defines a readable phone adaptation. |
 | App launcher | Six consistent rounded-square gradient icons in a 3-by-2 grid, each with a short label | Work, About, Ventures, Blog, Tools and Contact; normal links to their existing routes. |
 | Updates widget | Small brand icon, concise current focus and a meaningful destination | Owner-maintained public text. Show a progress bar only when an actual milestone and percentage have been supplied. |
-| Availability widget | Compact status card with calendar icon, supporting text and chevron | Owner-maintained availability copy linking to Contact; independent of chat's online status. |
+| Project invitation widget | Compact Have a project in mind? card with supporting text and chevron | Existing owner-maintained copy/destination; independent of chat's online status and not a live availability claim. |
+| Latest Article widget | Third compact information card sharing the right column with the two existing cards | Implemented in 4B: one published article title/link and available date/read time using existing Blog readers. If none exists, show an honest Explore the Blog invitation. No drafts, fake metrics or second content store. |
 | Services widget | Optional compact service cards within the available screen area | Reuse verified offerings; full supporting material belongs in destination pages/apps. No lower homepage section. |
 | Featured work | Optional bounded preview widget with project links | Use published work when space permits; the Work app/page contains the full list. |
 | Tools and ventures | Optional compact rows inside the screen, with icons and type badges | Existing published sources; full directories open through their app links. |
@@ -37,9 +40,9 @@ Initial breakpoints are working targets, to be refined with the real content.
 
 | Viewport | Layout |
 | --- | --- |
-| Wide desktop, approximately 1200px and above | Fit the mockup's upper dashboard and optional compact service/work/directory widgets inside the remaining height between header and dock. Shorter windows omit optional widgets instead of adding scroll. |
-| Tablet, approximately 768–1199px | Rearrange the app grid and introduction within the same viewport frame. Show status/preview widgets only when both width and height permit. |
-| Phone, below approximately 768px | Use a compact identity/introduction, all six app destinations and a bottom navigation area. Prioritize app access; do not stack service, work and directory sections below the screen. |
+| Wide desktop, approximately 1200px and above | Borderless tablet-style composition: centered portrait/text, app launcher, three information cards, services, Featured Work and My Tools & Ventures. Compact optional detail when height is limited; avoid a stretched phone layout merely because a wide desktop is short. |
+| Tablet, approximately 768–1199px | Rearrange within the borderless viewport. Retain useful previews and app access; relocate information cards into a reachable screen when they cannot fit. Settle breakpoints with real content in 4C. |
+| Phone | Compact identity/introduction and all six app destinations. Retain Home/Services/Work/Directory and plan an Updates screen for the three information cards when they cannot fit Home. Previous/Next keeps all screens reachable without scrolling. Reassess the current 768px/760px switch in 4C. |
 | Narrow or short screen | Reduce optional imagery, widgets and redundant dock items while retaining every app destination and comfortable touch targets. Use height-aware layouts, not unreadably small text or whole-page scaling. |
 
 Reserve room for safe-area insets and the dock inside the viewport frame. Coordinate chat, refresh notices and focus outlines so they do not overlap or obscure controls. Home has no scrollable continuation; longer content is reached by opening its destination. Open app content and chat panels may scroll internally as needed.
@@ -54,11 +57,17 @@ Reserve room for safe-area insets and the dock inside the viewport frame. Coordi
 - Use real links, visible keyboard focus, descriptive accessible names and a skip link. Mark the current navigation destination with `aria-current`.
 - Prefer normal pointer behavior for this presentation. Review the existing global custom cursor so it does not conflict with the homepage's controls.
 
+## Device-like context menus and browser limits
+
+Phase 7B covers best-effort suppression of the context menu on Home launch surfaces and common inspection shortcuts only where page events can be cancelled. Keep native editing, selection/copy, forms, reading/tool content and admin usable. Preserve modifier/middle-click links and provide a source-level maintenance bypass. Scope listeners to Home and remove them when leaving it. Do not add debugger loops, DevTools-detection polling, redirects or content blanking.
+
+A normal site cannot guarantee that visitors cannot inspect its delivered HTML, CSS or JavaScript. Browser menus, already-open DevTools, startup options, disabled JavaScript and browser overrides remain outside a page's control. [Chrome documents browser-menu and startup access](https://developer.chrome.com/docs/devtools/open); [MDN documents context-menu cancellation and Firefox's Shift-right-click exception](https://developer.mozilla.org/en-US/docs/Web/API/Element/contextmenu_event). Treat this as limited interaction polish, not security or actual-device lockdown. Private records continue relying on existing authentication and data rules.
+
 ## App-style opening and returning
 
 Treat the six launcher icons and dock destinations as entry points to apps, following the reference's origin-based surface expansion and reversible return. On a normal tap/click, briefly compress the selected icon, then expand a rounded surface from its measured position and corner radius into the destination view. Use a restrained spring-like transition, initially around 450–550ms, staged with content reveal. Slightly zoom/dim the home layer behind the app, and restore it on close. Fine-tune this in the one-app prototype; use a minimal fade for reduced motion or an unavailable origin.
 
-On phones, the destination should feel like a full-screen app with a compact title/back area. On larger screens, use the same expanding-surface idea with more breathing room. Home remains non-scrolling; long destination content scrolls within its app area while return controls stay reachable. Content retains its existing functionality; this scope adds navigation presentation, not a full redesign of every interior page.
+On phones, the destination should feel like a full-screen app with a compact title/back area. On larger screens, use the same expanding-surface idea with more breathing room. Home remains non-scrolling; long destination content scrolls within its app area while return controls stay reachable. Convert the subpage presentation to the iOS-inspired design while retaining every existing public detail and function. Full destination pages must not be replaced by summaries or homepage-sized previews.
 
 Provide a visible Home/close control to return to the same fixed home screen, reverse the transition when possible, and restore focus to the launching icon. Preserve the appropriate in-app scroll position during nested Back/Forward navigation. Support Escape where appropriate. Following the reference, an optional bottom handle can support upward drag-to-dismiss and settling back after a cancelled drag. Evaluate that in phase 7, without overriding the browser's edge-back gesture, forms or ordinary app-content scrolling. Do not require swiping or drag gestures.
 
@@ -67,6 +76,14 @@ Retain actual destination URLs, direct links, refresh support, normal new-tab be
 Prototype this flow with Work before applying it across the launcher. Phase 5A establishes route/state ownership, loading/failure handling, destination content, nested navigation, Home, Back/Forward and focus/scroll return. Phase 5B adds origin-based motion, staged content reveal and the dimmed home layer. Determine the exact route/layout integration from the installed Next.js documentation during implementation. Retain a reduced-motion path with immediate navigation or a minimal fade, cancellation of rapid repeated taps, and appropriate focus/announcement handling. App-to-app and nested transitions use a lighter treatment rather than replaying the homepage launch. Form state and history must not be lost merely to play an animation.
 
 Clickable project, tool and venture rows should have a matching press response and use the same launch treatment for supported internal destinations. External sites keep standard browser link behavior. Ordinary service/info cards remain non-interactive unless they have a defined destination.
+
+## Full subpage preservation requirement
+
+Owner clarification, 15 December 2026: all details shown on the current subpages, including Work and project details, must still be shown after the redesign. The scope is visual styling and app-style navigation; existing content and capabilities remain complete.
+
+Before converting each destination, inventory its actual sections, text, images/media, record fields, links and controls. Preserve all current Work landing-page sections and published projects/details; full About content; Blog browsing and complete articles with TOC/read time; Venture listings and complete venture details; and all tool/contact instructions, fields, outputs and feedback. Retain source/editor bindings, publication rules, URLs and SEO. The [phase plan](ios-homepage-phases.md) contains the destination checklist and assigns validation to 5A, 5B, 6A, 6B, 8 and 9.
+
+Home's fixed no-scroll/compact-preview treatment does not apply to full destination content. Long pages scroll within the app view, with all details reachable on tablet and phone. Do not remove sections, truncate text, reduce the full published listing or introduce collapsed defaults solely to fit the viewport. Reflow and restyle existing content without duplicating its store or silently rewriting owner records. Shared navigation may be adapted into app chrome while useful links remain accessible. Each conversion records a before/after checklist; missing details or inaccessible lower content block completion and release.
 
 ## Reuse and implementation boundaries
 
@@ -89,17 +106,22 @@ Keep the initial HTML meaningful: introduction, navigation, project links and me
 
 ## Delivery sequence
 
-Follow the [phased implementation plan](ios-homepage-phases.md). It separates the foundation, dashboard, content integration, responsive review, single-app prototype, navigation rollout, polish, release checks and publication into bounded requests. Complete one requested phase and its handoff, then stop; do not automatically consume the next phase's work in the same usage window.
+Follow the [phased implementation plan](ios-homepage-phases.md). Remaining sequence: 4A borderless/hero corrections; 4B third card; 4C responsive/theme/preview checks; 5A Work lifecycle; 5B Work motion; 6A reading destinations including Latest Article; 6B Tools/Contact and edited status links; 7A interaction/accessibility; 7B best-effort context menus; 8 release candidate; 9 final commit and deployment. Complete one requested phase and its handoff, then stop. The next implementation is phase 5B.
 
-Keep the redesign on this branch through review. Maintain the affected owner handbook and technical notes alongside each implementation change. Merge and production deployment are a later, separately requested release; the current Classic production homepage continues to be served from `main` in the meantime.
+The owner has requested that changes from phase 3B onward stay local and uncommitted. Make the consolidated commit and production deployment only at the final phase. Keep earlier checkpoint commits and the current working-tree changes intact.
+
+Keep the redesign on this branch through review. Maintain affected owner guides and technical notes with each implementation change. Merge and deployment belong to phase 9 under the owner's final-phase instruction; Classic continues to be served from `main` in the meantime.
 
 ## Acceptance checks for implementation
 
-- The main desktop composition clearly follows the supplied mockup's hierarchy, spacing and icon/widget treatment.
+- The main desktop follows the mockup with the latest corrections: no black outer device frame, portrait vertically centered beside the full right-hand text/CTA group, and three balanced information cards including Latest Article.
 - All six launcher destinations and every dock/CTA link resolve correctly; active, focus and press states work with keyboard and touch.
 - Verify launch/return transitions, rapid taps, loading/failure recovery, nested navigation, direct URL visits, refresh, open-in-new-tab, browser Back/Forward, restored launcher focus and appropriate in-app scroll state. Reduced motion must provide complete navigation without zoom effects.
+- Compare every converted subpage with its original content/functionality inventory using the same published data. Confirm all sections, full text, images/media, record details, controls and actions remain available through both app navigation and direct URLs. Check the bottom of long pages on tablet and phone; Home's preview limits must not restrict full Work/project, About, Blog/article, Venture, Tool or Contact content.
 - Check widths and heights, including 320×568, 390×844, 768×1024, 1366×768, 1440×900, short landscape and 200% zoom. Home must have no document scroll range, off-screen focusable continuation or dock/chat overlap. Confirm long destination pages still scroll normally.
 - Retained homepage text still resolves from saved overrides; removed sections have an explicit field/data disposition. New status/summary copy can be edited and persists without overflowing the frame. Published preview widgets handle empty and failed refresh states inside their bounds.
+- The third card follows Blog publication rules, uses an honest empty state and handles failed refresh inside its bounds. Update field counts/inventory only when any new controls are implemented. Tablet/phone modes retain useful access to services, work, tools, ventures and all three card destinations; return restores the launching phone view/focus.
+- Context-menu restrictions remain scoped to Home and preserve normal editing, navigation and accessibility. Preventing browser-owned inspection is not a release criterion.
 - Verify light/dark themes, reduced motion, contrast, image alternatives and a usable page with JavaScript disabled.
 - Verify exactly one meaningful H1, unchanged canonical URL, title/description intent and structured data. Preserve the existing noindex/admin gate behavior on admin routes.
 - Run relevant homepage, content, navigation, SEO and handbook tests; TypeScript; and the production static build. Adjust tests only for intended design/structural changes and add coverage for meaningful new behavior.
