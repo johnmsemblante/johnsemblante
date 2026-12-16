@@ -66,7 +66,7 @@ Categories and tags help readers organize content. They are not a reason to repe
 | Project SEO title/description and image | `src/content/projects.ts` / Project records | Optional `seo.title` and `seo.description` override title/summary in the case-study metadata. The project image supplies its social image. |
 | Source-based blog article | `src/content/blog.ts` | `title`, `excerpt`, optional `seoTitle`, `seoDescription`, `featuredImage`, `featuredImageAlt`. Only `status: "published"` articles export. Source posts are separate from dashboard posts. |
 | Venture title, description and social image | `src/ventures/<venture>/content.ts`, `src/app/ventures/[venture]/page.tsx` | A venture's own canonicalBase is respected when configured. |
-| Industry collection metadata | `src/content/industries.ts`, `src/app/(portfolio)/work/industry/[industry]/page.tsx` | Keep empty collections honest; add verified examples when available. |
+| Industry collection metadata | `src/content/industries.ts`, `src/app/(work-app)/work/industry/[industry]/page.tsx` | Keep empty collections honest; add verified examples when available. |
 | Branded default social card | `public/images/seo/john-semblante-social.png` | Replace with a suitable public PNG/JPEG, preferably 1200×630, and update the helper dimensions if needed. |
 | Public URL list and crawler entry point | `src/app/sitemap.ts`, `src/app/robots.ts` | Admin routes, drafts and future schedules must stay out of the sitemap. Do not invent lastModified dates. |
 | Structured data | `src/lib/seo.ts`, `src/components/published-blog-article.tsx` | Use factual visible information. Do not add fake reviews, ratings or credentials. |

@@ -1,6 +1,6 @@
 import { PageContent } from "@/components/page-content";
 import { AboutDevelopment } from "@/components/development-story";
-import "../work/work-context.css";
+import "@/app/(work-app)/work/work-context.css";
 import { buildPage, withPageMetadata } from "@/lib/build-pages";
 
 import { PageText, PageImage, PageLink } from "@/components/page-content";

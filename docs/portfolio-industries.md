@@ -56,7 +56,7 @@ Empty collections explicitly state that no examples are published. Their copy of
 - `src/lib/project-filter-session.ts`: debounced browser-history state and clipboard link preparation, tested through browser/history/timer adapters.
 - `src/components/project-filter-dropdown.tsx`: reusable accessible multi-select disclosure with native checkboxes.
 - `src/components/project-explorer.tsx` and `project-grid.tsx`: interactive filters and detailed Work cards. Compact homepage cards retain their original presentation.
-- `src/app/(portfolio)/work/`: Work page, case-study page, industry routes, layout and scoped styles. Optional case-study sections use the existing image lightbox.
+- `src/app/(work-app)/work/`: Work page, case-study page, industry routes and scoped styles. The parent app layout owns the Work frame. Optional case-study sections use the existing image lightbox.
 - `src/app/sitemap.ts` and `tests/work-portfolio.test.cjs`: discoverability and regression checks.
 
 `Project` keeps its existing fields and adds:

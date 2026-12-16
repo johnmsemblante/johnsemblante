@@ -23,13 +23,13 @@ export function HomeScreens({ home, work, directory }: { home: ReactNode; work: 
       if (tallPhone.matches) setPage(current => current === "updates" ? "home" : current);
     };
     syncLayout();
-    const origin = pendingOrigin ?? history.state?.homeWorkOrigin;
-    rememberOrigin(undefined);
+    const origin = pendingOrigin ?? history.state?.homeWorkOrigin ?? history.state?.workOrigin;
+    if (location.pathname === "/") rememberOrigin(undefined);
     const savedPage = allPages.find(item => item.id === origin?.page);
     if (savedPage && !(savedPage.id === "updates" && tallPhone.matches) && !(savedPage.id === "intro" && !tiny.matches)) setPage(savedPage.id);
     returnTarget.current = origin?.id;
     const launch = (event: MouseEvent) => {
-      if (!ordinaryClick(event) || !(event.target instanceof Element)) return;
+      if (location.pathname !== "/" || !ordinaryClick(event) || !(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>("a[href]");
       if (!link || link.target === "_blank" || link.origin !== location.origin || !/^\/work(?:\/|$)/.test(link.pathname)) return;
       const origin = { page: link.closest<HTMLElement>("[data-home-screen-page]")?.dataset.homeScreenPage ?? "home", id: link.id || "home-launcher-work" };
@@ -53,7 +53,7 @@ export function HomeScreens({ home, work, directory }: { home: ReactNode; work: 
     };
   }, []);
   useEffect(() => {
-    if (!ready || !returnTarget.current) return;
+    if (location.pathname !== "/" || !ready || !returnTarget.current) return;
     const id = returnTarget.current;
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {

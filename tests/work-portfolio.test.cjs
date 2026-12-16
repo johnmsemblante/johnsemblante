@@ -150,7 +150,7 @@ test('industry normalization preserves old associations and keeps unmatched work
 });
 
 test('project details preserve original routes and hide unavailable scope, while venture details show documented features', async () => {
-  const page = load('src/app/(portfolio)/work/[slug]/page.tsx');
+  const page = load('src/app/(work-app)/work/[slug]/page.tsx');
   const paths = page.generateStaticParams().map(p => p.slug);
   for (const slug of historicalSlugs) assert.ok(paths.includes(slug));
   const archive = renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug: historicalSlugs[0] }) }));
@@ -168,7 +168,7 @@ test('the Golden Travel archive is filterable by Figma and has local screens and
   assert.equal(project.website, undefined);
   assert.equal(project.gallery.length, 6);
   for (const screen of project.gallery) assert.ok(fs.existsSync(path.join('public', screen.src)));
-  const page = load('src/app/(portfolio)/work/[slug]/page.tsx');
+  const page = load('src/app/(work-app)/work/[slug]/page.tsx');
   const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug }) }));
   assert.match(html, /Selected design screens/);
   assert.ok(html.includes('https://www.figma.com/design/kHDg2ocA4BW67mVil1QpWu/Travel-and-Tours?node-id=0-1&amp;t=Q6Pexs1i7c8Cr989-1'));
@@ -176,7 +176,7 @@ test('the Golden Travel archive is filterable by Figma and has local screens and
 });
 
 test('nine exported industry routes have unique canonical metadata, truthful empty states and published-only structured lists', async () => {
-  const page = load('src/app/(portfolio)/work/industry/[industry]/page.tsx');
+  const page = load('src/app/(work-app)/work/industry/[industry]/page.tsx');
   assert.equal(page.generateStaticParams().length, 9);
   const titles = new Set();
   for (const industry of industries) {

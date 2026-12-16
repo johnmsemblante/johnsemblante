@@ -13,8 +13,9 @@ export function WorkAppBar() {
   const origin = useRef<WorkOrigin | undefined>(undefined);
 
   useLayoutEffect(() => {
-    const frame = bar.current?.closest<HTMLElement>(".portfolio-shell");
-    if (!frame) return;
+    const shell = bar.current?.closest<HTMLElement>(".work-app-surface");
+    const frame = shell?.querySelector<HTMLElement>(".work-app-scroll");
+    if (!frame || !shell) return;
     bar.current!.dataset.ready = "true";
     origin.current = history.state?.workOrigin ?? pendingOrigin ?? origin.current;
     rememberOrigin(undefined);
@@ -31,19 +32,24 @@ export function WorkAppBar() {
     if (!top && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     save();
     // Save before navigation and reload, without writing history on every scroll.
-    frame.addEventListener("click", save, true);
+    const onClick = (event: MouseEvent) => {
+      save();
+      const link = (event.target as Element)?.closest?.("a[href='/']");
+      if (link && ordinaryClick(event)) rememberOrigin(origin.current);
+    };
+    shell.addEventListener("click", onClick, true);
     window.addEventListener("pagehide", save);
     if (!location.hash) bar.current?.focus({ preventScroll: true });
     return () => {
       cancelAnimationFrame(restore);
       frame.removeEventListener("scroll", track);
-      frame.removeEventListener("click", save, true);
+      shell.removeEventListener("click", onClick, true);
       window.removeEventListener("pagehide", save);
     };
   }, [pathname]);
 
   return <nav className="work-app-bar" ref={bar} tabIndex={-1} aria-label="Work app">
-    <Link href="/" onClick={event => { if (ordinaryClick(event)) rememberOrigin(origin.current); }}>← Home</Link>
+    <Link href="/" aria-label="Close Work and return Home">✕</Link>
     <strong>Work</strong>
     {pathname !== "/work/" && pathname !== "/work" && <Link href="/work/">All projects</Link>}
   </nav>;
